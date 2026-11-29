@@ -189,7 +189,7 @@
     });
 
     document.body.appendChild(wrap);
-    return { wrap: wrap, about: about, input: phoneInput };
+    return { wrap: wrap, about: about, input: phoneInput, hint: hint };
   }
 
   function show(name, price) {
@@ -198,6 +198,11 @@
     }
     productName = name || "";
     modal.about.textContent = productName + (price ? " — " + money(price) : "");
+      if (modal.hint) {
+        modal.hint.textContent = price
+          ? "Перезвоним, подтвердим наличие и срок. Работаем Пн–Пт с 11:00 до 18:00."
+          : "Перезвоним в рабочее время, уточним задачу и предложим удобное время. Пн–Пт с 11:00 до 18:00.";
+      }
     modal.wrap.classList.add("is-open");
     window.setTimeout(function () {
       if (modal.input) {
@@ -213,4 +218,15 @@
   }
 
   window.ivuOrder = show;
+
+// любая кнопка с data-order открывает то же окно:
+// «Аудит ИТ-систем», «Перезвоните» и другие заявки без товара
+document.addEventListener("click", function (event) {
+  var trigger = event.target.closest("[data-order]");
+  if (!trigger) {
+    return;
+  }
+  event.preventDefault();
+  show(trigger.getAttribute("data-order") || "Заявка с сайта", trigger.getAttribute("data-order-price") || "");
+});
 })();
