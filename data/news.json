@@ -1,6 +1,20 @@
 {
-  "generated": "2026-11-29T00:49:23.226Z",
+  "generated": "2026-11-29T06:56:33.798Z",
   "items": [
+    {
+      "title": "Любовь с аппаратным ускорением: как Nvidia проверяет границы доверия",
+      "url": "https://habr.com/ru/articles/1113650/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113650",
+      "date": "2026-11-29",
+      "source": "Хабр",
+      "manual": false
+    },
+    {
+      "title": "ArchDays: как обеспечивать архитектуру, когда бизнес вайбкодит",
+      "url": "https://habr.com/ru/articles/1113670/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113670",
+      "date": "2026-11-29",
+      "source": "Хабр",
+      "manual": false
+    },
     {
       "title": "«Что поменялось в 1С с заливки таблиц?» Простой мониторинг метаданных на Airflow и PostgreSQL",
       "url": "https://habr.com/ru/articles/1113556/?utm_campaign=1113556&utm_source=habrahabr&utm_medium=rss",
@@ -20,20 +34,6 @@
       "url": "https://habr.com/ru/articles/1113584/?utm_campaign=1113584&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-28",
       "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "[Перевод] Несколько недель сознания: (3) Уильям Джеймс, Существует ли «сознание»? (1904 г.)",
-      "url": "https://habr.com/ru/articles/1112862/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1112862",
-      "date": "2026-11-28",
-      "source": "Хабр",
-      "manual": false
-    },
-    {
-      "title": "Пульсары и космические маяки — сходство или тождество",
-      "url": "https://habr.com/ru/articles/1113636/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113636",
-      "date": "2026-11-28",
-      "source": "Хабр",
       "manual": false
     },
     {
