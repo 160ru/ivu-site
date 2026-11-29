@@ -1,11 +1,18 @@
 {
-  "generated": "2026-11-28T18:39:19.080Z",
+  "generated": "2026-11-29T00:49:23.226Z",
   "items": [
     {
       "title": "«Что поменялось в 1С с заливки таблиц?» Простой мониторинг метаданных на Airflow и PostgreSQL",
       "url": "https://habr.com/ru/articles/1113556/?utm_campaign=1113556&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-28",
       "source": "Хабр · 1С",
+      "manual": false
+    },
+    {
+      "title": "Минус 200 долларов, ноль нарушений: разбираю, куда ходит Claude Code, и пишу для него свой шлюз",
+      "url": "https://habr.com/ru/articles/1113634/?utm_campaign=1113634&utm_source=habrahabr&utm_medium=rss",
+      "date": "2026-11-28",
+      "source": "Хабр · Безопасность",
       "manual": false
     },
     {
@@ -16,22 +23,15 @@
       "manual": false
     },
     {
-      "title": "Биометрия при обработке ПДн и можно ли от нее уйти",
-      "url": "https://habr.com/ru/articles/1113534/?utm_campaign=1113534&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-28",
-      "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "Читаем данные с мультиметров на языке Python",
-      "url": "https://habr.com/ru/articles/1113610/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113610",
+      "title": "[Перевод] Несколько недель сознания: (3) Уильям Джеймс, Существует ли «сознание»? (1904 г.)",
+      "url": "https://habr.com/ru/articles/1112862/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1112862",
       "date": "2026-11-28",
       "source": "Хабр",
       "manual": false
     },
     {
-      "title": "[Перевод] Откуда берутся хорошие идеи",
-      "url": "https://habr.com/ru/articles/1068224/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1068224",
+      "title": "Пульсары и космические маяки — сходство или тождество",
+      "url": "https://habr.com/ru/articles/1113636/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113636",
       "date": "2026-11-28",
       "source": "Хабр",
       "manual": false
