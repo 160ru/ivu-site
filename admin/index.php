@@ -121,6 +121,7 @@ function writeConfig(array $values, ?string $newPassword = null): bool
     $tgChat = $values['tg_chat'] ?? (defined('TELEGRAM_CHAT_ID') ? TELEGRAM_CHAT_ID : '');
     $captchaClient = $values['captcha_client'] ?? (defined('SMARTCAPTCHA_CLIENT_KEY') ? SMARTCAPTCHA_CLIENT_KEY : '');
     $captchaServer = $values['captcha_server'] ?? (defined('SMARTCAPTCHA_SERVER_KEY') ? SMARTCAPTCHA_SERVER_KEY : '');
+    $metrika = $values['metrika'] ?? (defined('YANDEX_METRIKA') ? YANDEX_METRIKA : '');
 
     $content = "<?php\n"
         . "define('ADMIN_PASSWORD_HASH', " . var_export($hash, true) . ");\n"
@@ -135,7 +136,8 @@ function writeConfig(array $values, ?string $newPassword = null): bool
         . "define('SMARTCAPTCHA_CLIENT_KEY', " . var_export(trim((string) $captchaClient), true) . ");\n"
         . "define('SMARTCAPTCHA_SERVER_KEY', " . var_export(trim((string) $captchaServer), true) . ");\n"
         . "define('TELEGRAM_TOKEN', " . var_export(trim((string) $tgToken), true) . ");\n"
-        . "define('TELEGRAM_CHAT_ID', " . var_export(trim((string) $tgChat), true) . ");\n";
+        . "define('TELEGRAM_CHAT_ID', " . var_export(trim((string) $tgChat), true) . ");\n"
+        . "define('YANDEX_METRIKA', " . var_export(trim((string) $metrika), true) . ");\n";
 
     return @file_put_contents($configFile, $content) !== false;
 }
@@ -286,7 +288,7 @@ if (!$authorized && isset($_SESSION['yandex']) && is_array($_SESSION['yandex']))
 
 // ---------- действия только для авторизованных ----------
 if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-delete', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha'], true)) {
+    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-delete', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha', 'metrika'], true)) {
         checkCsrf();
     }
 
@@ -390,6 +392,17 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $error = 'Не удалось записать файл настроек';
             }
+        }
+    }
+
+    if ($action === 'metrika') {
+        $metrika = preg_replace('/\D+/', '', (string) ($_POST['metrika'] ?? '')) ?? '';
+        if (writeConfig(['metrika' => $metrika])) {
+            $message = $metrika !== ''
+                ? 'Счётчик Метрики включён: номер ' . $metrika
+                : 'Счётчик Метрики отключён';
+        } else {
+            $error = 'Не удалось записать файл настроек';
         }
     }
 
@@ -931,6 +944,20 @@ $pages = max(1, (int) ceil($total / $perPage));
       <p style="grid-column:1/-1;margin:0">
         <button class="btn btn--sm" type="submit">Сохранить почту</button>
         <span class="small">— пока пусто, письма идут стандартной отправкой сервера</span>
+      </p>
+    </form>
+  </fieldset>
+  <fieldset>
+    <legend>Яндекс.Метрика</legend>
+    <form method="post" action="/admin/" class="row2">
+      <input type="hidden" name="action" value="metrika">
+      <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+      <label><span>Номер счётчика</span>
+        <input type="text" name="metrika" value="<?= e(defined('YANDEX_METRIKA') ? YANDEX_METRIKA : '') ?>" placeholder="12345678" inputmode="numeric">
+      </label>
+      <p style="grid-column:1/-1;margin:0">
+        <button class="btn btn--sm" type="submit">Сохранить</button>
+        <span class="small">— номер виден в Метрике рядом с названием счётчика; пустое поле отключает счётчик</span>
       </p>
     </form>
   </fieldset>
