@@ -274,30 +274,24 @@
   });
 
   // ---------- пометка на странице ----------
-  function markClosed(now) {
-    var badge = document.createElement("span");
-    badge.className = "hours-badge";
-    // одна формулировка и в выходной, и вечером: речь про часы работы офиса,
-    // а не про то, что компания закрылась
-    badge.textContent = "нерабочее время офиса";
-
-    var host = document.querySelector(".hero-card__head") || document.querySelector(".hero-card__label");
-    if (host && !host.querySelector(".hours-badge")) {
-      host.appendChild(badge);
+  // статус рядом с часами работы: зелёный «сейчас открыто» / красный «нерабочее время офиса»
+  function renderStatus(now) {
+    var host = document.getElementById("hours-now");
+    if (!host) {
+      return;
     }
+
+    var open = isOpen(now);
+    host.textContent = open ? "сейчас открыто" : "нерабочее время офиса";
+    host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
+    host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
 
   function init() {
-    var now = msk();
-    if (!isOpen(now)) {
-      markClosed(now);
-    }
-    // статус обновим, если человек сидит на странице до 18:00
+    renderStatus(msk());
+    // раз в минуту: в 11:00 позеленеет, в 18:00 станет красным
     window.setInterval(function () {
-      var current = msk();
-      if (!isOpen(current) && !document.querySelector(".hours-badge")) {
-        markClosed(current);
-      }
+      renderStatus(msk());
     }, 60000);
   }
 

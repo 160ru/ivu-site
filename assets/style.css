@@ -1992,8 +1992,10 @@ body > main { flex: 1 0 auto; }
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--ink-soft);
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
-.hero-card__row dd { margin: 0; font-size: .95rem; }
+.hero-card__row dd { margin: 0; font-size: .95rem; text-align: right; }
 
 .hero-card__row--phone dd {
   display: inline-flex;
@@ -2045,3 +2047,17 @@ body > main { flex: 1 0 auto; }
   letter-spacing: .04em;
   vertical-align: middle;
 }
+/* Живой статус рядом с часами работы */
+.hours-now {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.hours-now--open { background: #e6f4ea; color: #1c6b3a; }
+.hours-now--closed { background: #fdece3; color: var(--red-text); }
