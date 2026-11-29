@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T12:51:00.307Z",
+  "generated": "2026-11-29T18:41:46.949Z",
   "items": [
     {
       "title": "Сбор новостей и геопривязка событий, когда открытой статистики не хватает — n8n + Tavily + Azure POC",
@@ -9,29 +9,29 @@
       "manual": false
     },
     {
-      "title": "Разбираем вредоносный RAT через DeNuitkanizator",
-      "url": "https://habr.com/ru/articles/1113720/?utm_campaign=1113720&utm_source=habrahabr&utm_medium=rss",
+      "title": "За что Google, Anthropic и OpenAI банят ИИ-подписки: разбор паники вокруг T3 Code",
+      "url": "https://habr.com/ru/articles/1113804/?utm_campaign=1113804&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-29",
       "source": "Хабр · Безопасность",
       "manual": false
     },
     {
-      "title": "Зафиксирована повторная кибератака на инфраструктуру ESTT",
-      "url": "https://habr.com/ru/articles/1113676/?utm_campaign=1113676&utm_source=habrahabr&utm_medium=rss",
+      "title": "Видео, дату которого нельзя подделать",
+      "url": "https://habr.com/ru/articles/1113794/?utm_campaign=1113794&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-29",
       "source": "Хабр · Безопасность",
       "manual": false
     },
     {
-      "title": "Сверхарифметика",
-      "url": "https://habr.com/ru/articles/1113576/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113576",
+      "title": "[Перевод] Дни, потрясшие мир",
+      "url": "https://habr.com/ru/articles/1113470/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113470",
       "date": "2026-11-29",
       "source": "Хабр",
       "manual": false
     },
     {
-      "title": "Хотели найти ситтера, а выстроили экосистему. Как AI позволил с другой стороны посмотреть на использование канвасов",
-      "url": "https://habr.com/ru/articles/1113730/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113730",
+      "title": "XML в виде таблицы, теперь стало легче дышать",
+      "url": "https://habr.com/ru/articles/1113802/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113802",
       "date": "2026-11-29",
       "source": "Хабр",
       "manual": false
