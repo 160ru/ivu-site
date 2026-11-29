@@ -2050,14 +2050,15 @@ body > main { flex: 1 0 auto; }
 /* Живой статус рядом с часами работы */
 .hours-now {
   display: inline-block;
-  margin-left: 6px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: .7rem;
+  font-size: .68rem;
   font-weight: 600;
   letter-spacing: .02em;
   white-space: nowrap;
   vertical-align: middle;
+  flex: 0 0 auto;
 }
+.hours-now:empty { display: none; }
 .hours-now--open { background: #e6f4ea; color: #1c6b3a; }
 .hours-now--closed { background: #fdece3; color: var(--red-text); }
