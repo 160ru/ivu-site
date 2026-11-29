@@ -2113,3 +2113,11 @@ body > main { flex: 1 0 auto; }
 .requisites .req-row:first-child { padding-top: 4px; }
 .prose .section-lead { margin-bottom: 18px; }
 .req-actions { margin-top: 20px; }
+/* Расписание в блоке контактов: как в карточке, но по левому краю */
+.contact-list .sch {
+  justify-content: flex-start;
+  text-align: left;
+}
+.contact-list .sch__off {
+  text-align: left;
+}

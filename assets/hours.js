@@ -285,17 +285,15 @@
     host.textContent = open ? "сейчас открыто" : "извините, сейчас не рабочее время офиса";
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
 
-    // часы работы зеленеют, пока офис открыт
-    var hours = document.querySelector(".sch__time");
-    if (hours) {
+    // часы работы зеленеют, пока офис открыт — во всех расписаниях на странице
+    document.querySelectorAll(".sch__time").forEach(function (hours) {
       hours.classList.toggle("sch__time--open", open);
-    }
+    });
 
     // в выходные строка «Сб, Вс — выходные» выделяется красным
-    var off = document.querySelector(".sch__off");
-    if (off) {
+    document.querySelectorAll(".sch__off").forEach(function (off) {
       off.classList.toggle("sch__off--today", WORKDAYS.indexOf(now.weekday) === -1);
-    }
+    });
 
     // в нерабочее время вместо «Позвонить» — «Написать»
     var call = document.getElementById("hero-call");
