@@ -49,6 +49,14 @@ function formatBody(string $text): string
             $html .= '<h2>' . e(mb_substr($block, 3)) . '</h2>' . "\n";
             continue;
         }
+        // фото: ![подпись](/uploads/blog/файл.jpg)
+        if (preg_match('/^!\[([^\]]{1,200})\]\((\/uploads\/[^)\s]{1,300}|https?:\/\/[^)\s]{1,300})\)$/u', $block, $m)) {
+            $alt = e($m[1]);
+            $html .= '<figure class="post__figure"><img src="' . e($m[2]) . '" alt="' . $alt . '" loading="lazy">'
+                . ($alt !== '' ? '<figcaption>' . $alt . '</figcaption>' : '')
+                . '</figure>' . "\n";
+            continue;
+        }
         if (strpos($block, '- ') === 0) {
             $items = preg_split('/\n/', $block) ?: [];
             $html .= '<ul>' . "\n";
@@ -193,7 +201,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261228">
+<link rel="stylesheet" href="/assets/style.css?v=20261229">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -225,7 +233,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <img class="brand-logo" src="/assets/logo.png?v=20261228" alt="Интер-техника-Плюс" width="112" height="44">
+      <img class="brand-logo" src="/assets/logo.png?v=20261229" alt="Интер-техника-Плюс" width="112" height="44">
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -418,7 +426,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261228" defer></script>
-<script src="/assets/hours.js?v=20261228" defer></script>
+<script src="/assets/app.js?v=20261229" defer></script>
+<script src="/assets/hours.js?v=20261229" defer></script>
 </body>
 </html>

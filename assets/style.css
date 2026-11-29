@@ -2196,3 +2196,18 @@ body > main { flex: 1 0 auto; }
 @media (min-width: 1200px) {
   .posts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Фото внутри статьи */
+.post__figure { margin: 26px 0; }
+.post__figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.post__figure figcaption {
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
