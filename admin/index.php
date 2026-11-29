@@ -109,6 +109,7 @@ function writeConfig(array $values, ?string $newPassword = null): bool
     }
     $clientId = $values['yandex_id'] ?? (defined('YANDEX_CLIENT_ID') ? YANDEX_CLIENT_ID : '');
     $clientSecret = $values['yandex_secret'] ?? (defined('YANDEX_CLIENT_SECRET') ? YANDEX_CLIENT_SECRET : '');
+    $yandexAllow = $values['yandex_allow'] ?? (defined('YANDEX_ALLOW') ? YANDEX_ALLOW : '');
 
     $smtpHost = $values['smtp_host'] ?? (defined('SMTP_HOST') ? SMTP_HOST : '');
     $smtpPort = $values['smtp_port'] ?? (defined('SMTP_PORT') ? SMTP_PORT : '465');
@@ -125,6 +126,7 @@ function writeConfig(array $values, ?string $newPassword = null): bool
         . "define('ADMIN_PASSWORD_HASH', " . var_export($hash, true) . ");\n"
         . "define('YANDEX_CLIENT_ID', " . var_export(trim((string) $clientId), true) . ");\n"
         . "define('YANDEX_CLIENT_SECRET', " . var_export(trim((string) $clientSecret), true) . ");\n"
+        . "define('YANDEX_ALLOW', " . var_export(trim((string) $yandexAllow), true) . ");\n"
         . "define('SMTP_HOST', " . var_export(trim((string) $smtpHost), true) . ");\n"
         . "define('SMTP_PORT', " . var_export((int) $smtpPort, true) . ");\n"
         . "define('SMTP_USER', " . var_export(trim((string) $smtpUser), true) . ");\n"
@@ -251,7 +253,36 @@ if ($action === 'logout') {
     exit;
 }
 
+/** Список Яндексов, которым разрешён вход в панель: почта или логин, через запятую. */
+function yandexAllowed(string $value): array
+{
+    $parts = preg_split('/[\s,;]+/u', mb_strtolower($value)) ?: [];
+    return array_values(array_filter(array_map('trim', $parts), static function (string $v): bool {
+        return $v !== '';
+    }));
+}
+
+/** Яндексы, которые сейчас разрешены (из конфига). */
+function yandexAllowedNow(): array
+{
+    return yandexAllowed(defined('YANDEX_ALLOW') ? (string) YANDEX_ALLOW : '');
+}
+
 $authorized = !empty($_SESSION['auth']);
+
+// вход через Яндекс: пускаем только тех, кто перечислен в настройках
+if (!$authorized && isset($_SESSION['yandex']) && is_array($_SESSION['yandex'])) {
+    $allow = yandexAllowedNow();
+    $who = array_filter([
+        mb_strtolower(trim((string) ($_SESSION['yandex']['email'] ?? ''))),
+        mb_strtolower(trim((string) ($_SESSION['yandex']['login'] ?? ''))),
+    ]);
+    if ($allow && array_intersect($allow, $who)) {
+        $_SESSION['auth'] = true;
+        $_SESSION['auth_via'] = 'yandex';
+        $authorized = true;
+    }
+}
 
 // ---------- действия только для авторизованных ----------
 if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -365,10 +396,11 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'yandex') {
         $clientId = trim((string) ($_POST['yandex_id'] ?? ''));
         $clientSecret = trim((string) ($_POST['yandex_secret'] ?? ''));
-        if (writeConfig(['yandex_id' => $clientId, 'yandex_secret' => $clientSecret])) {
+        $yandexAllow = trim((string) ($_POST['yandex_allow'] ?? ''));
+        if (writeConfig(['yandex_id' => $clientId, 'yandex_secret' => $clientSecret, 'yandex_allow' => $yandexAllow])) {
             $message = ($clientId !== '' && $clientSecret !== '')
-                ? 'Вход через Яндекс включён: теперь вопросы задают только авторизованные'
-                : 'Ключи очищены — вопросы снова принимаются без входа';
+                ? 'Ключи сохранены. Вход в панель разрешён только аккаунтам из списка.'
+                : 'Ключи очищены — вход через Яндекс отключён';
         } else {
             $error = 'Не удалось записать файл настроек';
         }
@@ -903,7 +935,7 @@ $pages = max(1, (int) ceil($total / $perPage));
     </form>
   </fieldset>
   <fieldset>
-    <legend>Вход через Яндекс — вопросы от авторизованных</legend>
+    <legend>Вход через Яндекс</legend>
     <form method="post" action="/admin/" class="row2">
       <input type="hidden" name="action" value="yandex">
       <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
@@ -913,13 +945,16 @@ $pages = max(1, (int) ceil($total / $perPage));
       <label><span>Client secret</span>
         <input type="password" name="yandex_secret" value="<?= e(defined('YANDEX_CLIENT_SECRET') ? YANDEX_CLIENT_SECRET : '') ?>" autocomplete="off">
       </label>
+      <label style="grid-column:1/-1"><span>Кому разрешён вход — почта или логин Яндекса, через запятую</span>
+        <input type="text" name="yandex_allow" value="<?= e(defined('YANDEX_ALLOW') ? YANDEX_ALLOW : '') ?>" placeholder="ivanov@yandex.ru, ivanov">
+      </label>
       <p class="small" style="grid-column:1/-1;margin:0 0 8px">
         Redirect URI для регистрации приложения:<br>
         <code>https://<?= e($_SERVER['HTTP_HOST'] ?? 'ivu.ru') ?>/auth.php?action=callback</code>
       </p>
       <p style="grid-column:1/-1;margin:0">
-        <button class="btn btn--sm" type="submit">Сохранить ключи</button>
-        <span class="small">— пока поля пустые, вопросы принимаются без входа</span>
+        <button class="btn btn--sm" type="submit">Сохранить</button>
+        <span class="small">— пока список пуст, вход через Яндекс в панель не работает: пускает только пароль</span>
       </p>
     </form>
   </fieldset>

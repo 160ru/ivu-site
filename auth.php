@@ -105,14 +105,37 @@ if ($action === 'callback') {
         jsonOut(['error' => 'Не удалось получить профиль'], 502);
     }
 
+    $login = mb_strtolower(trim((string) ($profile['login'] ?? '')));
+    $email = mb_strtolower(trim((string) ($profile['default_email'] ?? '')));
+
+    // если список разрешённых задан — пускаем только их
+    $allowRaw = defined('YANDEX_ALLOW') ? (string) YANDEX_ALLOW : '';
+    $allow = array_filter(array_map(static function (string $v): string {
+        return mb_strtolower(trim($v));
+    }, preg_split('/[\s,;]+/u', $allowRaw) ?: []));
+
+    if ($allow && !array_intersect($allow, [$email, $login])) {
+        unset($_SESSION['yandex_state'], $_SESSION['yandex'], $_SESSION['auth']);
+        http_response_code(403);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><meta charset="utf-8"><title>Доступ закрыт</title>'
+            . '<div style="font:16px system-ui;max-width:520px;margin:80px auto;padding:0 20px;color:#0d1b2a">'
+            . '<h1 style="font-size:22px">Доступ закрыт</h1>'
+            . '<p>Аккаунт <b>' . htmlspecialchars($email !== '' ? $email : $login, ENT_QUOTES, 'UTF-8')
+            . '</b> не входит в список тех, кому разрешена панель.</p>'
+            . '<p><a href="/admin/">Войти по паролю</a></p></div>';
+        exit;
+    }
+
     $_SESSION['yandex'] = [
         'id' => (string) ($profile['id'] ?? ''),
+        'login' => $login,
         'name' => (string) ($profile['display_name'] ?? ($profile['real_name'] ?? 'Пользователь Яндекса')),
-        'email' => (string) ($profile['default_email'] ?? ''),
+        'email' => $email,
     ];
     unset($_SESSION['yandex_state']);
 
-    header('Location: /used.html');
+    header('Location: /admin/');
     exit;
 }
 
