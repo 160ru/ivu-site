@@ -2078,7 +2078,9 @@ body > main { flex: 1 0 auto; }
   text-align: right;
   font-size: .78rem;
   color: var(--ink-soft);
+  transition: color .2s ease;
 }
+.sch__off--today { color: var(--red-text); font-weight: 600; }
 /* Первый экран: карточка и текстовый блок выровнены по высоте */
 .hero-grid { align-items: end; }
 .hero-card {

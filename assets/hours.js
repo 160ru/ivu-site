@@ -290,6 +290,12 @@
     if (hours) {
       hours.classList.toggle("sch__time--open", open);
     }
+
+    // в выходные строка «Сб, Вс — выходные» выделяется красным
+    var off = document.querySelector(".sch__off");
+    if (off) {
+      off.classList.toggle("sch__off--today", WORKDAYS.indexOf(now.weekday) === -1);
+    }
     host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
 
