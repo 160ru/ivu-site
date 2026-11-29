@@ -4,6 +4,7 @@ Disallow: /admin/
 Disallow: /catalog-api.php
 Disallow: /comments-api.php
 Disallow: /auth.php
+Disallow: /uploads/docs/
 Disallow: /callback-api.php
 
 Sitemap: https://ivu.ru/sitemap.xml

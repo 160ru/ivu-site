@@ -2096,3 +2096,17 @@ body > main { flex: 1 0 auto; }
   .hero-card__head { flex-wrap: wrap; }
   .hours-now { white-space: normal; }
 }
+/* Ссылка на PDF с реквизитами — неброская */
+.req-more { margin: 14px 0 0; }
+.req-file {
+  display: inline-block;
+  font-size: .85rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 1px;
+}
+.req-file:hover { color: var(--blue); border-bottom-color: currentColor; }
+/* На страницах-документах ссылки синие — кнопки должны остаться с белым текстом */
+.prose .btn, .prose a.btn { color: #fff; }
+.prose .btn--ghost, .prose a.btn--ghost { color: var(--blue); }
