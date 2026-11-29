@@ -2080,7 +2080,7 @@ body > main { flex: 1 0 auto; }
   color: var(--ink-soft);
 }
 /* Первый экран: карточка и текстовый блок выровнены по высоте */
-.hero-grid { align-items: start; }
+.hero-grid { align-items: end; }
 .hero-card {
   align-content: start;
   height: auto;
