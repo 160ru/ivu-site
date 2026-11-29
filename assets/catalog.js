@@ -92,7 +92,10 @@
     var meta = el("p", "product__meta");
     if (item.condition) meta.appendChild(el("span", "product__badge", item.condition));
 
-    var stock = item.sold ? "продано" : (item.date || "");
+    // метку «в наличии» временно не показываем — статус есть в карточке товара
+    var stockText = String(item.date || "");
+    var hideAvailable = /налич/i.test(stockText);
+    var stock = item.sold ? "продано" : (hideAvailable ? "" : stockText);
     if (stock) {
       meta.appendChild(el("span", "product__stock" + (item.sold ? " product__stock--sold" : ""), stock));
     }
@@ -484,7 +487,7 @@
       if (minBox) minBox.value = "";
       if (maxBox) maxBox.value = "";
       if (sortBox) sortBox.value = "new";
-      if (stockBox) stockBox.checked = true;
+      if (stockBox && !stockBox.hidden) stockBox.checked = true;
       reloadWithFilters();
     });
   }
