@@ -2060,10 +2060,4 @@ body > main { flex: 1 0 auto; }
   vertical-align: middle;
 }
 .hours-now--open { background: #e6f4ea; color: #1c6b3a; }
-.hours-now--closed {
-  background: #fdece3;
-  color: var(--red-text);
-  white-space: normal;
-  text-align: left;
-  line-height: 1.35;
-}
+.hours-now--closed { background: #fdece3; color: var(--red-text); }
