@@ -1,16 +1,37 @@
 {
-  "generated": "2026-11-29T06:56:33.798Z",
+  "generated": "2026-11-29T12:51:00.307Z",
   "items": [
     {
-      "title": "Любовь с аппаратным ускорением: как Nvidia проверяет границы доверия",
-      "url": "https://habr.com/ru/articles/1113650/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113650",
+      "title": "Сбор новостей и геопривязка событий, когда открытой статистики не хватает — n8n + Tavily + Azure POC",
+      "url": "https://habr.com/ru/articles/1113690/?utm_campaign=1113690&utm_source=habrahabr&utm_medium=rss",
+      "date": "2026-11-29",
+      "source": "Хабр · 1С",
+      "manual": false
+    },
+    {
+      "title": "Разбираем вредоносный RAT через DeNuitkanizator",
+      "url": "https://habr.com/ru/articles/1113720/?utm_campaign=1113720&utm_source=habrahabr&utm_medium=rss",
+      "date": "2026-11-29",
+      "source": "Хабр · Безопасность",
+      "manual": false
+    },
+    {
+      "title": "Зафиксирована повторная кибератака на инфраструктуру ESTT",
+      "url": "https://habr.com/ru/articles/1113676/?utm_campaign=1113676&utm_source=habrahabr&utm_medium=rss",
+      "date": "2026-11-29",
+      "source": "Хабр · Безопасность",
+      "manual": false
+    },
+    {
+      "title": "Сверхарифметика",
+      "url": "https://habr.com/ru/articles/1113576/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113576",
       "date": "2026-11-29",
       "source": "Хабр",
       "manual": false
     },
     {
-      "title": "ArchDays: как обеспечивать архитектуру, когда бизнес вайбкодит",
-      "url": "https://habr.com/ru/articles/1113670/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113670",
+      "title": "Хотели найти ситтера, а выстроили экосистему. Как AI позволил с другой стороны посмотреть на использование канвасов",
+      "url": "https://habr.com/ru/articles/1113730/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113730",
       "date": "2026-11-29",
       "source": "Хабр",
       "manual": false
@@ -19,27 +40,6 @@
       "title": "«Что поменялось в 1С с заливки таблиц?» Простой мониторинг метаданных на Airflow и PostgreSQL",
       "url": "https://habr.com/ru/articles/1113556/?utm_campaign=1113556&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-28",
-      "source": "Хабр · 1С",
-      "manual": false
-    },
-    {
-      "title": "Минус 200 долларов, ноль нарушений: разбираю, куда ходит Claude Code, и пишу для него свой шлюз",
-      "url": "https://habr.com/ru/articles/1113634/?utm_campaign=1113634&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-28",
-      "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "Рукопожатие проходит, а данные нет: до программы доходят 16 384 байта, дальше тишина",
-      "url": "https://habr.com/ru/articles/1113584/?utm_campaign=1113584&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-28",
-      "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "Учет ГОЗ в 1С по постановлению № 874 — от первички до отчёта по партии",
-      "url": "https://habr.com/ru/companies/infostart/articles/1113314/?utm_campaign=1113314&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-27",
       "source": "Хабр · 1С",
       "manual": false
     }
