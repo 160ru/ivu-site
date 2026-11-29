@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/logger.php';
+
 header('Content-Type: application/rss+xml; charset=utf-8');
 
 $base = dirname(__DIR__);
@@ -18,7 +20,7 @@ if (is_file($dbFile)) {
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $posts = $pdo->query('SELECT slug, title, excerpt, body, created
+        $posts = $pdo->query('SELECT slug, title, excerpt, body, cover, created
             FROM posts WHERE published = 1 ORDER BY created DESC LIMIT 50')->fetchAll();
     } catch (Throwable $error) {
         $posts = [];
@@ -46,6 +48,9 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
       <guid isPermaLink="true">https://ivu.ru/blog/<?= x((string) $post['slug']) ?></guid>
       <pubDate><?= date(DATE_RSS, strtotime((string) $post['created'])) ?></pubDate>
       <description><?= x((string) $post['excerpt']) ?></description>
+<?php if ((string) $post['cover'] !== ''): ?>
+      <enclosure url="<?= x('https://ivu.ru/uploads/blog/' . (string) $post['cover']) ?>" type="image/jpeg" length="0"/>
+<?php endif; ?>
       <content:encoded><![CDATA[<?php
         $body = (string) $post['body'];
         $paragraphs = preg_split('/\n{2,}/', trim($body)) ?: [];

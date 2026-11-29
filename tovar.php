@@ -8,6 +8,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/logger.php';
+
 session_start();
 
 $base = dirname(__DIR__);

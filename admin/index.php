@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/logger.php';
+
 session_start();
 
 $base = dirname(__DIR__, 2);           // /home/<логин>/<домен>

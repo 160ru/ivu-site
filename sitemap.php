@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/logger.php';
+
 header('Content-Type: application/xml; charset=utf-8');
 
 $base = dirname(__DIR__);

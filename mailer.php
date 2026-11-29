@@ -12,6 +12,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/logger.php';
+
 /**
  * @return bool удалось ли отправить
  */
