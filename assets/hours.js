@@ -282,7 +282,7 @@
     }
 
     var open = isOpen(now);
-    host.textContent = open ? "сейчас открыто" : "нерабочее время офиса";
+    host.textContent = open ? "сейчас открыто" : "извините, сейчас не рабочее время офиса";
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
     host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
