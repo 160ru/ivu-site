@@ -282,7 +282,7 @@
     }
 
     var open = isOpen(now);
-    host.textContent = open ? "сейчас открыто" : "извините, сейчас закрыто";
+    host.textContent = open ? "сейчас открыто" : "извините, сейчас не рабочее время офиса";
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
 
     // часы работы зеленеют, пока офис открыт

@@ -2089,3 +2089,8 @@ body > main { flex: 1 0 auto; }
   .hero-grid { align-items: start; }
   .hero-card { height: auto; }
 }
+/* Длинная формулировка статуса на узких экранах переносится, а не вылезает */
+@media (max-width: 1100px) {
+  .hero-card__head { flex-wrap: wrap; }
+  .hours-now { white-space: normal; }
+}
