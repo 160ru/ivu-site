@@ -157,6 +157,11 @@
             : "Заявка принята. Перезвоним в рабочее время.";
           status.classList.add("order-form__status--ok");
           submit.disabled = true;
+
+            // цель Метрики: заявка с сайта
+            if (typeof window.ym === "function") {
+              window.ym(62727880, "reachGoal", "order");
+            }
         })
         .catch(function (error) {
           status.textContent = error.message || "Не получилось отправить. Позвоните сами.";
