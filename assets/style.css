@@ -2110,3 +2110,9 @@ body > main { flex: 1 0 auto; }
 /* На страницах-документах ссылки синие — кнопки должны остаться с белым текстом */
 .prose .btn, .prose a.btn { color: #fff; }
 .prose .btn--ghost, .prose a.btn--ghost { color: var(--blue); }
+/* Реквизиты: страница компактнее по высоте */
+.req-row dt { font-size: .72rem; }
+.req-row dd { font-size: .95rem; }
+.requisites .req-row:first-child { padding-top: 4px; }
+.prose .section-lead { margin-bottom: 18px; }
+.req-actions { margin-top: 20px; }
