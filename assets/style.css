@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Rubik Display";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/rubik-cyr-700.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1;
+}
+@font-face {
+  font-family: "Rubik Display";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/rubik-lat-700.woff2") format("woff2");
+  unicode-range: U+0020-007E;
+}
 /* Название компании — Rubik: закруглённые концы штрихов, как у знака «ИТ+».
    Шрифт урезан до букв названия: 4,8 КБ вместо 52 КБ полного набора. */
 
@@ -78,6 +94,7 @@
 
   /* Типографика */
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-hero: "Rubik Display", "Inter Tight", "Inter", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 
   /* Сетка */
@@ -2120,4 +2137,10 @@ body > main { flex: 1 0 auto; }
 }
 .contact-list .sch__off {
   text-align: left;
+}
+/* Крупный заголовок первого экрана — свой шрифт, ближе к логотипу */
+.hero-title {
+  font-family: var(--font-hero);
+  font-weight: 700;
+  letter-spacing: -.025em;
 }
