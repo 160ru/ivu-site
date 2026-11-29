@@ -78,22 +78,25 @@
    ============================================================ */
 
 :root {
-  /* Цвета */
-  --white: #ffffff;
-  --paper: #f4f6fa;
-  --ink: #0d1b2a;
-  --ink-soft: #4b5a69;
-  --line: #dde3ea;
+  /* Цвета: 12 токенов, остальное — их сочетания */
+  --white: #fff;
+  --paper: #f4f6fa;        /* фон блоков */
+  --ink: #0d1b2a;          /* основной текст */
+  --ink-soft: #4b5a69;     /* служебный текст, контраст 6,9:1 */
+  --line: #dde3ea;         /* обычные линии */
+  --line-strong: #c9d4e0;  /* линии на тёмном и акцентные рамки */
 
-  --blue: #3060a0;        /* синий из логотипа */
+  --blue: #3060a0;         /* синий из логотипа */
   --blue-dark: #24487a;
   --blue-soft: #e6edf6;
-  --red: #e8552f;         /* красно-оранжевый из логотипа — для графики */
-  --red-dark: #b8360f;
-  --red-text: #c9421a;
-  --ok-bg: #e6f4ea;       /* светлый фон для «открыто» */
-  --ok-text: #17663a;     /* зелёный с контрастом 5,4:1 */    /* тот же тон, но контраст 4,9:1 — для мелкого текста */
 
+  --red: #e8552f;          /* красно-оранжевый из логотипа — для графики */
+  --red-dark: #b8360f;     /* для мелкого текста на светлом */
+  --red-text: #c9421a;     /* основной акцент, 4,9:1 на белом */
+
+  --ok-bg: #e6f4ea;
+  --ok-text: #17663a;      /* 5,4:1 на --ok-bg */
+  --warn-bg: #fdece3;
   /* Типографика */
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-hero: "Rubik Display", "Inter Tight", "Inter", system-ui, sans-serif;
@@ -689,7 +692,7 @@ p:last-child { margin-bottom: 0; }
 
 .site-footer {
   background: var(--ink);
-  color: #c9d4e0;
+  color: var(--line-strong);
   padding-block: 32px;
   font-size: var(--fs-sm);
 }
@@ -710,7 +713,7 @@ p:last-child { margin-bottom: 0; }
 
 .footer-brand { display: grid; gap: 10px; justify-items: start; }
 
-.site-footer .copy--icon { color: #c9d4e0; border-color: rgba(201, 212, 224, .35); }
+.site-footer .copy--icon { color: var(--line-strong); border-color: rgba(201, 212, 224, .35); }
 .site-footer .copy--icon:hover,
 .site-footer .copy--icon.is-done { color: #fff; border-color: #fff; }
 
@@ -1451,7 +1454,7 @@ body > main { flex: 1 0 auto; }
 .modal__form textarea { min-height: 88px; resize: vertical; }
 .modal__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .modal__status { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
-.modal__status--ok { color: #1c6b3a; }
+.modal__status--ok { color: var(--ok-text); }
 .modal__status--err { color: var(--red-text); }
 /* Вход через Яндекс в окне вопросов */
 .modal__login { display: none; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -1577,7 +1580,7 @@ body > main { flex: 1 0 auto; }
 .tovar__form textarea { min-height: 96px; resize: vertical; }
 .tovar__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .tovar__status { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
-.tovar__status--ok { color: #1c6b3a; }
+.tovar__status--ok { color: var(--ok-text); }
 .tovar__status--err { color: var(--red-text); }
 .tovar__login-note { font-size: var(--fs-sm); color: var(--ink-soft); }
 
@@ -1767,7 +1770,7 @@ body > main { flex: 1 0 auto; }
   letter-spacing: .01em;
 }
 .footer-links { display: flex; flex-direction: column; gap: 7px; }
-.footer-links a { color: #c9d4e0; text-decoration: none; }
+.footer-links a { color: var(--line-strong); text-decoration: none; }
 .footer-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-contact { display: flex; flex-direction: column; gap: 6px; }
 .footer-contact a { color: #fff; text-decoration: none; }
@@ -1832,7 +1835,7 @@ body > main { flex: 1 0 auto; }
 .hours-form__input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hours-form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .hours-form__status { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
-.hours-form__status--ok { color: #1c6b3a; }
+.hours-form__status--ok { color: var(--ok-text); }
 .hours-form__status--err { color: var(--red-text); }
 
 @media (max-width: 480px) {
@@ -1939,7 +1942,7 @@ body > main { flex: 1 0 auto; }
 .order-form__label > span { display: block; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--ink-soft); }
 .order-form__hint { margin: 0; font-size: var(--fs-xs); line-height: 1.45; color: var(--ink-soft); }
 .order-form__status { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
-.order-form__status--ok { color: #1c6b3a; }
+.order-form__status--ok { color: var(--ok-text); }
 .order-form__status--err { color: var(--red-text); }
 .order-modal__alt { margin: 14px 0 0; font-size: var(--fs-sm); }
 /* поля в окне заказа — на всю ширину, как у телефона */
@@ -2074,7 +2077,7 @@ body > main { flex: 1 0 auto; }
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #fdece3;
+  background: var(--warn-bg);
   color: var(--red-text);
   font-size: .68rem;
   font-weight: 600;
@@ -2095,7 +2098,7 @@ body > main { flex: 1 0 auto; }
 }
 .hours-now:empty { display: none; }
 .hours-now--open { background: var(--ok-bg); color: var(--ok-text); }
-.hours-now--closed { background: #fdece3; color: var(--red-text); }
+.hours-now--closed { background: var(--warn-bg); color: var(--red-dark); }
 /* Расписание в карточке: дни, часы и выходные разными цветами */
 .sch {
   display: inline-flex;
@@ -2180,3 +2183,12 @@ body > main { flex: 1 0 auto; }
 .product__media img { object-fit: contain; }
 /* миниатюры нужны на странице товара, в сетке они только мешают */
 .product .product__thumbs { display: none; }
+/* Кнопка-телефон в шапке: белый текст на синем фоне.
+   Раньше его перебивало правило .nav > a и номер сливался с кнопкой. */
+.nav > a.btn,
+.nav > a.btn:visited,
+.nav > a.btn:hover,
+.nav > a.btn:focus { color: #fff; }
+
+/* Чёрточка между полями цены — служебный знак, а не текст */
+.catalog-filters__dash { color: var(--ink-soft); }
