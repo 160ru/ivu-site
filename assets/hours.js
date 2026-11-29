@@ -281,9 +281,9 @@
     // а не про то, что компания закрылась
     badge.textContent = "нерабочее время офиса";
 
-    var label = document.querySelector(".hero-card__label");
-    if (label && !label.querySelector(".hours-badge")) {
-      label.appendChild(badge);
+    var host = document.querySelector(".hero-card__head") || document.querySelector(".hero-card__label");
+    if (host && !host.querySelector(".hours-badge")) {
+      host.appendChild(badge);
     }
   }
 

@@ -356,54 +356,12 @@ p:last-child { margin-bottom: 0; }
 }
 
 /* Карточка с контактами справа */
-.hero-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--blue);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: clamp(22px, 2.6vw, 32px);
-}
 
-.hero-card__label {
-  font-size: .75rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0 0 10px;
-}
 
-.hero-card__address {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  line-height: 1.35;
-  margin: 0 0 4px;
-}
 
-.hero-card__note {
-  font-size: .85rem;
-  color: var(--ink-soft);
-  margin: 0 0 20px;
-}
 
-.hero-card__phone {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: -.01em;
-}
-.hero-card__phone:hover { color: var(--blue); }
 
-.hero-card__row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
 
-.hero-card .phone-group { margin-top: 16px; }
 
 /* ---------- Цифры ---------- */
 
@@ -867,7 +825,6 @@ p:last-child { margin-bottom: 0; }
 @media (max-width: 620px) {
   .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .req-row { grid-template-columns: 1fr; gap: 4px; }
-  .hero-card__phone { font-size: 1.35rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -964,17 +921,6 @@ p:last-child { margin-bottom: 0; }
 /* Логотип «Линия» обрезан по знаку — чуть уменьшаем, чтобы не перевешивал соседей */
 .partner img[src$="devline.svg"] { max-height: 30px; }
 /* Часы работы в карточке первого экрана */
-.hero-card__note { margin-bottom: 6px; }
-.hero-card__hours {
-  margin: 0 0 20px;
-  font-size: .95rem;
-  color: var(--ink-soft);
-}
-.hero-card__hours span {
-  font-weight: 600;
-  color: var(--ink);
-  margin-right: 6px;
-}
 /* ---------- Партнёры: цветные логотипы со ссылкой ---------- */
 
 .partner img { filter: none; }
@@ -1809,45 +1755,10 @@ body > main { flex: 1 0 auto; }
 }
 .product__stock--sold { background: var(--ink); color: #fff; }
 /* Карточка контактов на первом экране ведёт к разделу «Контакты» */
-.hero-card { position: relative; transition: border-color .18s ease, box-shadow .18s ease; }
-.hero-card:hover { border-color: var(--blue); }
 
-.hero-card__stretch {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-}
-.hero-card__stretch:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 /* всё, что должно оставаться кликабельным, — выше растянутой ссылки */
-.hero-card__row,
-.hero-card .phone-group { position: relative; z-index: 1; }
 
-.hero-card__label { transition: color .18s ease; }
-.hero-card:hover .hero-card__label { color: var(--blue); }
-.hero-card__arrow {
-  display: inline-block;
-  margin-left: 4px;
-  color: var(--blue);
-  transform: translateX(0);
-  transition: transform .18s ease;
-}
-.hero-card:hover .hero-card__arrow { transform: translateX(3px); }
-/* Нерабочее время: пометка и окно с предложением чата */
-.hours-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #fdece3;
-  color: var(--red-text);
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: none;
-  vertical-align: middle;
-}
 
 .hours-modal__panel { max-width: 460px; }
 .hours-modal__text { margin: 0 0 10px; font-size: .95rem; line-height: 1.55; color: var(--ink); }
@@ -2006,3 +1917,131 @@ body > main { flex: 1 0 auto; }
 /* Фирменный знак 1С в блоке фактов */
 .fact__logo { display: flex; align-items: center; min-height: 42px; }
 .fact__logo img { width: 100px; height: 45px; }
+/* Карточка контактов на первом экране */
+.hero-card {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: clamp(22px, 2.4vw, 30px);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.hero-card:hover { border-color: var(--blue); }
+
+.hero-card__stretch { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+.hero-card__stretch:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+.hero-card__head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  min-height: 20px;
+}
+
+.hero-card__label {
+  margin: 0;
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  transition: color .18s ease;
+}
+.hero-card:hover .hero-card__label { color: var(--blue); }
+
+.hero-card .hours-badge { margin-left: 0; flex: 0 0 auto; font-size: .64rem; padding: 2px 7px; }
+
+.hero-card__address {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hero-card__note {
+  margin: 0 0 18px;
+  font-size: .85rem;
+  color: var(--ink-soft);
+}
+
+.hero-card__rows {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.hero-card__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.hero-card__row dt {
+  font-size: .78rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.hero-card__row dd { margin: 0; font-size: .95rem; }
+
+.hero-card__row--phone dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-card__phone {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+.hero-card__phone:hover { color: var(--blue); }
+
+.hero-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-card__more {
+  margin: 14px 0 0;
+  font-size: .82rem;
+  color: var(--ink-soft);
+  position: relative;
+  z-index: 1;
+}
+.hero-card__more span { color: var(--blue); transition: transform .18s ease; display: inline-block; }
+.hero-card:hover .hero-card__more span { transform: translateX(3px); }
+
+@media (max-width: 560px) {
+  .hero-card__row { flex-wrap: wrap; }
+}
+/* Пометка «нерабочее время офиса» */
+.hours-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fdece3;
+  color: var(--red-text);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
