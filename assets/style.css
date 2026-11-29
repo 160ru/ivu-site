@@ -2062,3 +2062,19 @@ body > main { flex: 1 0 auto; }
 .hours-now:empty { display: none; }
 .hours-now--open { background: #e6f4ea; color: #1c6b3a; }
 .hours-now--closed { background: #fdece3; color: var(--red-text); }
+/* Расписание в карточке: дни, часы и выходные разными цветами */
+.sch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px 6px;
+}
+.sch__days { color: var(--ink); font-weight: 600; }
+.sch__time { color: var(--blue); font-weight: 600; }
+.sch__off {
+  flex: 1 0 100%;
+  text-align: right;
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
