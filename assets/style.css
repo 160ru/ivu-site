@@ -2192,3 +2192,7 @@ body > main { flex: 1 0 auto; }
 
 /* Чёрточка между полями цены — служебный знак, а не текст */
 .catalog-filters__dash { color: var(--ink-soft); }
+/* Блог: на широком экране четыре карточки в ряд — не остаётся сироты в последнем ряду */
+@media (min-width: 1200px) {
+  .posts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
