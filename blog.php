@@ -57,16 +57,22 @@ function formatBody(string $text): string
                 if ($item === '') {
                     continue;
                 }
-                $html .= '  <li>' . links(e(preg_replace('/^-\s*/', '', $item) ?? '')) . '</li>' . "\n";
+                $html .= '  <li>' . bold(links(e(preg_replace('/^-\s*/', '', $item) ?? ''))) . '</li>' . "\n";
             }
             $html .= '</ul>' . "\n";
             continue;
         }
-        $html .= '<p>' . links(nl2br(e($block))) . '</p>' . "\n";
+        $html .= '<p>' . bold(links(nl2br(e($block)))) . '</p>' . "\n";
     }
     return $html;
 }
 
+
+/** Превращает **текст** в жирный. */
+function bold(string $html): string
+{
+    return preg_replace('/\*\*([^*\n]{1,200})\*\*/u', '<strong>$1</strong>', $html) ?? $html;
+}
 
 /** Превращает [текст](адрес) в ссылку. Адрес — только http(s) или путь от корня. */
 function links(string $html): string
@@ -187,7 +193,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261219">
+<link rel="stylesheet" href="/assets/style.css?v=20261221">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -219,7 +225,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <img class="brand-logo" src="/assets/logo.png?v=20261219" alt="Интер-техника-Плюс" width="112" height="44">
+      <img class="brand-logo" src="/assets/logo.png?v=20261221" alt="Интер-техника-Плюс" width="112" height="44">
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -412,7 +418,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261219" defer></script>
-<script src="/assets/hours.js?v=20261219" defer></script>
+<script src="/assets/app.js?v=20261221" defer></script>
+<script src="/assets/hours.js?v=20261221" defer></script>
 </body>
 </html>

@@ -2174,3 +2174,9 @@ body > main { flex: 1 0 auto; }
   margin: 0 0 .35em;
 }
 .blog__title + .section-lead { margin-top: 0; }
+/* Карточка каталога: одинаковая высота у всех товаров */
+.product { display: flex; flex-direction: column; height: 100%; }
+.product .product__media { flex: 0 0 auto; height: 190px; aspect-ratio: auto; }
+.product__media img { object-fit: contain; }
+/* миниатюры нужны на странице товара, в сетке они только мешают */
+.product .product__thumbs { display: none; }
