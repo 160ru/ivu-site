@@ -35,6 +35,7 @@ $idJson = json_encode($id, JSON_UNESCAPED_SLASHES);
   // если счётчик уже вставлен вручную — второй раз не грузим
   if (window.__ivuMetrikaLoaded) { return; }
   window.__ivuMetrikaLoaded = true;
+  window.__ivuMetrikaId = id;
 
   (function (m, e, t, r, i, k, a) {
     m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };

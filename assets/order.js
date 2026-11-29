@@ -159,8 +159,8 @@
           submit.disabled = true;
 
             // цель Метрики: заявка с сайта
-            if (typeof window.ym === "function") {
-              window.ym(62727880, "reachGoal", "order");
+            if (typeof window.ym === "function" && window.__ivuMetrikaId) {
+              window.ym(window.__ivuMetrikaId, "reachGoal", "order");
             }
         })
         .catch(function (error) {
