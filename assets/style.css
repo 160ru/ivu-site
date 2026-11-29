@@ -2071,10 +2071,21 @@ body > main { flex: 1 0 auto; }
   gap: 2px 6px;
 }
 .sch__days { color: var(--ink); font-weight: 600; }
-.sch__time { color: var(--blue); font-weight: 600; }
+.sch__time { color: var(--blue); font-weight: 600; transition: color .2s ease; }
+.sch__time--open { color: #1c6b3a; }
 .sch__off {
   flex: 1 0 100%;
   text-align: right;
   font-size: .78rem;
   color: var(--ink-soft);
+}
+/* Первый экран: карточка и текстовый блок выровнены по высоте */
+.hero-grid { align-items: start; }
+.hero-card {
+  align-content: start;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .hero-grid { align-items: start; }
+  .hero-card { height: auto; }
 }

@@ -284,6 +284,12 @@
     var open = isOpen(now);
     host.textContent = open ? "сейчас открыто" : "извините, сейчас закрыто";
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
+
+    // часы работы зеленеют, пока офис открыт
+    var hours = document.querySelector(".sch__time");
+    if (hours) {
+      hours.classList.toggle("sch__time--open", open);
+    }
     host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
 
