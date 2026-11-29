@@ -129,7 +129,6 @@ if (defined('SMARTCAPTCHA_SERVER_KEY') && SMARTCAPTCHA_SERVER_KEY !== '') {
         CURLOPT_TIMEOUT => 12,
     ]);
     $answer = json_decode((string) curl_exec($ch), true);
-    curl_close($ch);
 
     if (!is_array($answer) || empty($answer['status']) || $answer['status'] !== 'ok') {
         out(['error' => 'Подтвердите, что вы не робот, и попробуйте снова'], 400);

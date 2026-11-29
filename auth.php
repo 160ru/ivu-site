@@ -157,7 +157,6 @@ function exchangeCode(string $code, string $clientId, string $clientSecret): ?st
     ]);
     $response = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
 
     if ($status !== 200 || !is_string($response)) {
         return null;
@@ -176,7 +175,6 @@ function fetchProfile(string $token): ?array
     ]);
     $response = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
 
     if ($status !== 200 || !is_string($response)) {
         return null;

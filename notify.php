@@ -32,7 +32,6 @@ function ivuTelegramApi(string $token, string $method, array $params = []): ?arr
     ]);
     $response = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
 
     if ($status !== 200 || !is_string($response)) {
         return null;
