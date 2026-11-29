@@ -296,6 +296,22 @@
     if (off) {
       off.classList.toggle("sch__off--today", WORKDAYS.indexOf(now.weekday) === -1);
     }
+
+    // в нерабочее время вместо «Позвонить» — «Написать»
+    var call = document.getElementById("hero-call");
+    if (call) {
+      if (open) {
+        call.textContent = "Позвонить";
+        call.setAttribute("href", "tel:+74932353070");
+        call.removeAttribute("target");
+        call.removeAttribute("rel");
+      } else {
+        call.textContent = "Написать";
+        call.setAttribute("href", CHAT);
+        call.setAttribute("target", "_blank");
+        call.setAttribute("rel", "noopener");
+      }
+    }
     host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
 
