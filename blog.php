@@ -287,7 +287,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 
       <div id="post-comments">
         <?php if (!$postComments): ?>
-          <p class="tovar__empty">Пока комментариев нет. Будьте первым.</p>
+          <p class="tovar__empty">Пока комментариев нет. <a class="tovar__ask" href="#post-comment-form">Будьте первым</a>.</p>
         <?php else: ?>
           <?php foreach ($postComments as $comment): ?>
             <div class="tovar__comment">
@@ -321,7 +321,18 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
       var form = document.getElementById("post-comment-form");
       if (!form) return;
       var status = document.getElementById("post-comment-status");
-          function fieldValue(formEl, name) {
+          // клик по «Будьте первым» — фокус в поле имени
+      var askLink = document.querySelector(".tovar__ask");
+      if (askLink) {
+        askLink.addEventListener("click", function () {
+          var target = form.querySelector('input[name="name"]') || form.querySelector('textarea[name="text"]');
+          if (target) {
+            window.setTimeout(function () { target.focus({ preventScroll: true }); }, 250);
+          }
+        });
+      }
+
+      function fieldValue(formEl, name) {
       var el = formEl.elements[name];
       return el ? String(el.value || "").trim() : "";
     }

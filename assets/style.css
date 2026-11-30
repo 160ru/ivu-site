@@ -2478,3 +2478,10 @@ a.hero-card__more:hover span { transform: translateX(3px); }
 }
 .admin-filter a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; }
 .admin-filter a.is-active { color: var(--ink); border-bottom-color: currentColor; }
+/* Ссылка «Задайте первый» в пустом блоке вопросов */
+.tovar__ask {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tovar__ask:hover { color: var(--ink); }

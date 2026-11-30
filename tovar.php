@@ -265,7 +265,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 
     <div id="comment-list">
       <?php if (!$comments): ?>
-        <p class="tovar__empty">Пока вопросов нет. Задайте первый — ответим. Перед публикацией вопрос проверяем вручную.</p>
+        <p class="tovar__empty">Пока вопросов нет. <a class="tovar__ask" href="#comment-form">Задайте первый</a> — ответим. Перед публикацией вопрос проверяем вручную.</p>
       <?php else: ?>
         <?php foreach ($comments as $comment): ?>
           <div class="tovar__comment">
@@ -330,7 +330,18 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     if (!form) return;
     var status = document.getElementById("comment-status");
 
-        function fieldValue(formEl, name) {
+        // клик по «Задайте первый» — прокрутка к форме и фокус в поле
+    var askLink = document.querySelector(".tovar__ask");
+    if (askLink) {
+      askLink.addEventListener("click", function () {
+        var target = form.querySelector('input[name="name"]') || form.querySelector('textarea[name="text"]');
+        if (target) {
+          window.setTimeout(function () { target.focus({ preventScroll: true }); }, 250);
+        }
+      });
+    }
+
+    function fieldValue(formEl, name) {
       var el = formEl.elements[name];
       return el ? String(el.value || "").trim() : "";
     }
