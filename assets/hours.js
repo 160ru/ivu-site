@@ -61,6 +61,13 @@
     return (NEXT_WORKDAY[now.weekday] || "в понедельник") + " в " + OPEN_HOUR + ":00";
   }
 
+  // «сегодня в 11:00» -> «сегодня с 11:00» / «сегодня после 11:00»
+  function fromTime(when) {
+    return when.replace(" в " + OPEN_HOUR + ":00", " с " + OPEN_HOUR + ":00");
+  }
+  function afterTime(when) {
+    return when.replace(" в " + OPEN_HOUR + ":00", " после " + OPEN_HOUR + ":00");
+  }
   // ---------- окно ----------
   var modal = null;
   var openingText = "";
@@ -203,7 +210,7 @@
         .then(function (result) {
           if (result.error) throw new Error(result.error);
           form.reset();
-          formStatus.textContent = "Спасибо! Перезвоним в рабочее время — " + openingText + ".";
+          formStatus.textContent = "Спасибо! Перезвоним в рабочее время — " + fromTime(openingText) + ".";
           formStatus.classList.add("hours-form__status--ok");
           submit.disabled = true;
         })
@@ -240,7 +247,7 @@
     var when = nextOpening(now);
     openingText = when;
     modal.text.textContent = "Извините, сейчас " + now.time + " — не рабочее время офиса. Откроемся " + when + ".";
-    modal.note.textContent = "В чате ответим " + when + ". Если вопрос срочный — " +
+    modal.note.textContent = "В чате ответим " + afterTime(when) + ". Если вопрос срочный — " +
       "оставьте в сообщении номер телефона, перезвоним первым делом.";
     if (phoneHref) {
       modal.previous = phoneHref;
@@ -299,7 +306,7 @@
         note.textContent = "";
       } else {
         note.hidden = false;
-        note.textContent = "Заявку примем и сейчас — перезвоним " + when + ".";
+        note.textContent = "Заявку примем и сейчас — перезвоним " + fromTime(when) + ".";
       }
     }
 
