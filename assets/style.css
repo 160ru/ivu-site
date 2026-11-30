@@ -671,21 +671,9 @@ p:last-child { margin-bottom: 0; }
   font-size: var(--fs-sm);
 }
 
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
 
-.footer-inner p { margin: 0; }
-.footer-inner a { color: var(--blue-soft); text-decoration: none; border-bottom: 1px solid rgba(230, 237, 246, .3); }
-.footer-inner a:hover { color: #fff; border-color: #fff; }
 
-.footer-inner > nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
 
-.footer-brand { display: grid; gap: 10px; justify-items: start; }
 
 .site-footer .copy--icon { color: var(--line-strong); border-color: rgba(201, 212, 224, .35); }
 .site-footer .copy--icon:hover,
@@ -1085,31 +1073,10 @@ p:last-child { margin-bottom: 0; }
   border-top: 1px solid var(--line);
 }
 
-.news-item {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
 
-.news-item__meta {
-  margin: 0 0 6px;
-  font-size: var(--fs-2xs);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
 
-.news-item__title {
-  display: block;
-  font-size: 1rem;
-  line-height: 1.4;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-a.news-item__title:hover { color: var(--blue); border-color: var(--blue); }
 
 /* Своя новость — с красной меткой */
-.news-item--own .news-item__meta { color: var(--red); }
 
 .news-empty {
   padding: 20px 0;
@@ -1403,7 +1370,6 @@ body > main { flex: 1 0 auto; }
 }
 .tovar__desc { margin: 0 0 18px; font-size: .98rem; line-height: 1.6; }
 .tovar__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
-.tovar__note { margin: 18px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
 
 
 .tovar__comments { margin-top: clamp(32px, 4vw, 52px); border-top: 1px solid var(--line); padding-top: 26px; }
@@ -1474,14 +1440,6 @@ body > main { flex: 1 0 auto; }
 .catalog-filters__price input { width: 84px; }
 .catalog-filters__dash { color: var(--line); }
 
-.catalog-filters__check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-}
 
 .catalog-filters__reset {
   height: 40px;
@@ -2411,3 +2369,13 @@ body > main { flex: 1 0 auto; }
   z-index: 2;
 }
 .product__media { z-index: 0; }
+/* Ссылка на телефон в окне заказа */
+.product__link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+.product__link:hover {
+  color: var(--blue);
+  border-bottom-color: currentColor;
+}
