@@ -2433,3 +2433,25 @@ a.hero-card__more {
 }
 a.hero-card__more:hover { color: var(--blue); }
 a.hero-card__more:hover span { transform: translateX(3px); }
+/* Подтверждение отправки вопроса */
+.tovar__sent {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.tovar__sent-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: var(--ink);
+}
+.tovar__sent p:last-child {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.tovar__sent a { color: var(--blue); }

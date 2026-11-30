@@ -201,7 +201,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261279">
+<link rel="stylesheet" href="/assets/style.css?v=20261280">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -234,7 +234,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <picture><source srcset="/assets/logo.webp?v=20261279" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261279" alt="Интер-техника-Плюс" width="112" height="44"></picture>
+      <picture><source srcset="/assets/logo.webp?v=20261280" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261280" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -346,9 +346,25 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
           .then(function (r) { return r.json(); })
           .then(function (result) {
             if (result.error) throw new Error(result.error);
-            form.reset();
-            status.textContent = "Спасибо! Комментарий получили — опубликуем после проверки.";
-            status.className = "tovar__status tovar__status--ok";
+            var box = document.createElement("div");
+            box.className = "tovar__sent";
+
+            var sentTitle = document.createElement("p");
+            sentTitle.className = "tovar__sent-title";
+            sentTitle.textContent = "Комментарий отправлен";
+
+            var sentText = document.createElement("p");
+            sentText.appendChild(document.createTextNode("Опубликуем после проверки — обычно в течение рабочего дня. Нужно быстрее? Позвоните: "));
+
+            var sentPhone = document.createElement("a");
+            sentPhone.href = "tel:+74932353070";
+            sentPhone.textContent = "+7 4932 353070";
+            sentText.appendChild(sentPhone);
+            sentText.appendChild(document.createTextNode("."));
+
+            box.appendChild(sentTitle);
+            box.appendChild(sentText);
+            form.replaceWith(box);
           })
           .catch(function (error) {
             status.textContent = error.message || "Не удалось отправить.";
@@ -426,7 +442,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261279" defer></script>
-<script src="/assets/hours.js?v=20261279" defer></script>
+<script src="/assets/app.js?v=20261280" defer></script>
+<script src="/assets/hours.js?v=20261280" defer></script>
 </body>
 </html>
