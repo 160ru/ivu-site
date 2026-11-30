@@ -2355,7 +2355,8 @@ body > main { flex: 1 0 auto; }
 }
 .news-card__img {
   width: 100%;
-  height: 168px;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -2418,5 +2419,5 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 700px) {
   #news .news-list { grid-template-columns: 1fr; }
   .news-external__list { grid-template-columns: 1fr; }
-  .news-card__img { height: 190px; }
+  .news-card__img { aspect-ratio: 16 / 9; }
 }
