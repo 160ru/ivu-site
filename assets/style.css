@@ -2485,3 +2485,12 @@ a.hero-card__more:hover span { transform: translateX(3px); }
   text-underline-offset: 3px;
 }
 .tovar__ask:hover { color: var(--ink); }
+/* Пояснение под подписью поля */
+.tovar__hint {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
