@@ -838,9 +838,53 @@ $pages = max(1, (int) ceil($total / $perPage));
     <p class="admin-alert">
       <strong>Ждут проверки:</strong>
       <?php if ($pendingCount): ?><a href="/admin/?show=pending#comments">вопросы — <?= (int) $pendingCount ?></a><?php endif; ?>
+
+  
+
       <?php if ($postPending): ?><a href="/admin/?show=pending#post-comments">комментарии блога — <?= (int) $postPending ?></a><?php endif; ?>
-      <?php if ($callbacksNew): ?><a href="/admin/#callbacks">заявки на звонок — <?= (int) $callbacksNew ?></a><?php endif; ?>
+      <?php if ($callbacksNew): ?><a href="/admin/#callbacks">заявки на звонок — <?= (int) $callbacksNew ?></a><span class="small"> (последняя: <?= e((string) ($callbacks[0]['phone'] ?? '')) ?>)</span><?php endif; ?>
     </p>
+
+  <fieldset id="callbacks">
+    <legend>Заявки на звонок<?= $callbacksNew > 0 ? ' — новых: ' . (int) $callbacksNew : '' ?></legend>
+    <table>
+      <thead><tr><th>Телефон</th><th>Когда</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      <?php foreach ($callbacks as $cb): ?>
+        <tr>
+          <td>
+            <strong><a href="tel:<?= e(preg_replace('/[^\d+]/', '', (string) $cb['phone']) ?? '') ?>"><?= e($cb['phone']) ?></a></strong>
+            <?php if ((string) $cb['name'] !== ''): ?><div class="small"><?= e($cb['name']) ?></div><?php endif; ?>
+            <?php if ((string) ($cb['email'] ?? '') !== ''): ?><div class="small">Почта: <?= e($cb['email']) ?></div><?php endif; ?>
+            <?php if ((string) ($cb['note'] ?? '') !== ''): ?><div class="small">Что: <?= e($cb['note']) ?></div><?php endif; ?>
+          </td>
+          <td class="small"><?= e(date('d.m.Y H:i', strtotime((string) $cb['created']))) ?></td>
+          <td class="small"><?= (int) $cb['processed'] === 1 ? 'обработана' : '<strong>ждёт</strong>' ?></td>
+          <td>
+            <div class="inline">
+              <form method="post" action="/admin/">
+                <input type="hidden" name="action" value="callback-done">
+                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+                <input type="hidden" name="callback_id" value="<?= (int) $cb['id'] ?>">
+                <button class="btn btn--sm btn--ghost" type="submit"><?= (int) $cb['processed'] === 1 ? 'Вернуть' : 'Обработана' ?></button>
+              </form>
+              <form method="post" action="/admin/" onsubmit="return confirm('Удалить заявку?')">
+                <input type="hidden" name="action" value="callback-delete">
+                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+                <input type="hidden" name="callback_id" value="<?= (int) $cb['id'] ?>">
+                <button class="btn btn--sm btn--ghost" type="submit">Удалить</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      <?php if (!$callbacks): ?>
+        <tr><td colspan="4" class="small">Заявок пока нет.</td></tr>
+      <?php endif; ?>
+      </tbody>
+    </table>
+  </fieldset>
+
   <?php endif; ?>
 
 
@@ -1159,45 +1203,7 @@ $pages = max(1, (int) ceil($total / $perPage));
       </tbody>
     </table>
   </fieldset>
-  <fieldset id="callbacks">
-    <legend>Заявки на звонок<?= $callbacksNew > 0 ? ' — новых: ' . (int) $callbacksNew : '' ?></legend>
-    <table>
-      <thead><tr><th>Телефон</th><th>Когда</th><th>Статус</th><th></th></tr></thead>
-      <tbody>
-      <?php foreach ($callbacks as $cb): ?>
-        <tr>
-          <td>
-            <strong><a href="tel:<?= e(preg_replace('/[^\d+]/', '', (string) $cb['phone']) ?? '') ?>"><?= e($cb['phone']) ?></a></strong>
-            <?php if ((string) $cb['name'] !== ''): ?><div class="small"><?= e($cb['name']) ?></div><?php endif; ?>
-            <?php if ((string) ($cb['email'] ?? '') !== ''): ?><div class="small">Почта: <?= e($cb['email']) ?></div><?php endif; ?>
-            <?php if ((string) ($cb['note'] ?? '') !== ''): ?><div class="small">Что: <?= e($cb['note']) ?></div><?php endif; ?>
-          </td>
-          <td class="small"><?= e(date('d.m.Y H:i', strtotime((string) $cb['created']))) ?></td>
-          <td class="small"><?= (int) $cb['processed'] === 1 ? 'обработана' : '<strong>ждёт</strong>' ?></td>
-          <td>
-            <div class="inline">
-              <form method="post" action="/admin/">
-                <input type="hidden" name="action" value="callback-done">
-                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
-                <input type="hidden" name="callback_id" value="<?= (int) $cb['id'] ?>">
-                <button class="btn btn--sm btn--ghost" type="submit"><?= (int) $cb['processed'] === 1 ? 'Вернуть' : 'Обработана' ?></button>
-              </form>
-              <form method="post" action="/admin/" onsubmit="return confirm('Удалить заявку?')">
-                <input type="hidden" name="action" value="callback-delete">
-                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
-                <input type="hidden" name="callback_id" value="<?= (int) $cb['id'] ?>">
-                <button class="btn btn--sm btn--ghost" type="submit">Удалить</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-      <?php endforeach; ?>
-      <?php if (!$callbacks): ?>
-        <tr><td colspan="4" class="small">Заявок пока нет.</td></tr>
-      <?php endif; ?>
-      </tbody>
-    </table>
-  </fieldset>
+  
   <fieldset id="post-comments">
     <legend>Комментарии блога<?= $postPending > 0 ? ' — ждут проверки: ' . (int) $postPending : '' ?></legend>
     <p class="admin-filter">
