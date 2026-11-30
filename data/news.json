@@ -1,6 +1,13 @@
 {
-  "generated": "2026-11-29T18:41:46.949Z",
+  "generated": "2026-11-30T00:55:10.706Z",
   "items": [
+    {
+      "title": "Вы видите здесь тетраэдр? А он есть",
+      "url": "https://habr.com/ru/articles/1113834/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113834",
+      "date": "2026-11-30",
+      "source": "Хабр",
+      "manual": false
+    },
     {
       "title": "Сбор новостей и геопривязка событий, когда открытой статистики не хватает — n8n + Tavily + Azure POC",
       "url": "https://habr.com/ru/articles/1113690/?utm_campaign=1113690&utm_source=habrahabr&utm_medium=rss",
@@ -9,7 +16,7 @@
       "manual": false
     },
     {
-      "title": "За что Google, Anthropic и OpenAI банят ИИ-подписки: разбор паники вокруг T3 Code",
+      "title": "Бан всего Google‑аккаунта за ИИ‑клиенты: где паника, а за что реально банят",
       "url": "https://habr.com/ru/articles/1113804/?utm_campaign=1113804&utm_source=habrahabr&utm_medium=rss",
       "date": "2026-11-29",
       "source": "Хабр · Безопасность",
@@ -23,15 +30,8 @@
       "manual": false
     },
     {
-      "title": "[Перевод] Дни, потрясшие мир",
-      "url": "https://habr.com/ru/articles/1113470/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113470",
-      "date": "2026-11-29",
-      "source": "Хабр",
-      "manual": false
-    },
-    {
-      "title": "XML в виде таблицы, теперь стало легче дышать",
-      "url": "https://habr.com/ru/articles/1113802/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113802",
+      "title": "История динамического моделирования АЭС. Часть 2. Куда исчезли программисты АСУ ТП за 20 лет до ИИ?",
+      "url": "https://habr.com/ru/articles/1113832/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113832",
       "date": "2026-11-29",
       "source": "Хабр",
       "manual": false
