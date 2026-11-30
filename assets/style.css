@@ -2270,6 +2270,7 @@ body > main { flex: 1 0 auto; }
 }
 /* ==== Карточки каталога: перепроектированные ==== */
 .product {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -2397,3 +2398,16 @@ body > main { flex: 1 0 auto; }
   .product__price { font-size: 19px; }
   .product__media { padding: 14px; aspect-ratio: 3 / 2; }
 }
+/* Вся карточка кликабельна: ссылка заголовка растягивается на карточку */
+.product__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.product__footer,
+.product__avito {
+  position: relative;
+  z-index: 2;
+}
+.product__media { z-index: 0; }

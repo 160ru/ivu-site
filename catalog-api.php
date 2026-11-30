@@ -71,7 +71,7 @@ try {
     $countStmt->execute($params);
     $total = (int) $countStmt->fetchColumn();
 
-    $sql = 'SELECT id, title, price, condition, shown_date, description, avito, sold,
+    $sql = 'SELECT id, title, price, condition, shown_date, description, teaser, avito, sold,
             (SELECT COUNT(*) FROM comments c WHERE c.item_id = items.id AND c.approved = 1) AS comments_count
             FROM items WHERE ' . $where . '
             ORDER BY ' . $order . '
@@ -96,7 +96,7 @@ try {
             'price' => (int) $row['price'],
             'condition' => $row['condition'],
             'date' => $row['shown_date'],
-            'desc' => (static function (string $text): string {
+            'desc' => trim((string) ($row['teaser'] ?? '')) !== '' ? (string) $row['teaser'] : (static function (string $text): string {
                 $text = trim((string) preg_replace('/\s+/u', ' ', $text));
                 if (mb_strlen($text) <= 105) {
                     return $text;

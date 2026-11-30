@@ -299,11 +299,12 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $fields = [
             'category' => $category,
             'title' => $title,
-            'search_text' => mb_strtolower(trim($title . ' ' . trim((string) ($_POST['description'] ?? ''))), 'UTF-8'),
+            'search_text' => mb_strtolower(trim($title . ' ' . trim((string) ($_POST['teaser'] ?? '')) . ' ' . trim((string) ($_POST['description'] ?? ''))), 'UTF-8'),
             'price' => max(0, (int) ($_POST['price'] ?? 0)),
             'condition' => trim((string) ($_POST['condition'] ?? '')),
             'shown_date' => trim((string) ($_POST['shown_date'] ?? '')),
             'description' => trim((string) ($_POST['description'] ?? '')),
+            'teaser' => trim((string) ($_POST['teaser'] ?? '')),
             'avito' => trim((string) ($_POST['avito'] ?? '')),
             'sold' => isset($_POST['sold']) ? 1 : 0,
         ];
@@ -312,15 +313,15 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Название обязательно';
         } elseif ($id > 0) {
             $stmt = db()->prepare('UPDATE items SET category=:category, title=:title, search_text=:search_text, price=:price,
-                condition=:condition, shown_date=:shown_date, description=:description,
+                condition=:condition, shown_date=:shown_date, description=:description, teaser=:teaser,
                 avito=:avito, sold=:sold WHERE id=:id');
             $stmt->execute($fields + [':id' => $id]);
             $message = 'Товар обновлён';
         } else {
             $fields['created'] = date('c');
             $stmt = db()->prepare('INSERT INTO items (category, title, search_text, price, condition, shown_date,
-                description, avito, sold, created) VALUES (:category, :title, :search_text, :price, :condition,
-                :shown_date, :description, :avito, :sold, :created)');
+                description, teaser, avito, sold, created) VALUES (:category, :title, :search_text, :price, :condition,
+                :shown_date, :description, :teaser, :avito, :sold, :created)');
             $stmt->execute($fields);
             $id = (int) db()->lastInsertId();
             $message = 'Товар добавлен';
@@ -827,6 +828,11 @@ $pages = max(1, (int) ceil($total / $perPage));
           <input type="text" name="shown_date" value="<?= e($edit['shown_date'] ?? '') ?>" placeholder="в наличии">
         </label>
       </div>
+      <label>
+        <span>Фраза для витрины (до 70 знаков)</span>
+        <input type="text" name="teaser" maxlength="90" value="<?= e($edit['teaser'] ?? '') ?>" placeholder="Wi-Fi 6, порт 2,5 Гбит/с и PoE — Wi-Fi там, где нужен">
+      </label>
+
 
       <label>
         <span>Описание</span>
