@@ -1,3 +1,43 @@
+/* Плашка «сайт в разработке». Закрывается крестиком и больше не показывается. */
+(function () {
+  "use strict";
+
+  try {
+    if (localStorage.getItem("ivuDevNotice") === "off") return;
+  } catch (e) {}
+
+  function show() {
+    if (document.querySelector(".dev-notice")) return;
+
+    var bar = document.createElement("div");
+    bar.className = "dev-notice";
+    bar.setAttribute("role", "status");
+
+    var text = document.createElement("span");
+    text.className = "dev-notice__text";
+    text.textContent = "Сайт в стадии переработки — возможны сбои";
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "dev-notice__close";
+    close.setAttribute("aria-label", "Скрыть уведомление");
+    close.textContent = "×";
+    close.addEventListener("click", function () {
+      try { localStorage.setItem("ivuDevNotice", "off"); } catch (e) {}
+      bar.remove();
+    });
+
+    bar.appendChild(text);
+    bar.appendChild(close);
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", show);
+  } else {
+    show();
+  }
+})();
 // Меню на узких экранах, копирование реквизитов, год в подвале.
 // Без библиотек: всё, что нужно визитке, — полсотни строк.
 
