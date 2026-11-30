@@ -32,9 +32,9 @@ if (strpos((string) ($_SERVER['REQUEST_URI'] ?? ''), 'tovar.php') !== false && $
     exit;
 }
 
-function e(string $text): string
+function e($text): string
 {
-    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
 function money(int $value): string

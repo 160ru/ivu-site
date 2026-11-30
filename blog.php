@@ -26,9 +26,9 @@ $yandexReady = defined('YANDEX_CLIENT_ID') && YANDEX_CLIENT_ID !== ''
     && defined('YANDEX_CLIENT_SECRET') && YANDEX_CLIENT_SECRET !== '';
 $loggedUser = isset($_SESSION['yandex']) && is_array($_SESSION['yandex']) ? $_SESSION['yandex'] : null;
 
-function e(string $text): string
+function e($text): string
 {
-    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
 /** Простейшая разметка: пустая строка — новый абзац, «## » — подзаголовок, «- » — пункт списка. */

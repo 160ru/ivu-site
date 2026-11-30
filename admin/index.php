@@ -77,9 +77,9 @@ function db(): PDO
     return $pdo;
 }
 
-function e(string $text): string
+function e($text): string
 {
-    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
 function csrf(): string
@@ -695,20 +695,19 @@ if ($authorized) {
     $stmt->execute();
     $list = $stmt->fetchAll();
 
+    $onlyPending = ($_GET['show'] ?? '') === 'pending';
+    $pendingCount = (int) db()->query('SELECT COUNT(*) FROM comments WHERE approved = 0')->fetchColumn();
+    $postPending = (int) db()->query('SELECT COUNT(*) FROM post_comments WHERE approved = 0')->fetchColumn();
+
     $comments = db()->query('SELECT c.*, i.title AS item_title, i.category AS item_category
         FROM comments c LEFT JOIN items i ON i.id = c.item_id
+        ' . ($onlyPending ? 'WHERE c.approved = 0 ' : '') . '
         ORDER BY c.approved ASC, c.created DESC LIMIT 100')->fetchAll();
-    $pendingCount = 0;
-    foreach ($comments as $comment) {
-        if ((int) $comment['approved'] === 0) {
-            $pendingCount++;
-        }
-    }
+
     $postComments = db()->query('SELECT c.*, p.title AS post_title, p.slug AS post_slug
         FROM post_comments c LEFT JOIN posts p ON p.id = c.post_id
+        ' . ($onlyPending ? 'WHERE c.approved = 0 ' : '') . '
         ORDER BY c.approved ASC, c.created DESC LIMIT 100')->fetchAll();
-    $postPending = 0;
-    foreach ($postComments as $pc) { if ((int) $pc['approved'] === 0) { $postPending++; } }
     $callbacks = db()->query('SELECT * FROM callbacks ORDER BY processed ASC, created DESC LIMIT 100')->fetchAll();
     $callbacksNew = 0;
     foreach ($callbacks as $cb) { if ((int) $cb['processed'] === 0) { $callbacksNew++; } }
@@ -766,6 +765,7 @@ $pages = max(1, (int) ceil($total / $perPage));
   <p class="eyebrow">Служебная страница</p>
   <h1 class="section-title">Каталог — вход</h1>
   <?php if ($error): ?><p class="msg msg--err"><?= e($error) ?></p><?php endif; ?>
+
   <form method="post" action="/admin/" style="max-width:360px">
     <input type="hidden" name="action" value="login">
     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
@@ -791,6 +791,16 @@ $pages = max(1, (int) ceil($total / $perPage));
 
   <?php if ($message): ?><p class="msg msg--ok"><?= e($message) ?></p><?php endif; ?>
   <?php if ($error): ?><p class="msg msg--err"><?= e($error) ?></p><?php endif; ?>
+
+  <?php if ($pendingCount + $postPending + $callbacksNew > 0): ?>
+    <p class="admin-alert">
+      <strong>Ждут проверки:</strong>
+      <?php if ($pendingCount): ?><a href="/admin/?show=pending#comments">вопросы — <?= (int) $pendingCount ?></a><?php endif; ?>
+      <?php if ($postPending): ?><a href="/admin/?show=pending#post-comments">комментарии блога — <?= (int) $postPending ?></a><?php endif; ?>
+      <?php if ($callbacksNew): ?><a href="/admin/#callbacks">заявки на звонок — <?= (int) $callbacksNew ?></a><?php endif; ?>
+    </p>
+  <?php endif; ?>
+
 
   <fieldset>
     <legend><?= $edit ? 'Изменить товар' : 'Новый товар' ?></legend>
@@ -1107,7 +1117,7 @@ $pages = max(1, (int) ceil($total / $perPage));
       </tbody>
     </table>
   </fieldset>
-  <fieldset>
+  <fieldset id="callbacks">
     <legend>Заявки на звонок<?= $callbacksNew > 0 ? ' — новых: ' . (int) $callbacksNew : '' ?></legend>
     <table>
       <thead><tr><th>Телефон</th><th>Когда</th><th>Статус</th><th></th></tr></thead>
@@ -1146,8 +1156,13 @@ $pages = max(1, (int) ceil($total / $perPage));
       </tbody>
     </table>
   </fieldset>
-  <fieldset>
+  <fieldset id="post-comments">
     <legend>Комментарии блога<?= $postPending > 0 ? ' — ждут проверки: ' . (int) $postPending : '' ?></legend>
+    <p class="admin-filter">
+      <a href="/admin/#post-comments" class="<?= $onlyPending ? '' : 'is-active' ?>">Все</a>
+      <a href="/admin/?show=pending#post-comments" class="<?= $onlyPending ? 'is-active' : '' ?>">Ждут проверки<?= $postPending > 0 ? ' (' . (int) $postPending . ')' : '' ?></a>
+    </p>
+
     <table>
       <thead><tr><th>Комментарий</th><th>Запись</th><th>Статус</th><th></th></tr></thead>
       <tbody>
@@ -1185,8 +1200,13 @@ $pages = max(1, (int) ceil($total / $perPage));
       </tbody>
     </table>
   </fieldset>
-  <fieldset>
+  <fieldset id="comments">
     <legend>Вопросы<?= $pendingCount > 0 ? ' — ждут проверки: ' . (int) $pendingCount : '' ?></legend>
+    <p class="admin-filter">
+      <a href="/admin/#comments" class="<?= $onlyPending ? '' : 'is-active' ?>">Все</a>
+      <a href="/admin/?show=pending#comments" class="<?= $onlyPending ? 'is-active' : '' ?>">Ждут проверки<?= $pendingCount > 0 ? ' (' . (int) $pendingCount . ')' : '' ?></a>
+    </p>
+
 
     <form method="post" action="/admin/" class="inline" style="margin-bottom:14px">
       <input type="hidden" name="action" value="auto-approve">
