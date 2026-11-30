@@ -399,34 +399,8 @@ p:last-child { margin-bottom: 0; }
 
 /* ---------- Цифры ---------- */
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin: clamp(28px, 3.6vw, 48px) 0 0;
-  background: var(--line);
-  border-block: 1px solid var(--line);
-}
 
-.fact {
-  background: var(--white);
-  padding: 22px 4px 22px 0;
-  padding-inline: 20px;
-}
 
-.fact dt {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  color: var(--blue);
-  line-height: 1;
-}
-.fact dd {
-  margin: 8px 0 0;
-  font-size: var(--fs-sm);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
 
 /* ---------- Секции ---------- */
 
@@ -855,8 +829,6 @@ p:last-child { margin-bottom: 0; }
 }
 
 @media (max-width: 700px) {
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fact { padding: 18px 16px; }
 }
 
 @media (max-width: 620px) {
@@ -1952,8 +1924,6 @@ body > main { flex: 1 0 auto; }
   display: block;
 }
 /* Фирменный знак 1С в блоке фактов */
-.fact__logo { display: flex; align-items: center; min-height: 42px; }
-.fact__logo img { width: 100px; height: 45px; }
 /* Карточка контактов на первом экране */
 .hero-card {
   position: relative;
