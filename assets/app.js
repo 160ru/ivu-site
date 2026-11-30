@@ -15,7 +15,13 @@
 
     var text = document.createElement("span");
     text.className = "dev-notice__text";
-    text.textContent = "Сайт в стадии переработки — возможны сбои";
+    text.appendChild(document.createTextNode("Обновляем сайт — возможны сбои. Если что-то не открывается, "));
+
+    var phone = document.createElement("a");
+    phone.className = "dev-notice__phone";
+    phone.href = "tel:+74932353070";
+    phone.textContent = "позвоните: +7 4932 353070";
+    text.appendChild(phone);
 
     var close = document.createElement("button");
     close.type = "button";

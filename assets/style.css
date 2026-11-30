@@ -2394,7 +2394,9 @@ body > main { flex: 1 0 auto; }
   color: var(--ink-soft);
   text-align: center;
 }
-.dev-notice__text { max-width: 70ch; }
+.dev-notice__text { max-width: 78ch; }
+.dev-notice__phone { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.dev-notice__phone:hover { color: var(--ink); }
 .dev-notice__close {
   position: absolute;
   right: 10px;
