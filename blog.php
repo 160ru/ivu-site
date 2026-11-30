@@ -19,6 +19,12 @@ if (isset($_COOKIE[session_name()])) {
 $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
 $uploadUrl = '/uploads/blog/';
+
+// лёгкая копия обложки (webp), если она уже сделана
+$blogWebp = static function (string $file): string {
+    $webp = preg_replace('/\.jpg$/i', '.webp', $file);
+    return is_file(__DIR__ . '/uploads/blog/full/' . $webp) ? 'full/' . $webp : '';
+};
 $configFile = $base . '/data/config.php';
 
 if (is_file($configFile)) {
@@ -295,7 +301,11 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     <h1 class="post__title"><?= e($post['title']) ?></h1>
 
     <?php if ((string) $post['cover'] !== ''): ?>
-      <img class="post__cover" src="<?= e($uploadUrl . $post['cover']) ?>" alt="<?= e($post['title']) ?>" width="1200" height="630">
+      <?php $coverLite = $blogWebp((string) $post['cover']); ?>
+              <picture>
+                <?php if ($coverLite !== ''): ?><source srcset="<?= e($uploadUrl . $coverLite) ?>" type="image/webp"><?php endif; ?>
+                <img class="post__cover" src="<?= e($uploadUrl . $post['cover']) ?>" alt="<?= e($post['title']) ?>" width="1200" height="630">
+              </picture>
     <?php endif; ?>
 
     <div class="post__body">

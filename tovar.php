@@ -19,6 +19,12 @@ $dbFile = $base . '/data/catalog.db';
 $configFile = $base . '/data/config.php';
 $uploadUrl = '/uploads/products/';
 
+// лёгкая копия фото, если она уже сделана (webp), иначе обычный jpg
+$webpOf = static function (string $file, string $sub = 'full'): string {
+    $webp = preg_replace('/\.jpg$/i', '.webp', $file);
+    return is_file(__DIR__ . '/uploads/products/' . $sub . '/' . $webp) ? $sub . '/' . $webp : '';
+};
+
 if (is_file($configFile)) {
     require_once $configFile;
 }
@@ -224,13 +230,18 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   <div class="tovar__layout">
     <div class="tovar__media">
       <?php if ($photos): ?>
-        <img class="tovar__main" id="tovar-main" src="<?= e($uploadUrl . $photos[0]) ?>" alt="<?= e($item['title']) ?>" width="800" height="600">
+        <?php $mainLite = $webpOf($photos[0]); ?>
+          <img class="tovar__main" id="tovar-main"
+            src="<?= e($uploadUrl . ($mainLite !== '' ? $mainLite : $photos[0])) ?>"
+            <?php if ($mainLite !== ''): ?>data-fallback="<?= e($uploadUrl . $photos[0]) ?>" onerror="this.onerror=null;this.src=this.dataset.fallback;"<?php endif; ?>
+            alt="<?= e($item['title']) ?>" width="800" height="600">
         <?php if (count($photos) > 1): ?>
           <div class="tovar__thumbs">
             <?php foreach ($photos as $index => $photo): ?>
-              <button type="button" class="tovar__thumb<?= $index === 0 ? ' is-active' : '' ?>" data-src="<?= e($uploadUrl . $photo) ?>">
-                <img src="<?= e($uploadUrl . $photo) ?>" alt="" loading="lazy">
-              </button>
+              <?php $thumbLite = $webpOf($photo); $thumbCard = $webpOf($photo, 'card'); ?>
+                <button type="button" class="tovar__thumb<?= $index === 0 ? ' is-active' : '' ?>" data-src="<?= e($uploadUrl . ($thumbLite !== '' ? $thumbLite : $photo)) ?>">
+                  <img src="<?= e($uploadUrl . ($thumbCard !== '' ? $thumbCard : $photo)) ?>" alt="" loading="lazy">
+                </button>
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
@@ -344,7 +355,11 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
             <li class="related-item">
               <a class="related-item__link" href="/tovar/<?= (int) $rel['id'] ?>">
                 <?php if ($rel['photo'] !== ''): ?>
-                  <img class="related-item__img" src="<?= e($uploadUrl . $rel['photo']) ?>" alt="" width="240" height="180" loading="lazy">
+                  <?php $relCard = $webpOf((string) $rel['photo'], 'card'); ?>
+                  <picture>
+                    <?php if ($relCard !== ''): ?><source srcset="<?= e($uploadUrl . $relCard) ?>" type="image/webp"><?php endif; ?>
+                    <img class="related-item__img" src="<?= e($uploadUrl . $rel['photo']) ?>" alt="" width="240" height="180" loading="lazy">
+                  </picture>
                 <?php else: ?>
                   <span class="related-item__img related-item__img--empty"></span>
                 <?php endif; ?>
