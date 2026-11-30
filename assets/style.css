@@ -1059,7 +1059,7 @@ p:last-child { margin-bottom: 0; }
   
   .brand { gap: 10px; }
   .header-inner { gap: 12px; }
-  .nav-toggle { width: 36px; height: 36px; }
+  .nav-toggle { width: 44px; height: 44px; }
 }
 
 @media (max-width: 480px) {
@@ -1093,7 +1093,7 @@ p:last-child { margin-bottom: 0; }
   .brand { gap: 10px; }
   .header-inner { padding-inline: 16px; }
   .header-inner { gap: 12px; }
-  .nav-toggle { width: 36px; height: 36px; }
+  .nav-toggle { width: 44px; height: 44px; }
 }
 
 @media (max-width: 480px) {
@@ -2079,7 +2079,7 @@ body > main { flex: 1 0 auto; }
   border-radius: 999px;
   background: var(--warn-bg);
   color: var(--red-text);
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .04em;
   vertical-align: middle;
@@ -2089,7 +2089,7 @@ body > main { flex: 1 0 auto; }
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .02em;
   white-space: nowrap;
