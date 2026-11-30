@@ -96,7 +96,7 @@ try {
             if ($postId <= 0) {
                 out(['error' => 'нет записи'], 400);
             }
-            $stmt = $pdo->prepare('SELECT name, text, created FROM post_comments
+            $stmt = $pdo->prepare('SELECT id, name, text, created, parent_id, is_staff FROM post_comments
                 WHERE post_id = :id AND approved = 1 ORDER BY created ASC LIMIT 200');
             $stmt->execute([':id' => $postId]);
         } else {
@@ -104,7 +104,7 @@ try {
             if ($item <= 0) {
                 out(['error' => 'нет товара'], 400);
             }
-            $stmt = $pdo->prepare('SELECT name, text, created FROM comments
+            $stmt = $pdo->prepare('SELECT id, name, text, created, parent_id, is_staff FROM comments
                 WHERE item_id = :id AND approved = 1 ORDER BY created ASC LIMIT 100');
             $stmt->execute([':id' => $item]);
         }

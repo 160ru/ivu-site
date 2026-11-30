@@ -18,9 +18,7 @@ const MANUAL_PATH = join(ROOT, "data", "news-manual.json");
 const OUT_PATH = join(ROOT, "data", "news.json");
 
 const FEEDS = [
-  { url: "https://habr.com/ru/rss/hub/1c/?fl=ru", source: "Хабр · 1С", limit: 2 },
-  { url: "https://habr.com/ru/rss/hub/infosecurity/?fl=ru", source: "Хабр · Безопасность", limit: 2 },
-  { url: "https://habr.com/ru/rss/news/?fl=ru", source: "Хабр", limit: 2 }
+  { url: "https://appleinsider.ru/feed", source: "AppleInsider.ru", limit: 2 }
 ];
 
 const MAX_ITEMS = 6;

@@ -1,46 +1,18 @@
 {
-  "generated": "2026-11-30T00:55:10.706Z",
+  "generated": "2026-11-30T04:15:37.553Z",
   "items": [
     {
-      "title": "Вы видите здесь тетраэдр? А он есть",
-      "url": "https://habr.com/ru/articles/1113834/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113834",
-      "date": "2026-11-30",
-      "source": "Хабр",
-      "manual": false
-    },
-    {
-      "title": "Сбор новостей и геопривязка событий, когда открытой статистики не хватает — n8n + Tavily + Azure POC",
-      "url": "https://habr.com/ru/articles/1113690/?utm_campaign=1113690&utm_source=habrahabr&utm_medium=rss",
+      "title": "Мобильный интернет отключили, а где ближайший Wi-Fi — непонятно. В МАКС есть бот, который покажет его на карте",
+      "url": "https://appleinsider.ru/tips-tricks/kak-najti-besplatnyj-wi-fi-ryadom-cherez-bota-v-maks-na-iphone.html",
       "date": "2026-11-29",
-      "source": "Хабр · 1С",
+      "source": "AppleInsider.ru",
       "manual": false
     },
     {
-      "title": "Бан всего Google‑аккаунта за ИИ‑клиенты: где паника, а за что реально банят",
-      "url": "https://habr.com/ru/articles/1113804/?utm_campaign=1113804&utm_source=habrahabr&utm_medium=rss",
+      "title": "Это гениально! Сел в машину и айфон сразу напомнил, что я забыл",
+      "url": "https://appleinsider.ru/tips-tricks/ya-postoyanno-zabyval-zaehat-v-magazin-po-doroge-domoj-poka-ne-nashel-etu-funkcziyu-ajfona.html",
       "date": "2026-11-29",
-      "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "Видео, дату которого нельзя подделать",
-      "url": "https://habr.com/ru/articles/1113794/?utm_campaign=1113794&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-29",
-      "source": "Хабр · Безопасность",
-      "manual": false
-    },
-    {
-      "title": "История динамического моделирования АЭС. Часть 2. Куда исчезли программисты АСУ ТП за 20 лет до ИИ?",
-      "url": "https://habr.com/ru/articles/1113832/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1113832",
-      "date": "2026-11-29",
-      "source": "Хабр",
-      "manual": false
-    },
-    {
-      "title": "«Что поменялось в 1С с заливки таблиц?» Простой мониторинг метаданных на Airflow и PostgreSQL",
-      "url": "https://habr.com/ru/articles/1113556/?utm_campaign=1113556&utm_source=habrahabr&utm_medium=rss",
-      "date": "2026-11-28",
-      "source": "Хабр · 1С",
+      "source": "AppleInsider.ru",
       "manual": false
     }
   ]
