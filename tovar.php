@@ -84,8 +84,18 @@ if ($item === null) {
     $notFound = false;
     $pageTitle = $item['title'] . ' — ' . money((int) $item['price']) . ' | Интер-техника-Плюс';
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
+    // описание для поиска: обрезаем по границе слова и добавляем телефон
+    $shortDesc = $plainDesc;
+    if (mb_strlen($shortDesc) > 128) {
+        $shortDesc = mb_substr($shortDesc, 0, 128);
+        $lastSpace = mb_strrpos($shortDesc, ' ');
+        if ($lastSpace !== false && $lastSpace > 40) {
+            $shortDesc = mb_substr($shortDesc, 0, $lastSpace);
+        }
+        $shortDesc = rtrim($shortDesc, " \t\n\r,.;:—–-") . '…';
+    }
     $pageDescription = $plainDesc !== ''
-        ? mb_substr($plainDesc, 0, 160)
+        ? $shortDesc . ' Тел. +7 4932 353070.'
         : $item['title'] . '. Иваново, ул. Степанова, 24. Телефон +7 4932 353070.';
 }
 
