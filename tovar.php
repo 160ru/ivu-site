@@ -279,25 +279,19 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       <?php endif; ?>
     </div>
 
-    <?php if ($yandexReady && $loggedUser === null): ?>
-      <p class="tovar__login-note">
-        Вопросы могут задавать только авторизованные пользователи — так меньше спама.
-      </p>
-      <p><a class="btn btn--sm" href="/auth.php?action=start">Войти через Яндекс</a></p>
-    <?php else: ?>
-      <form class="tovar__form" id="comment-form">
-        <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
-        <?php if ($yandexReady): ?>
-          <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong></p>
-        <?php else: ?>
-          <label class="tovar__label"><span>Ваше имя</span><input type="text" name="name" maxlength="60" required></label>
-        <?php endif; ?>
-        <label class="tovar__label"><span>Телефон или почта (необязательно)</span><input type="text" name="contact" maxlength="80"></label>
-        <label class="tovar__label"><span>Вопрос</span><textarea name="text" maxlength="1500" required></textarea></label>
-        <p><button class="btn" type="submit">Отправить вопрос</button></p>
-        <p class="tovar__status" id="comment-status" role="status"></p>
-      </form>
+    <?php if ($loggedUser !== null): ?>
+      <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong></p>
     <?php endif; ?>
+    <form class="tovar__form" id="comment-form">
+      <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
+      <?php if ($loggedUser === null): ?>
+        <label class="tovar__label"><span>Ваше имя</span><input type="text" name="name" maxlength="60" required></label>
+      <?php endif; ?>
+      <label class="tovar__label"><span>Телефон или почта (необязательно)</span><input type="text" name="contact" maxlength="80"></label>
+      <label class="tovar__label"><span>Вопрос</span><textarea name="text" maxlength="1500" required></textarea></label>
+      <p><button class="btn" type="submit">Отправить вопрос</button></p>
+      <p class="tovar__status" id="comment-status" role="status"></p>
+      </form>
   </section>
     <?php if ($related): ?>
       <section class="tovar__related">
@@ -336,14 +330,19 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     if (!form) return;
     var status = document.getElementById("comment-status");
 
+        function fieldValue(formEl, name) {
+      var el = formEl.elements[name];
+      return el ? String(el.value || "").trim() : "";
+    }
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = {
         item: <?= (int) $id ?>,
-        name: form.name ? form.name.value.trim() : "",
-        text: form.text.value.trim(),
-        contact: form.contact.value.trim(),
-        hp: form.hp.value
+        name: fieldValue(form, "name"),
+        text: fieldValue(form, "text"),
+        contact: fieldValue(form, "contact"),
+        hp: fieldValue(form, "hp")
       };
       status.textContent = "Отправляем…";
       status.className = "tovar__status";
