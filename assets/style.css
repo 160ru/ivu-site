@@ -2417,3 +2417,19 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 700px) {
   .dev-notice { font-size: 12.5px; padding: 7px 40px 7px 12px; }
 }
+/* Кнопки под картой */
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Ссылка «Схема проезда и карта» в карточке контактов */
+a.hero-card__more {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+a.hero-card__more:hover { color: var(--blue); }
+a.hero-card__more:hover span { transform: translateX(3px); }
