@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-hidden="true"><rect width="320" height="200" fill="#EEF2F8"/>
-<g fill="none" stroke="#2F5F9E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="66" y="34" width="112" height="132" rx="6" fill="#FFFFFF"/>
-  <line x1="84" y1="58" x2="160" y2="58" stroke="#C9D6EA"/>
-  <line x1="84" y1="78" x2="160" y2="78" stroke="#C9D6EA"/>
-  <line x1="84" y1="98" x2="138" y2="98" stroke="#C9D6EA"/>
-  <rect x="204" y="112" width="20" height="54" rx="3" fill="#DCE6F5"/>
-  <rect x="234" y="86" width="20" height="80" rx="3" fill="#DCE6F5"/>
-  <rect x="264" y="56" width="20" height="110" rx="3" fill="#E8552F" stroke="#E8552F"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-hidden="true"><rect width="320" height="200" fill="#EEF2F8"/><g fill="none" stroke="#2F5F9E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="118" y="44" width="84" height="112" rx="10" fill="#FFFFFF"/><line x1="134" y1="72" x2="168" y2="72"/><line x1="134" y1="92" x2="168" y2="92"/><line x1="134" y1="112" x2="152" y2="112"/><path d="M148 138 L158 148 L178 124"/></g></svg>
