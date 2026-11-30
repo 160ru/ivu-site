@@ -1991,9 +1991,6 @@ body > main { flex: 1 0 auto; }
   transition: color .18s ease;
 }
 .hero-card:hover .hero-card__label { color: var(--blue); }
-
-.hero-card .hours-badge { margin-left: 0; flex: 0 0 auto; font-size: .64rem; padding: 2px 7px; }
-
 .hero-card__address {
   margin: 0 0 6px;
   font-family: var(--font-display);
@@ -2071,18 +2068,6 @@ body > main { flex: 1 0 auto; }
 
 @media (max-width: 560px) {
   .hero-card__row { flex-wrap: wrap; }
-}
-/* Пометка «нерабочее время офиса» */
-.hours-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--warn-bg);
-  color: var(--red-text);
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  vertical-align: middle;
 }
 /* Живой статус рядом с часами работы */
 .hours-now {

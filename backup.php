@@ -71,15 +71,21 @@ function ivuBackupRun(bool $withPhotos = false): array
         $files[] = "config-$stamp.php";
     }
 
-    // фото — только по понедельникам или по прямой просьбе
+    // фото — по понедельникам или по прямой просьбе.
+    // Из веб-запроса архив собираем в фоне, чтобы не задерживать посетителя.
     $isMonday = (int) date('N') === 1;
     if (($withPhotos || $isMonday) && is_dir($paths['uploads'])) {
         $tar = $dir . "/photos-$stamp.tar.gz";
-        $out = [];
-        $code = 1;
-        @exec('tar czf ' . escapeshellarg($tar) . ' -C ' . escapeshellarg($paths['uploads']) . ' . 2>/dev/null', $out, $code);
-        if ($code === 0 && is_file($tar)) {
-            $files[] = "photos-$stamp.tar.gz";
+        $cmd = 'tar czf ' . escapeshellarg($tar) . ' -C ' . escapeshellarg($paths['uploads']) . ' . 2>/dev/null';
+        if (PHP_SAPI === 'cli') {
+            $out = [];
+            $code = 1;
+            @exec($cmd, $out, $code);
+            if ($code === 0 && is_file($tar)) {
+                $files[] = "photos-$stamp.tar.gz";
+            }
+        } else {
+            @exec('nohup ' . $cmd . ' > /dev/null 2>&1 &');
         }
     }
 
