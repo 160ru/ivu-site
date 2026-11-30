@@ -140,12 +140,6 @@
 
     var secondary = el("p", "product__secondary");
 
-    var call = document.createElement("a");
-    call.className = "product__link";
-    call.href = "tel:+74932353070";
-    call.textContent = "+7 4932 353070";
-    secondary.appendChild(call);
-
     var questionsRow = el("p", "product__questions");
     var questionsLink = document.createElement("button");
     questionsLink.type = "button";
