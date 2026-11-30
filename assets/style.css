@@ -2578,8 +2578,8 @@ a.tovar__ask { text-decoration: none; }
 /* Первый экран занимает всю высоту окна: услуги начинаются ниже сгиба */
 .hero-first-screen .hero,
 .hero {
-  min-height: calc(100vh - var(--header-h, 118px) - 90px);
-  min-height: calc(100svh - var(--header-h, 118px) - 90px);
+  min-height: calc(100vh - var(--header-h, 118px) - 50px);
+  min-height: calc(100svh - var(--header-h, 118px) - 50px);
   display: flex;
   align-items: flex-start;
   padding-block-start: calc(clamp(34px, 6.5vh, 78px) + 60px);
@@ -2607,3 +2607,6 @@ a.eyebrow--link:hover { color: var(--blue); }
 a.eyebrow--link:hover .eyebrow__arrow { transform: translateX(3px); }
 a.eyebrow--link::before { background: currentColor; }
 .eyebrow__arrow { display: inline-block; color: var(--blue); transition: transform .18s ease; }
+/* Подпись «Услуги» — в самом верху блока, с воздухом до заголовка */
+#services { padding-block-start: 0; }
+#services .eyebrow--link { margin: 0 0 clamp(42px, 6vh, 68px); }
