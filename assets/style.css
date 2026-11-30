@@ -2526,3 +2526,57 @@ a.tovar__ask { text-decoration: none; }
   border-radius: 0 6px 6px 0;
   font-size: .85rem;
 }
+/* Переписка в вопросах */
+.tovar__comment--staff {
+  margin: 14px 0 14px 28px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  background: var(--paper);
+}
+.tovar__comment--reply {
+  margin-left: 28px;
+}
+.tovar__mark {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.tovar__reply {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tovar__reply:hover { color: var(--blue); }
+.tovar__reply-to {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: var(--fs-sm);
+}
+.tovar__reply-cancel {
+  margin-left: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tovar__comment-author { display: inline-flex; align-items: center; gap: 8px; }

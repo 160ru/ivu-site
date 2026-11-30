@@ -80,9 +80,27 @@ if ($item !== null) {
     unset($rel);
 }
 
-            $stmt = $pdo->prepare('SELECT name, text, created, answer FROM comments
+            $stmt = $pdo->prepare('SELECT id, name, text, created, answer, parent_id, is_staff FROM comments
                 WHERE item_id = :id AND approved = 1 ORDER BY created ASC LIMIT 100');
             $stmt->execute([':id' => $id]);
+
+              // собираем переписку: сообщения группируются по первому вопросу
+              $byId = [];
+              foreach ($comments as $c) { $byId[(int) $c['id']] = $c; }
+              $rootOf = [];
+              foreach ($comments as $c) {
+                  $cursor = $c; $guard = 0;
+                  while ((int) $cursor['parent_id'] > 0 && isset($byId[(int) $cursor['parent_id']]) && $guard < 10) {
+                      $cursor = $byId[(int) $cursor['parent_id']]; $guard++;
+                  }
+                  $rootOf[(int) $c['id']] = [$cursor['created'], (int) $cursor['id']];
+              }
+              usort($comments, static function ($a, $b) use ($rootOf) {
+                  $ra = $rootOf[(int) $a['id']]; $rb = $rootOf[(int) $b['id']];
+                  if ($ra[0] !== $rb[0]) { return strcmp($ra[0], $rb[0]); }
+                  if ($ra[1] !== $rb[1]) { return $ra[1] <=> $rb[1]; }
+                  return strcmp((string) $a['created'], (string) $b['created']);
+              });
             $comments = $stmt->fetchAll();
         }
     } catch (Throwable $error) {
@@ -135,7 +153,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261283">
+<link rel="stylesheet" href="/assets/style.css?v=20261284">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -160,7 +178,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <picture><source srcset="/assets/logo.webp?v=20261283" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261283" alt="Интер-техника-Плюс" width="112" height="44"></picture>
+      <picture><source srcset="/assets/logo.webp?v=20261284" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261284" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -271,20 +289,26 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           </div>
       <?php else: ?>
         <?php foreach ($comments as $comment): ?>
-          <div class="tovar__comment">
-            <p class="tovar__comment-head">
-              <strong><?= e($comment['name']) ?></strong>
-              <span><?= e(date('d.m.Y', strtotime($comment['created']))) ?></span>
-            </p>
-            <p class="tovar__comment-text"><?= nl2br(e($comment['text'])) ?></p>
-                <?php if (trim((string) ($comment['answer'] ?? '')) !== ''): ?>
-                  <div class="tovar__answer">
-                    <p class="tovar__answer-head">Ответ «Интер-техника-Плюс»</p>
-                    <p class="tovar__answer-text"><?= nl2br(e($comment['answer'])) ?></p>
-                  </div>
-                <?php endif; ?>
-          </div>
-        <?php endforeach; ?>
+            <?php
+              $isStaff = (int) ($comment['is_staff'] ?? 0) === 1;
+              $isReply = (int) ($comment['parent_id'] ?? 0) > 0;
+            ?>
+            <div class="tovar__comment<?= $isStaff ? ' tovar__comment--staff' : '' ?><?= $isReply ? ' tovar__comment--reply' : '' ?>">
+              <p class="tovar__comment-head">
+                <span class="tovar__comment-author">
+                  <strong><?= e($isStaff ? 'Интер-техника-Плюс' : $comment['name']) ?></strong>
+                  <?php if ($isStaff): ?><span class="tovar__mark">магазин</span><?php endif; ?>
+                </span>
+                <span><?= e(date('d.m.Y', strtotime($comment['created']))) ?></span>
+              </p>
+              <p class="tovar__comment-text"><?= nl2br(e($comment['text'])) ?></p>
+              <?php if (!$isStaff): ?>
+                <button class="tovar__reply" type="button"
+                  data-id="<?= (int) $comment['id'] ?>"
+                  data-name="<?= e($comment['name']) ?>">Ответить</button>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
       <?php endif; ?>
     </div>
 
@@ -293,6 +317,11 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     <?php endif; ?>
     <form class="tovar__form" id="comment-form">
       <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="parent" value="0">
+      <p class="tovar__reply-to" id="reply-to" hidden>
+        Отвечаете на сообщение <strong id="reply-to-name"></strong>
+        <button type="button" class="tovar__reply-cancel" id="reply-cancel">Отменить</button>
+      </p>
       <?php if ($loggedUser === null): ?>
         <label class="tovar__label"><span>Ваше имя</span><input type="text" name="name" maxlength="60" required></label>
       <?php endif; ?>
@@ -358,6 +387,27 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       return el ? String(el.value || "").trim() : "";
     }
 
+
+      // ответ на конкретное сообщение
+      var replyBox = document.getElementById("reply-to");
+      var replyName = document.getElementById("reply-to-name");
+      var replyCancel = document.getElementById("reply-cancel");
+      document.querySelectorAll(".tovar__reply").forEach(function (button) {
+        button.addEventListener("click", function () {
+          form.elements["parent"].value = button.getAttribute("data-id");
+          if (replyName) replyName.textContent = button.getAttribute("data-name");
+          if (replyBox) replyBox.hidden = false;
+          form.scrollIntoView({ block: "center", behavior: "smooth" });
+          form.elements["text"].focus({ preventScroll: true });
+        });
+      });
+      if (replyCancel) {
+        replyCancel.addEventListener("click", function () {
+          form.elements["parent"].value = "0";
+          if (replyBox) replyBox.hidden = true;
+        });
+      }
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = {
@@ -366,6 +416,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         text: fieldValue(form, "text"),
         contact: fieldValue(form, "contact"),
         hp: fieldValue(form, "hp")
+        parent: fieldValue(form, "parent"),
       };
       status.textContent = "Отправляем…";
       status.className = "tovar__status";
@@ -446,9 +497,9 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261283" defer></script>
-<script src="/assets/hours.js?v=20261283" defer></script>
-<script src="/assets/order.js?v=20261283" defer></script>
+<script src="/assets/app.js?v=20261284" defer></script>
+<script src="/assets/hours.js?v=20261284" defer></script>
+<script src="/assets/order.js?v=20261284" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var button = document.getElementById("order-button");

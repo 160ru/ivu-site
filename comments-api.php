@@ -143,6 +143,7 @@ try {
     $name = clean((string) ($data['name'] ?? ''), 60);
     $text = clean((string) ($data['text'] ?? ''), 1500);
     $contact = clean((string) ($data['contact'] ?? ''), 80);
+    $parentId = (int) ($data['parent'] ?? 0);
 
     // Писать можно без входа. Если вошёл через Яндекс — берём имя из профиля.
     if ($loggedUser !== null) {
@@ -184,13 +185,26 @@ try {
     $autoApprove = $pdo->query("SELECT value FROM settings WHERE key = 'auto_approve'")->fetchColumn();
 
     if ($isPost) {
-        $stmt = $pdo->prepare('INSERT INTO post_comments (post_id, name, text, contact, created, approved, ip_hash)
-            VALUES (:post, :name, :text, :contact, :created, :approved, :ip)');
+        $stmt = $pdo->prepare('INSERT INTO post_comments (post_id, parent_id, name, text, contact, created, approved, ip_hash)
+            VALUES (:post, :parent, :name, :text, :contact, :created, :approved, :ip)');
     } else {
-        $stmt = $pdo->prepare('INSERT INTO comments (item_id, name, text, contact, created, approved, ip_hash)
-            VALUES (:item, :name, :text, :contact, :created, :approved, :ip)');
+        $stmt = $pdo->prepare('INSERT INTO comments (item_id, parent_id, name, text, contact, created, approved, ip_hash)
+            VALUES (:item, :parent, :name, :text, :contact, :created, :approved, :ip)');
     }
+      // отвечать можно только на сообщение из этого же товара или записи
+      if ($parentId > 0) {
+          $parentTable = $isPost ? 'post_comments' : 'comments';
+          $parentCol = $isPost ? 'post_id' : 'item_id';
+          $parentVal = $isPost ? $postId : $item;
+          $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $parentTable . ' WHERE id = :id AND ' . $parentCol . ' = :owner');
+          $check->execute([':id' => $parentId, ':owner' => $parentVal]);
+          if ((int) $check->fetchColumn() === 0) {
+              $parentId = 0;
+          }
+      }
+
     $values = [
+          ':parent' => $parentId,
         ':name' => $name,
         ':text' => $text,
         ':contact' => $contact,

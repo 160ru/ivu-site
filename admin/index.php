@@ -442,12 +442,21 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $commentId = (int) ($_POST['comment_id'] ?? 0);
         $answer = trim((string) ($_POST['answer'] ?? ''));
         if ($commentId > 0 && $answer !== '') {
-            db()->prepare('UPDATE comments SET answer = :a, approved = 1 WHERE id = :id')
-                ->execute([':a' => $answer, ':id' => $commentId]);
-            $message = 'Ответ сохранён, вопрос опубликован';
-        } elseif ($commentId > 0) {
-            db()->prepare("UPDATE comments SET answer = '' WHERE id = :id")->execute([':id' => $commentId]);
-            $message = 'Ответ убран';
+            $parent = db()->prepare('SELECT item_id FROM comments WHERE id = :id');
+            $parent->execute([':id' => $commentId]);
+            $itemId = (int) $parent->fetchColumn();
+            if ($itemId > 0) {
+                db()->prepare('INSERT INTO comments (item_id, parent_id, name, text, contact, created, approved, ip_hash, is_staff)
+                    VALUES (:item, :parent, :name, :text, "", :created, 1, "staff", 1)')
+                    ->execute([
+                        ':item' => $itemId,
+                        ':parent' => $commentId,
+                        ':name' => 'Интер-техника-Плюс',
+                        ':text' => $answer,
+                        ':created' => date('c'),
+                    ]);
+                $message = 'Ответ добавлен в переписку';
+            }
         }
     }
     if ($action === 'comment-delete') {
@@ -560,12 +569,21 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $commentId = (int) ($_POST['comment_id'] ?? 0);
         $answer = trim((string) ($_POST['answer'] ?? ''));
         if ($commentId > 0 && $answer !== '') {
-            db()->prepare('UPDATE post_comments SET answer = :a, approved = 1 WHERE id = :id')
-                ->execute([':a' => $answer, ':id' => $commentId]);
-            $message = 'Ответ сохранён, комментарий опубликован';
-        } elseif ($commentId > 0) {
-            db()->prepare("UPDATE post_comments SET answer = '' WHERE id = :id")->execute([':id' => $commentId]);
-            $message = 'Ответ убран';
+            $parent = db()->prepare('SELECT post_id FROM post_comments WHERE id = :id');
+            $parent->execute([':id' => $commentId]);
+            $postId = (int) $parent->fetchColumn();
+            if ($postId > 0) {
+                db()->prepare('INSERT INTO post_comments (post_id, parent_id, name, text, contact, created, approved, ip_hash, is_staff)
+                    VALUES (:post, :parent, :name, :text, "", :created, 1, "staff", 1)')
+                    ->execute([
+                        ':post' => $postId,
+                        ':parent' => $commentId,
+                        ':name' => 'Интер-техника-Плюс',
+                        ':text' => $answer,
+                        ':created' => date('c'),
+                    ]);
+                $message = 'Ответ добавлен в переписку';
+            }
         }
     }
     if ($action === 'pcomment-delete') {
@@ -1200,13 +1218,13 @@ $pages = max(1, (int) ceil($total / $perPage));
             <?php if (trim((string) ($pc['answer'] ?? '')) !== ''): ?>
               <div class="admin-answer-view"><strong>Ответ:</strong> <?= e($pc['answer']) ?></div>
             <?php endif; ?>
-            <form method="post" action="/admin/" class="admin-answer">
+            <?php if ((int) ($pc['is_staff'] ?? 0) === 0): ?><form method="post" action="/admin/" class="admin-answer">
               <input type="hidden" name="action" value="pcomment-answer">
               <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
               <input type="hidden" name="comment_id" value="<?= (int) $pc['id'] ?>">
               <textarea name="answer" rows="2" placeholder="Ответ — появится под комментарием"><?= e($pc['answer'] ?? '') ?></textarea>
               <button class="btn btn--sm" type="submit">Сохранить ответ</button>
-            </form>
+            </form><?php endif; ?>
           </td>
           <td class="small"><?= e($pc['post_title'] ?? '— запись удалена —') ?></td>
           <td class="small"><?= (int) $pc['approved'] === 1 ? 'опубликован' : 'ждёт проверки' ?></td>
@@ -1269,13 +1287,13 @@ $pages = max(1, (int) ceil($total / $perPage));
             <?php if (trim((string) ($comment['answer'] ?? '')) !== ''): ?>
               <div class="admin-answer-view"><strong>Ответ:</strong> <?= e($comment['answer']) ?></div>
             <?php endif; ?>
-            <form method="post" action="/admin/" class="admin-answer">
+            <?php if ((int) ($comment['is_staff'] ?? 0) === 0): ?><form method="post" action="/admin/" class="admin-answer">
               <input type="hidden" name="action" value="comment-answer">
               <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
               <input type="hidden" name="comment_id" value="<?= (int) $comment['id'] ?>">
               <textarea name="answer" rows="2" placeholder="Ответ на вопрос — появится на сайте"><?= e($comment['answer'] ?? '') ?></textarea>
               <button class="btn btn--sm" type="submit">Сохранить ответ</button>
-            </form>
+            </form><?php endif; ?>
           </td>
           <td class="small"><?= e($comment['item_title'] ?? '— товар удалён —') ?></td>
           <td class="small"><?= (int) $comment['approved'] === 1 ? 'опубликован' : 'ждёт проверки' ?></td>
