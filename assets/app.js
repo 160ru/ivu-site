@@ -135,9 +135,9 @@
 
   function render(items) {
     list.textContent = "";
-    items.slice(0, 6).forEach(function (item) {
+    items.slice(0, 6).forEach(function (item, index) {
       const li = document.createElement("li");
-      li.className = "news-item" + (item.manual ? " news-item--own" : "");
+      li.className = "news-item" + (index === 0 ? " news-item--lead" : "") + (item.manual ? " news-item--own" : "");
 
       const meta = document.createElement("p");
       meta.className = "news-item__meta";

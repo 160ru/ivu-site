@@ -2209,3 +2209,100 @@ body > main { flex: 1 0 auto; }
   color: var(--ink-soft);
 }
 .hours-note[hidden] { display: none; }
+/* ==== Разные типы секций: страница не должна быть списком одинаковых блоков ==== */
+
+/* ритм отступов: услуги дышат шире, остальные плотнее */
+#services { padding-block: clamp(72px, 9vw, 120px); }
+#audit,
+#news,
+#partners,
+#about,
+#contacts { padding-block: clamp(48px, 5.5vw, 72px); }
+
+/* аудит — крупный заголовок вместо мелкого капса */
+#audit .section-title { max-width: 22ch; }
+#audit .audit__lead { font-size: var(--fs-lg); }
+
+/* новости — редакционная лента: первый материал крупно, остальные списком */
+#news .news-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px clamp(24px, 3.4vw, 44px);
+}
+#news .news-item {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  min-width: 0;
+}
+#news .news-item--lead {
+  grid-column: 1 / -1;
+  border-top: 0;
+  border-left: 3px solid var(--red-text);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 20px clamp(16px, 1.8vw, 24px);
+  margin-bottom: 4px;
+}
+#news .news-item--lead .news-item__title {
+  font-size: clamp(20px, 2.1vw, 26px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+#news .news-item--lead .news-item__meta { margin-bottom: 10px; }
+
+/* вендоры — заголовок по центру, логотипы одной полосой */
+#partners .section-head {
+  text-align: center;
+  max-width: 640px;
+  margin-inline: auto;
+}
+#partners .partners { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+#partners .partner { min-height: 84px; }
+
+/* о компании — тёмная полоса вместо ещё одного светлого блока */
+#about {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: #fff;
+}
+#about::after {
+  content: "1999";
+  position: absolute;
+  right: 2%;
+  bottom: -.14em;
+  font-family: var(--font-hero);
+  font-size: clamp(120px, 22vw, 300px);
+  font-weight: 700;
+  line-height: .8;
+  letter-spacing: -.04em;
+  color: rgba(255, 255, 255, .045);
+  pointer-events: none;
+  user-select: none;
+}
+#about .eyebrow { color: #F08A5D; }
+#about .section-title { color: #fff; }
+#about p,
+#about li { color: rgba(255, 255, 255, .82); }
+#about .ticks li { color: rgba(255, 255, 255, .9); }
+#about .ticks li::before { border-color: rgba(255, 255, 255, .45); }
+#about .about-aside {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+#about .link-arrow { color: #F08A5D; }
+#about .link-arrow:hover { color: #ffb08a; }
+
+@media (max-width: 900px) {
+  #news .news-list { grid-template-columns: 1fr; }
+  #news .news-list { grid-template-columns: 1fr; }
+  #partners .partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  #partners .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #about::after { font-size: clamp(90px, 30vw, 160px); opacity: .8; }
+}
