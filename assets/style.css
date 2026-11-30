@@ -1508,7 +1508,7 @@ body > main { flex: 1 0 auto; }
 }
 .post__body { font-size: 1.02rem; line-height: 1.68; }
 .post__body p { margin: 0 0 1.1em; }
-.post__body h2 { margin: 1.6em 0 .6em; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.25; }
+.post__body h2 { margin: 1.8em 0 .7em; font-family: var(--font-display); font-size: clamp(1.35rem, 1.6vw, 1.6rem); font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
 .post__body ul { margin: 0 0 1.1em; padding-left: 1.2em; }
 .post__body li { margin-bottom: .4em; }
 .post__back { margin-top: 32px; }
@@ -1958,13 +1958,7 @@ body > main { flex: 1 0 auto; }
 }
 /* Фото внутри статьи */
 .post__figure { margin: 26px 0; }
-.post__figure img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-}
+.post__figure img { width: auto; max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: var(--radius); border: 1px solid var(--line); }
 .post__figure figcaption {
   margin-top: 10px;
   font-size: var(--fs-sm);
