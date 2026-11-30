@@ -2575,6 +2575,20 @@ a.tovar__ask { text-decoration: none; }
 }
 .tovar__comment-author { display: inline-flex; align-items: center; gap: 8px; }
 
+/* Первый экран занимает всю высоту окна: услуги начинаются ниже сгиба */
+.hero-first-screen .hero,
+.hero {
+  min-height: calc(100vh - 72px);
+  min-height: calc(100svh - 72px);
+  display: flex;
+  align-items: center;
+}
+.hero > .container { width: 100%; }
+
+@media (max-width: 900px) {
+  .hero { min-height: calc(100svh - 64px); }
+}
+
 /* Плотнее вертикальный ритм: между секциями меньше пустоты */
 .section { padding-block: clamp(26px, 2.9vw, 40px); }
 #services { padding-block: clamp(40px, 4.2vw, 60px); }
