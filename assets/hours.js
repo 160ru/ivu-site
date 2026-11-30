@@ -61,6 +61,24 @@
     return (NEXT_WORKDAY[now.weekday] || "в понедельник") + " в " + OPEN_HOUR + ":00";
   }
 
+  // короткая форма для плашки: «в 11:00», «завтра в 11:00», «в пн в 11:00»
+  var SHORT_DAY = { Mon: "пн", Tue: "вт", Wed: "ср", Thu: "чт", Fri: "пт", Sat: "сб", Sun: "вс" };
+  var NEXT_SHORT = { Mon: "вт", Tue: "ср", Wed: "чт", Thu: "пт", Fri: "пн", Sat: "пн", Sun: "пн" };
+
+  function nextOpeningShort(now) {
+    var isWorkday = WORKDAYS.indexOf(now.weekday) !== -1;
+    var at = " в " + OPEN_HOUR + ":00";
+
+    if (isWorkday && now.hour < OPEN_HOUR) {
+      return "в " + OPEN_HOUR + ":00";
+    }
+    // вечер буднего дня — откроемся завтра, кроме пятницы
+    if (isWorkday && now.weekday !== "Fri") {
+      return "завтра в " + OPEN_HOUR + ":00";
+    }
+    return "в " + (NEXT_SHORT[now.weekday] || "пн") + " в " + OPEN_HOUR + ":00";
+  }
+
   // «сегодня в 11:00» -> «сегодня с 11:00» / «сегодня после 11:00»
   function fromTime(when) {
     return when.replace(" в " + OPEN_HOUR + ":00", " с " + OPEN_HOUR + ":00");
@@ -292,7 +310,7 @@
     var when = nextOpening(now);
 
     // коротко в плашке, подробно — в подсказке и для скринридеров
-    host.textContent = open ? "открыто до " + CLOSE_HOUR + ":00" : "закрыто";
+    host.textContent = open ? "открыто до " + CLOSE_HOUR + ":00" : "офис откроется " + nextOpeningShort(now);
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
     host.title = open
       ? "Офис открыт до " + CLOSE_HOUR + ":00"
