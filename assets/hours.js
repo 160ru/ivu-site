@@ -282,8 +282,26 @@
     }
 
     var open = isOpen(now);
-    host.textContent = open ? "сейчас открыто" : "извините, сейчас не рабочее время офиса";
+    var when = nextOpening(now);
+
+    // коротко в плашке, подробно — в подсказке и для скринридеров
+    host.textContent = open ? "открыто до " + CLOSE_HOUR + ":00" : "закрыто";
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
+    host.title = open
+      ? "Офис открыт до " + CLOSE_HOUR + ":00"
+      : "Сейчас " + now.time + " — офис закрыт. Откроемся " + when + ".";
+
+    // пояснение под часами: заявку примем и в нерабочее время
+    var note = document.getElementById("hours-note");
+    if (note) {
+      if (open) {
+        note.hidden = true;
+        note.textContent = "";
+      } else {
+        note.hidden = false;
+        note.textContent = "Заявку примем и сейчас — перезвоним " + when + ".";
+      }
+    }
 
     // часы работы зеленеют, пока офис открыт — во всех расписаниях на странице
     document.querySelectorAll(".sch__time").forEach(function (hours) {
@@ -310,7 +328,6 @@
         call.setAttribute("rel", "noopener");
       }
     }
-    host.title = open ? "Офис открыт до 18:00" : "Откроемся " + nextOpening(now);
   }
 
   function init() {

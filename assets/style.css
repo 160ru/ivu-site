@@ -2083,7 +2083,7 @@ body > main { flex: 1 0 auto; }
 }
 .hours-now:empty { display: none; }
 .hours-now--open { background: var(--ok-bg); color: var(--ok-text); }
-.hours-now--closed { background: var(--warn-bg); color: var(--red-dark); }
+.hours-now--closed { background: var(--paper); color: var(--ink-soft); }
 /* Расписание в карточке: дни, часы и выходные разными цветами */
 .sch {
   display: inline-flex;
@@ -2200,3 +2200,12 @@ body > main { flex: 1 0 auto; }
 .contacts > * { min-width: 0; }
 .contacts-map,
 .map-embed { min-width: 0; }
+
+/* Пояснение в нерабочее время: заявку всё равно примем */
+.hours-note {
+  margin: 10px 0 10px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.hours-note[hidden] { display: none; }
