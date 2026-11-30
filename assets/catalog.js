@@ -43,7 +43,10 @@
 
   function gallery(item) {
     var photos = item.photos || [];
-    var wrap = el("div", "product__media");
+    var wrap = document.createElement("a");
+    wrap.className = "product__media";
+    wrap.href = "tovar/" + item.id;
+    wrap.setAttribute("aria-label", item.title || "Товар");
 
     if (!photos.length) {
       wrap.classList.add("product__media--empty");
@@ -53,32 +56,11 @@
 
     var img = document.createElement("img");
     img.src = "uploads/products/" + photos[0];
-    img.alt = item.title || "";
+    img.alt = "";
     img.loading = "lazy";
     img.width = 640;
     img.height = 480;
     wrap.appendChild(img);
-
-    if (item.sold) wrap.appendChild(el("span", "product__sold", "продано"));
-
-    if (photos.length > 1) {
-      var thumbs = el("div", "product__thumbs");
-      photos.slice(0, 5).forEach(function (file) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "product__thumb";
-        var thumb = document.createElement("img");
-        thumb.src = "uploads/products/" + file;
-        thumb.alt = "";
-        thumb.loading = "lazy";
-        button.appendChild(thumb);
-        button.addEventListener("click", function () {
-          img.src = "uploads/products/" + file;
-        });
-        thumbs.appendChild(button);
-      });
-      wrap.appendChild(thumbs);
-    }
 
     return wrap;
   }
@@ -90,14 +72,13 @@
     var body = el("div", "product__body");
 
     var meta = el("p", "product__meta");
-    if (item.condition) meta.appendChild(el("span", "product__badge", item.condition));
-
-    // метку «в наличии» временно не показываем — статус есть в карточке товара
-    var stockText = String(item.date || "");
-    var hideAvailable = /налич/i.test(stockText);
-    var stock = item.sold ? "продано" : (hideAvailable ? "" : stockText);
-    if (stock) {
-      meta.appendChild(el("span", "product__stock" + (item.sold ? " product__stock--sold" : ""), stock));
+    if (item.sold) {
+      meta.appendChild(el("span", "product__badge product__badge--sold", "продано"));
+    } else if (/заказ/i.test(String(item.date || ""))) {
+      meta.appendChild(el("span", "product__badge product__badge--order", "под заказ"));
+    }
+    if (item.condition && !/^нов/i.test(String(item.condition))) {
+      meta.appendChild(el("span", "product__badge", item.condition));
     }
     if (meta.childNodes.length) body.appendChild(meta);
 
@@ -107,40 +88,26 @@
     titleLink.textContent = item.title || "Без названия";
     titleNode.appendChild(titleLink);
     body.appendChild(titleNode);
+
     body.appendChild(el("p", "product__price", money(item.price)));
+
     if (item.desc) body.appendChild(el("p", "product__desc", item.desc));
 
+    var footer = el("div", "product__footer");
+
     if (!item.sold) {
-      var actions = el("p", "product__actions");
       var order = document.createElement("button");
       order.type = "button";
-      order.className = "btn btn--sm";
+      order.className = "btn btn--sm product__order";
       order.textContent = "Заказать";
       order.addEventListener("click", function () {
         if (window.ivuOrder) {
           window.ivuOrder(item.title, item.price);
         }
       });
-      actions.appendChild(order);
-
-      body.appendChild(actions);
+      footer.appendChild(order);
     }
 
-    if (item.avito) {
-      var avitoRow = el("p", "product__actions");
-      var avito = document.createElement("a");
-      avito.className = "link-arrow";
-      avito.href = item.avito;
-      avito.target = "_blank";
-      avito.rel = "noopener";
-      avito.textContent = "Смотреть на Авито →";
-      avitoRow.appendChild(avito);
-      body.appendChild(avitoRow);
-    }
-
-    var secondary = el("p", "product__secondary");
-
-    var questionsRow = el("p", "product__questions");
     var questionsLink = document.createElement("button");
     questionsLink.type = "button";
     questionsLink.className = "link-question";
@@ -148,9 +115,19 @@
     questionsLink.addEventListener("click", function () {
       openQuestions(item);
     });
-    questionsRow.appendChild(questionsLink);
-    secondary.appendChild(questionsRow);
-    body.appendChild(secondary);
+    footer.appendChild(questionsLink);
+
+    body.appendChild(footer);
+
+    if (item.avito) {
+      var avito = document.createElement("a");
+      avito.className = "link-arrow product__avito";
+      avito.href = item.avito;
+      avito.target = "_blank";
+      avito.rel = "noopener";
+      avito.textContent = "Смотреть на Авито →";
+      body.appendChild(avito);
+    }
 
     article.appendChild(body);
     return article;

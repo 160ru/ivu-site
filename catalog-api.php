@@ -96,7 +96,23 @@ try {
             'price' => (int) $row['price'],
             'condition' => $row['condition'],
             'date' => $row['shown_date'],
-            'desc' => $row['description'],
+            'desc' => (static function (string $text): string {
+                $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+                if (mb_strlen($text) <= 105) {
+                    return $text;
+                }
+                $cut = mb_substr($text, 0, 105);
+                // сначала пробуем закончить на предложении
+                $dot = mb_strrpos($cut, '. ');
+                if ($dot !== false && $dot > 50) {
+                    return mb_substr($cut, 0, $dot + 1);
+                }
+                $space = mb_strrpos($cut, ' ');
+                if ($space !== false && $space > 80) {
+                    $cut = mb_substr($cut, 0, $space);
+                }
+                return rtrim($cut, ' ,.;:—–-') . '…';
+            })($row['description']),
             'avito' => $row['avito'],
             'sold' => (bool) $row['sold'],
             'photos' => $photos,
