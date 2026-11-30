@@ -95,11 +95,22 @@
     });
   }
 
-  // Карту подключаем после полной загрузки страницы: она не мешает
-  // первому экрану, но и не зависит от того, дошёл ли посетитель до низа.
-  if (document.readyState === "complete") {
-    loadApi();
-  } else {
-    window.addEventListener("load", loadApi);
-  }
-})();
+  // Карту подключаем, когда блок контактов подходит к экрану: первый экран
+    // остаётся лёгким, а карта успевает загрузиться до того, как её увидят.
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            observer.disconnect();
+            loadApi();
+          }
+        });
+      }, { rootMargin: "400px 0px" });
+
+      observer.observe(box);
+    } else if (document.readyState === "complete") {
+      loadApi();
+    } else {
+      window.addEventListener("load", loadApi);
+    }
+  })();

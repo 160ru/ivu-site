@@ -189,6 +189,15 @@
         link.href = item.url;
 
         if (item.cover) {
+          const picture = document.createElement("picture");
+
+          if (item.coverCard) {
+            const source = document.createElement("source");
+            source.srcset = item.coverCard;
+            source.type = "image/webp";
+            picture.appendChild(source);
+          }
+
           const img = document.createElement("img");
           img.className = "news-card__img";
           img.src = item.cover;
@@ -196,7 +205,8 @@
           img.width = 400;
           img.height = 240;
           img.loading = "lazy";
-          link.appendChild(img);
+          picture.appendChild(img);
+          link.appendChild(picture);
         }
 
         const date = document.createElement("span");

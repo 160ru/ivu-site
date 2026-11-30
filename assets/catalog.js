@@ -54,13 +54,22 @@
       return wrap;
     }
 
+    var file = photos[0];
+    var picture = document.createElement("picture");
+
+    var source = document.createElement("source");
+    source.srcset = "uploads/products/card/" + file.replace(/\.jpg$/i, ".webp");
+    source.type = "image/webp";
+    picture.appendChild(source);
+
     var img = document.createElement("img");
-    img.src = "uploads/products/" + photos[0];
+    img.src = "uploads/products/" + file;
     img.alt = "";
     img.loading = "lazy";
     img.width = 640;
     img.height = 480;
-    wrap.appendChild(img);
+    picture.appendChild(img);
+    wrap.appendChild(picture);
 
     return wrap;
   }

@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
 
-session_start();
+if (isset($_COOKIE[session_name()])) {
+    session_start();
+}
 
 $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
@@ -153,7 +155,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261285">
+<link rel="stylesheet" href="/assets/style.css?v=20261287">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -178,7 +180,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <picture><source srcset="/assets/logo.webp?v=20261285" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261285" alt="Интер-техника-Плюс" width="112" height="44"></picture>
+      <picture><source srcset="/assets/logo.webp?v=20261287" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261287" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -497,9 +499,9 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261285" defer></script>
-<script src="/assets/hours.js?v=20261285" defer></script>
-<script src="/assets/order.js?v=20261285" defer></script>
+<script src="/assets/app.js?v=20261287" defer></script>
+<script src="/assets/hours.js?v=20261287" defer></script>
+<script src="/assets/order.js?v=20261287" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var button = document.getElementById("order-button");

@@ -32,6 +32,11 @@ if (is_file($dbFile)) {
                 'title' => (string) $row['title'],
                 'excerpt' => (string) $row['excerpt'],
                 'cover' => $row['cover'] !== '' ? '/uploads/blog/' . $row['cover'] : '',
+                'coverCard' => (static function (string $cover): string {
+                    if ($cover === '') { return ''; }
+                    $card = '/uploads/blog/card/' . preg_replace('/\.jpg$/i', '.webp', $cover);
+                    return is_file(__DIR__ . $card) ? $card : '';
+                })((string) $row['cover']),
                 'date' => (string) $row['created'],
                 'url' => '/blog/' . (string) $row['slug'],
             ];

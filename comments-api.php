@@ -21,15 +21,20 @@ $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
 $configFile = $base . '/data/config.php';
 
-session_start();
-if (is_file($configFile)) {
-    require_once $configFile;
+// Чтение вопросов не требует сессии, почты и Телеграма — грузим их только при отправке.
+$loggedUser = null;
+$yandexReady = false;
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    session_start();
+    if (is_file($configFile)) {
+        require_once $configFile;
+    }
+    require_once __DIR__ . '/mailer.php';
+    require_once __DIR__ . '/notify.php';
+    $yandexReady = defined('YANDEX_CLIENT_ID') && YANDEX_CLIENT_ID !== ''
+        && defined('YANDEX_CLIENT_SECRET') && YANDEX_CLIENT_SECRET !== '';
+    $loggedUser = isset($_SESSION['yandex']) && is_array($_SESSION['yandex']) ? $_SESSION['yandex'] : null;
 }
-require_once __DIR__ . '/mailer.php';
-require_once __DIR__ . '/notify.php';
-$yandexReady = defined('YANDEX_CLIENT_ID') && YANDEX_CLIENT_ID !== ''
-    && defined('YANDEX_CLIENT_SECRET') && YANDEX_CLIENT_SECRET !== '';
-$loggedUser = isset($_SESSION['yandex']) && is_array($_SESSION['yandex']) ? $_SESSION['yandex'] : null;
 
 function out(array $payload, int $code = 200): void
 {
