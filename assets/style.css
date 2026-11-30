@@ -2295,24 +2295,3 @@ body > main { flex: 1 0 auto; }
   .cta-actions { width: 100%; }
   .cta-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
-/* Фото здания в блоке контактов */
-.contacts-photo {
-  margin: 0 0 20px;
-  max-width: 300px;
-}
-.contacts-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-}
-.contacts-photo figcaption {
-  margin-top: 8px;
-  font-size: var(--fs-xs);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-@media (max-width: 700px) {
-  .contacts-photo { max-width: 100%; }
-}
