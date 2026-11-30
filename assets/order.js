@@ -88,6 +88,22 @@
     phoneLabel.appendChild(phoneInput);
     form.appendChild(phoneLabel);
 
+      var nameLabel = document.createElement("label");
+      nameLabel.className = "order-form__label";
+      var nameText = document.createElement("span");
+      nameText.textContent = "Как к вам обращаться (необязательно)";
+      nameLabel.appendChild(nameText);
+
+      var nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.name = "name";
+      nameInput.className = "hours-form__input";
+      nameInput.placeholder = "Иван";
+      nameInput.autocomplete = "name";
+      nameInput.maxLength = 60;
+      nameLabel.appendChild(nameInput);
+      form.appendChild(nameLabel);
+
     var emailLabel = document.createElement("label");
     emailLabel.className = "order-form__label";
     var emailText = document.createElement("span");
@@ -102,6 +118,24 @@
     emailInput.autocomplete = "email";
     emailLabel.appendChild(emailInput);
     form.appendChild(emailLabel);
+
+      var timeLabel = document.createElement("label");
+      timeLabel.className = "order-form__label";
+      var timeText = document.createElement("span");
+      timeText.textContent = "Когда удобно принять звонок";
+      timeLabel.appendChild(timeText);
+
+      var timeSelect = document.createElement("select");
+      timeSelect.name = "callTime";
+      timeSelect.className = "hours-form__input";
+      [["", "Любое время в рабочие часы"], ["11:00–14:00", "Утро, 11:00–14:00"], ["14:00–16:00", "День, 14:00–16:00"], ["16:00–18:00", "Вечер, 16:00–18:00"]].forEach(function (pair) {
+        var option = document.createElement("option");
+        option.value = pair[0];
+        option.textContent = pair[1];
+        timeSelect.appendChild(option);
+      });
+      timeLabel.appendChild(timeSelect);
+      form.appendChild(timeLabel);
 
     var hint = document.createElement("p");
     hint.className = "order-form__hint";
@@ -140,10 +174,13 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone: phone,
+          name: nameInput.value.trim(),
+          callTime: timeSelect.value,
           email: emailInput.value.trim(),
           ts: formToken ? formToken.ts : 0,
           sig: formToken ? formToken.sig : "",
-          note: productName ? "Заказ: " + productName : "Заказ с сайта",
+          note: (productName ? "Заказ: " + productName : "Заказ с сайта")
+            + (timeSelect.value ? " · удобно: " + timeSelect.value : ""),
           hp: hp.value
         })
       })
