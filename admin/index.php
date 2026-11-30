@@ -288,7 +288,7 @@ if (!$authorized && isset($_SESSION['yandex']) && is_array($_SESSION['yandex']))
 
 // ---------- действия только для авторизованных ----------
 if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-delete', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha', 'metrika', 'backup', 'password', 'yandex', 'logout'], true)) {
+    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-answer', 'comment-delete', 'pcomment-answer', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha', 'metrika', 'backup', 'password', 'yandex', 'logout'], true)) {
         checkCsrf();
     }
 
@@ -438,6 +438,18 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'comment-answer') {
+        $commentId = (int) ($_POST['comment_id'] ?? 0);
+        $answer = trim((string) ($_POST['answer'] ?? ''));
+        if ($commentId > 0 && $answer !== '') {
+            db()->prepare('UPDATE comments SET answer = :a, approved = 1 WHERE id = :id')
+                ->execute([':a' => $answer, ':id' => $commentId]);
+            $message = 'Ответ сохранён, вопрос опубликован';
+        } elseif ($commentId > 0) {
+            db()->prepare("UPDATE comments SET answer = '' WHERE id = :id")->execute([':id' => $commentId]);
+            $message = 'Ответ убран';
+        }
+    }
     if ($action === 'comment-delete') {
         $commentId = (int) ($_POST['comment_id'] ?? 0);
         if ($commentId > 0) {
@@ -544,6 +556,18 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($action === 'pcomment-answer') {
+        $commentId = (int) ($_POST['comment_id'] ?? 0);
+        $answer = trim((string) ($_POST['answer'] ?? ''));
+        if ($commentId > 0 && $answer !== '') {
+            db()->prepare('UPDATE post_comments SET answer = :a, approved = 1 WHERE id = :id')
+                ->execute([':a' => $answer, ':id' => $commentId]);
+            $message = 'Ответ сохранён, комментарий опубликован';
+        } elseif ($commentId > 0) {
+            db()->prepare("UPDATE post_comments SET answer = '' WHERE id = :id")->execute([':id' => $commentId]);
+            $message = 'Ответ убран';
+        }
+    }
     if ($action === 'pcomment-delete') {
         $cid = (int) ($_POST['comment_id'] ?? 0);
         if ($cid > 0) {
@@ -1173,6 +1197,16 @@ $pages = max(1, (int) ceil($total / $perPage));
             <div class="small"><?= e($pc['text']) ?></div>
             <?php if ((string) $pc['contact'] !== ''): ?><div class="small">Связь: <?= e($pc['contact']) ?></div><?php endif; ?>
             <div class="small"><?= e(date('d.m.Y H:i', strtotime((string) $pc['created']))) ?></div>
+            <?php if (trim((string) ($pc['answer'] ?? '')) !== ''): ?>
+              <div class="admin-answer-view"><strong>Ответ:</strong> <?= e($pc['answer']) ?></div>
+            <?php endif; ?>
+            <form method="post" action="/admin/" class="admin-answer">
+              <input type="hidden" name="action" value="pcomment-answer">
+              <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+              <input type="hidden" name="comment_id" value="<?= (int) $pc['id'] ?>">
+              <textarea name="answer" rows="2" placeholder="Ответ — появится под комментарием"><?= e($pc['answer'] ?? '') ?></textarea>
+              <button class="btn btn--sm" type="submit">Сохранить ответ</button>
+            </form>
           </td>
           <td class="small"><?= e($pc['post_title'] ?? '— запись удалена —') ?></td>
           <td class="small"><?= (int) $pc['approved'] === 1 ? 'опубликован' : 'ждёт проверки' ?></td>
@@ -1232,6 +1266,16 @@ $pages = max(1, (int) ceil($total / $perPage));
               <div class="small">Связь: <?= e($comment['contact']) ?></div>
             <?php endif; ?>
             <div class="small"><?= e(date('d.m.Y H:i', strtotime($comment['created']))) ?></div>
+            <?php if (trim((string) ($comment['answer'] ?? '')) !== ''): ?>
+              <div class="admin-answer-view"><strong>Ответ:</strong> <?= e($comment['answer']) ?></div>
+            <?php endif; ?>
+            <form method="post" action="/admin/" class="admin-answer">
+              <input type="hidden" name="action" value="comment-answer">
+              <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+              <input type="hidden" name="comment_id" value="<?= (int) $comment['id'] ?>">
+              <textarea name="answer" rows="2" placeholder="Ответ на вопрос — появится на сайте"><?= e($comment['answer'] ?? '') ?></textarea>
+              <button class="btn btn--sm" type="submit">Сохранить ответ</button>
+            </form>
           </td>
           <td class="small"><?= e($comment['item_title'] ?? '— товар удалён —') ?></td>
           <td class="small"><?= (int) $comment['approved'] === 1 ? 'опубликован' : 'ждёт проверки' ?></td>

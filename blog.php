@@ -144,7 +144,7 @@ if ($pdo !== null) {
                 approved INTEGER NOT NULL DEFAULT 0,
                 ip_hash TEXT DEFAULT ""
             )');
-            $stmt = $pdo->prepare('SELECT name, text, created FROM post_comments
+            $stmt = $pdo->prepare('SELECT name, text, created, answer FROM post_comments
                 WHERE post_id = :id AND approved = 1 ORDER BY created ASC LIMIT 200');
             $stmt->execute([':id' => $post['id']]);
             $postComments = $stmt->fetchAll();
@@ -201,7 +201,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261282">
+<link rel="stylesheet" href="/assets/style.css?v=20261283">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -234,7 +234,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <picture><source srcset="/assets/logo.webp?v=20261282" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261282" alt="Интер-техника-Плюс" width="112" height="44"></picture>
+      <picture><source srcset="/assets/logo.webp?v=20261283" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261283" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -299,6 +299,12 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
                 <span><?= e(date('d.m.Y', strtotime((string) $comment['created']))) ?></span>
               </p>
               <p class="tovar__comment-text"><?= nl2br(e($comment['text'])) ?></p>
+                <?php if (trim((string) ($comment['answer'] ?? '')) !== ''): ?>
+                  <div class="tovar__answer">
+                    <p class="tovar__answer-head">Ответ «Интер-техника-Плюс»</p>
+                    <p class="tovar__answer-text"><?= nl2br(e($comment['answer'])) ?></p>
+                  </div>
+                <?php endif; ?>
             </div>
           <?php endforeach; ?>
         <?php endif; ?>
@@ -459,7 +465,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261282" defer></script>
-<script src="/assets/hours.js?v=20261282" defer></script>
+<script src="/assets/app.js?v=20261283" defer></script>
+<script src="/assets/hours.js?v=20261283" defer></script>
 </body>
 </html>
