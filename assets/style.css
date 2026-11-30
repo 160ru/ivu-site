@@ -2306,3 +2306,22 @@ body > main { flex: 1 0 auto; }
   #partners .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #about::after { font-size: clamp(90px, 30vw, 160px); opacity: .8; }
 }
+/* Полоса призыва: действие кнопками, номер — мелкой подписью */
+.cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; }
+.cta-body { min-width: 0; }
+.cta-phone { margin: 8px 0 0; font-size: var(--fs-sm); color: rgba(255,255,255,.78); }
+.cta-phone__link { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.45); }
+.cta-phone__link:hover { text-decoration-color: #fff; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn--invert-ghost { background: transparent; border-color: rgba(255,255,255,.5); color: #fff; }
+.btn--invert-ghost:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+
+/* Подвал: контакты ссылкой */
+.footer-contact__link { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+.footer-contact__link:hover { text-decoration-color: #fff; }
+
+@media (max-width: 700px) {
+  .cta-inner { align-items: flex-start; }
+  .cta-actions { width: 100%; }
+  .cta-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
