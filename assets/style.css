@@ -2211,3 +2211,7 @@ body > main { flex: 1 0 auto; }
   color: var(--ink-soft);
   line-height: 1.45;
 }
+/* сетка контактов: карта Яндекса задаёт себе ширину и распирала страницу на телефонах */
+.contacts > * { min-width: 0; }
+.contacts-map,
+.map-embed { min-width: 0; }
