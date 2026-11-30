@@ -939,9 +939,6 @@ p:last-child { margin-bottom: 0; }
 
 /* Статичная карта вместо виджета (когда появится ключ) */
 /* object-fit: contain — нельзя обрезать копирайт и логотип Яндекса */
-.map-embed.is-static { aspect-ratio: 650 / 450; }
-
-
 /* ---------- Карта ---------- */
 
 .map-embed {
@@ -1400,7 +1397,6 @@ body > main { flex: 1 0 auto; }
 .tovar__form textarea { min-height: 96px; resize: vertical; }
 .tovar__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .tovar__status { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
-.tovar__status--ok { color: var(--ok-text); }
 .tovar__status--err { color: var(--red-text); }
 .tovar__login-note { font-size: var(--fs-sm); color: var(--ink-soft); }
 
@@ -2487,28 +2483,6 @@ a.tovar__ask { text-decoration: none; }
   color: var(--ink-soft);
 }
 /* Ответ магазина под вопросом */
-.tovar__answer {
-  margin: 10px 0 0;
-  padding: 12px 14px;
-  border-left: 3px solid var(--blue);
-  border-radius: 0 8px 8px 0;
-  background: var(--paper);
-}
-.tovar__answer-head {
-  margin: 0 0 4px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  color: var(--blue);
-}
-.tovar__answer-text {
-  margin: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--ink);
-}
-
 /* Форма ответа в панели */
 .admin-answer { margin-top: 10px; max-width: 340px; }
 .admin-answer textarea { min-height: 56px; margin-bottom: 6px; }
@@ -2576,7 +2550,6 @@ a.tovar__ask { text-decoration: none; }
 .tovar__comment-author { display: inline-flex; align-items: center; gap: 8px; }
 
 /* Первый экран занимает всю высоту окна: услуги начинаются ниже сгиба */
-.hero-first-screen .hero,
 .hero {
   min-height: calc(100vh - var(--header-h, 118px) - 50px);
   min-height: calc(100svh - var(--header-h, 118px) - 50px);
