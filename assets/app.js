@@ -114,62 +114,122 @@
     img.addEventListener("error", () => apply(false));
   });
 })();
-// Новостная лента: данные собирает scripts/update-news.mjs,
-// страница только показывает готовый data/news.json
-(function () {
-  "use strict";
+  // Лента на главной: свои статьи из блога + пара внешних новостей.
+  // Данные отдаёт /news-api.php.
+  (function () {
+    "use strict";
 
-  const list = document.getElementById("news-list");
-  const section = document.getElementById("news");
-  if (!list || !section) return;
+    const list = document.getElementById("news-list");
+    const external = document.getElementById("news-external");
+    const section = document.getElementById("news");
+    if (!list || !section) return;
 
-  const MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+    const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 
-  function formatDate(iso) {
-    const parts = String(iso).split("-");
-    if (parts.length !== 3) return "";
-    const day = Number(parts[2]);
-    const month = MONTHS[Number(parts[1]) - 1] || "";
-    return day + " " + month;
-  }
+    function formatDate(iso) {
+      const parts = String(iso).slice(0, 10).split("-");
+      if (parts.length !== 3) return "";
+      return Number(parts[2]) + " " + (MONTHS[Number(parts[1]) - 1] || "");
+    }
 
-  function render(items) {
-    list.textContent = "";
-    items.slice(0, 6).forEach(function (item, index) {
-      const li = document.createElement("li");
-      li.className = "news-item" + (index === 0 ? " news-item--lead" : "") + (item.manual ? " news-item--own" : "");
+    function renderOwn(items) {
+      list.textContent = "";
+      items.forEach(function (item) {
+        const li = document.createElement("li");
+        li.className = "news-card";
 
-      const meta = document.createElement("p");
-      meta.className = "news-item__meta";
-      meta.textContent = formatDate(item.date) + " · " + item.source;
+        const link = document.createElement("a");
+        link.className = "news-card__link";
+        link.href = item.url;
 
-      const title = document.createElement(item.url ? "a" : "span");
-      title.className = "news-item__title";
-      title.textContent = item.title;
-      if (item.url) {
-        title.href = item.url;
-        title.target = "_blank";
-        title.rel = "noopener";
-      }
+        if (item.cover) {
+          const img = document.createElement("img");
+          img.className = "news-card__img";
+          img.src = item.cover;
+          img.alt = "";
+          img.width = 400;
+          img.height = 240;
+          img.loading = "lazy";
+          link.appendChild(img);
+        }
 
-      li.appendChild(meta);
-      li.appendChild(title);
-      list.appendChild(li);
-    });
-  }
+        const date = document.createElement("span");
+        date.className = "news-card__date";
+        date.textContent = formatDate(item.date);
+        link.appendChild(date);
 
-  fetch("data/news.json?v=" + Date.now())
-    .then(function (response) {
-      if (!response.ok) throw new Error("нет файла новостей");
-      return response.json();
-    })
-    .then(function (data) {
-      const items = (data && data.items) || [];
-      if (!items.length) throw new Error("пусто");
-      render(items);
-    })
-    .catch(function () {
-      // Нечего показать — убираем блок целиком, чтобы не висела заглушка
-      section.remove();
-    });
-})();
+        const title = document.createElement("span");
+        title.className = "news-card__title";
+        title.textContent = item.title;
+        link.appendChild(title);
+
+        if (item.excerpt) {
+          const text = document.createElement("span");
+          text.className = "news-card__text";
+          text.textContent = item.excerpt;
+          link.appendChild(text);
+        }
+
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+    }
+
+    function renderExternal(items) {
+      if (!external || !items.length) return;
+      external.textContent = "";
+
+      const label = document.createElement("p");
+      label.className = "news-external__label";
+      label.textContent = "Ещё из мира ИТ";
+      external.appendChild(label);
+
+      const wrap = document.createElement("ul");
+      wrap.className = "news-external__list";
+
+      items.forEach(function (item) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = item.title;
+        li.appendChild(a);
+
+        const meta = document.createElement("span");
+        meta.className = "news-external__meta";
+        meta.textContent = item.source;
+        li.appendChild(meta);
+
+        wrap.appendChild(li);
+      });
+
+      external.appendChild(wrap);
+    }
+
+    fetch("/news-api.php?t=" + Date.now())
+      .then(function (response) {
+        if (!response.ok) throw new Error("нет данных");
+        return response.json();
+      })
+      .then(function (data) {
+        const own = (data && data.own) || [];
+        const ext = (data && data.external) || [];
+
+        if (own.length) {
+          renderOwn(own);
+          renderExternal(ext);
+          return;
+        }
+        // своих статей нет — показываем хотя бы внешние списком
+        if (ext.length) {
+          list.textContent = "";
+          renderExternal(ext);
+          return;
+        }
+        throw new Error("пусто");
+      })
+      .catch(function () {
+        section.remove();
+      });
+  })();
