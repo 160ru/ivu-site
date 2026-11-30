@@ -92,7 +92,7 @@
     var title = document.createElement("h2");
     title.className = "modal__title";
     title.id = "hours-modal-title";
-    title.textContent = "Нерабочее время офиса";
+    title.textContent = "Офис закрыт";
     panel.appendChild(title);
 
     var text = document.createElement("p");
@@ -239,7 +239,7 @@
     var now = msk();
     var when = nextOpening(now);
     openingText = when;
-    modal.text.textContent = "Сейчас " + now.time + " — офис закрыт. Откроемся " + when + ".";
+    modal.text.textContent = "Извините, сейчас " + now.time + " — не рабочее время офиса. Откроемся " + when + ".";
     modal.note.textContent = "В чате ответим " + when + ". Если вопрос срочный — " +
       "оставьте в сообщении номер телефона, перезвоним первым делом.";
     if (phoneHref) {
