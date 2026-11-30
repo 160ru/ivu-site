@@ -1,3 +1,23 @@
+/* Высота первого экрана считается от реальной высоты шапки:
+   так «Услуги» видны ровно на краю экрана при любом состоянии плашки. */
+(function () {
+  "use strict";
+
+  function syncHeaderHeight() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    var bottom = header.getBoundingClientRect().bottom + window.scrollY;
+    document.documentElement.style.setProperty("--header-h", Math.round(bottom) + "px");
+  }
+
+  syncHeaderHeight();
+  window.addEventListener("resize", syncHeaderHeight);
+  window.addEventListener("load", syncHeaderHeight);
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncHeaderHeight).observe(document.body, { childList: true, subtree: false });
+  }
+})();
 /* Плашка «сайт в разработке». Закрывается крестиком и больше не показывается. */
 (function () {
   "use strict";

@@ -2578,8 +2578,8 @@ a.tovar__ask { text-decoration: none; }
 /* Первый экран занимает всю высоту окна: услуги начинаются ниже сгиба */
 .hero-first-screen .hero,
 .hero {
-  min-height: calc(100vh - 72px);
-  min-height: calc(100svh - 72px);
+  min-height: calc(100vh - var(--header-h, 118px) - 90px);
+  min-height: calc(100svh - var(--header-h, 118px) - 90px);
   display: flex;
   align-items: flex-start;
   padding-block-start: calc(clamp(34px, 6.5vh, 78px) + 60px);
@@ -2588,7 +2588,7 @@ a.tovar__ask { text-decoration: none; }
 .hero > .container { width: 100%; }
 
 @media (max-width: 900px) {
-  .hero { min-height: calc(100svh - 64px); }
+  .hero { min-height: 0; }
 }
 
 /* Плотнее вертикальный ритм: между секциями меньше пустоты */
@@ -2597,3 +2597,13 @@ a.tovar__ask { text-decoration: none; }
 #audit, #news, #partners, #about { padding-block: clamp(26px, 2.9vw, 40px); }
 #contacts { padding-block: clamp(34px, 3.6vw, 48px); }
 .cta { padding-block: clamp(40px, 4.2vw, 54px); }
+/* Подпись-ссылка над блоком услуг */
+a.eyebrow--link {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+a.eyebrow--link:hover { color: var(--blue); }
+a.eyebrow--link:hover .eyebrow__arrow { transform: translateX(3px); }
+a.eyebrow--link::before { background: currentColor; }
+.eyebrow__arrow { display: inline-block; color: var(--blue); transition: transform .18s ease; }
