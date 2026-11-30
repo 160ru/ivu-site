@@ -30,3 +30,11 @@ if (!is_file($logFile)) {
     @touch($logFile);
     @chmod($logFile, 0600);
 }
+
+// резервная копия: не чаще раза в сутки, тихо и без влияния на страницу
+if (is_file(__DIR__ . '/backup.php')) {
+    require_once __DIR__ . '/backup.php';
+    if (function_exists('ivuBackupMaybe') && PHP_SAPI !== 'cli') {
+        ivuBackupMaybe();
+    }
+}

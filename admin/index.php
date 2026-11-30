@@ -288,7 +288,7 @@ if (!$authorized && isset($_SESSION['yandex']) && is_array($_SESSION['yandex']))
 
 // ---------- действия только для авторизованных ----------
 if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-delete', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha', 'metrika'], true)) {
+    if (in_array($action, ['save', 'delete', 'sold', 'photo-delete', 'comment-approve', 'comment-delete', 'auto-approve', 'post-save', 'post-delete', 'post-publish', 'pcomment-approve', 'pcomment-delete', 'callback-done', 'callback-delete', 'smtp', 'telegram', 'captcha', 'metrika', 'backup'], true)) {
         checkCsrf();
     }
 
@@ -392,6 +392,16 @@ if ($authorized && $_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $error = 'Не удалось записать файл настроек';
             }
+        }
+    }
+
+    if ($action === 'backup') {
+        require_once dirname(__DIR__) . '/backup.php';
+        $result = ivuBackupRun(true);
+        if ($result['error'] !== '') {
+            $error = $result['error'];
+        } else {
+            $message = 'Копия сделана: ' . implode(', ', $result['files']);
         }
     }
 
@@ -945,6 +955,28 @@ $pages = max(1, (int) ceil($total / $perPage));
         <button class="btn btn--sm" type="submit">Сохранить почту</button>
         <span class="small">— пока пусто, письма идут стандартной отправкой сервера</span>
       </p>
+    </form>
+  </fieldset>
+  <fieldset>
+    <legend>Резервные копии</legend>
+    <p class="small" style="margin:0 0 10px">
+      Копии базы и настроек — каждый день, фотографии — по понедельникам. Хранятся 30 и 60 дней.
+    </p>
+    <p class="small" style="margin:0 0 10px">
+      Последняя копия: <?php
+        $bkDir = dirname(__DIR__, 2) . '/data/backup';
+        $bkFiles = is_dir($bkDir) ? (glob($bkDir . '/*') ?: []) : [];
+        $bkSize = 0;
+        foreach ($bkFiles as $bkFile) { $bkSize += (int) @filesize($bkFile); }
+        $bkStamp = is_file($bkDir . '/.last-run') ? (int) filemtime($bkDir . '/.last-run') : 0;
+        echo $bkStamp > 0 ? e(date('d.m.Y H:i', $bkStamp)) : 'ещё не делалась';
+      ?>
+      · файлов: <?= count($bkFiles) ?> · размер: <?= e(round($bkSize / 1024)) ?> КБ
+    </p>
+    <form method="post" action="/admin/">
+      <input type="hidden" name="action" value="backup">
+      <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+      <button class="btn btn--sm" type="submit">Сделать копию сейчас</button>
     </form>
   </fieldset>
   <fieldset>
