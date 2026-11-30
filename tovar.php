@@ -64,6 +64,21 @@ if ($id > 0 && is_file($dbFile)) {
             $stmt = $pdo->prepare('SELECT file FROM photos WHERE item_id = :id ORDER BY ord ASC, id ASC');
             $stmt->execute([':id' => $id]);
             $photos = array_map(static function ($p) { return $p['file']; }, $stmt->fetchAll());
+// похожие товары: та же категория, кроме текущего
+$related = [];
+if ($item !== null) {
+    $stmt = $pdo->prepare('SELECT id, title, price, shown_date FROM items
+        WHERE category = :cat AND id <> :id AND sold = 0
+        ORDER BY id DESC LIMIT 3');
+    $stmt->execute([':cat' => $item['category'], ':id' => $id]);
+    $related = $stmt->fetchAll();
+    foreach ($related as &$rel) {
+        $pst = $pdo->prepare('SELECT file FROM photos WHERE item_id = :id ORDER BY ord ASC, id ASC LIMIT 1');
+        $pst->execute([':id' => $rel['id']]);
+        $rel['photo'] = (string) $pst->fetchColumn();
+    }
+    unset($rel);
+}
 
             $stmt = $pdo->prepare('SELECT name, text, created FROM comments
                 WHERE item_id = :id AND approved = 1 ORDER BY created ASC LIMIT 100');
@@ -120,7 +135,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261257">
+<link rel="stylesheet" href="/assets/style.css?v=20261259">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -145,7 +160,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
-      <picture><source srcset="/assets/logo.webp?v=20261257" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261257" alt="Интер-техника-Плюс" width="112" height="44"></picture>
+      <picture><source srcset="/assets/logo.webp?v=20261259" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261259" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -232,14 +247,16 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         <p><a class="link-arrow" href="<?= e($item['avito']) ?>" target="_blank" rel="noopener">Смотреть на Авито →</a></p>
       <?php endif; ?>
 
-      <p class="tovar__note">
-        Работаем с юридическими лицами: счёт, договор, закрывающие документы.
-        <?php if (mb_stripos((string) $item['shown_date'], 'заказ') !== false): ?>
-          Товар под заказ: привозим с доставкой по Иванову за 3–5 дней.
-        <?php else: ?>
-          Забрать можно по адресу: Иваново, ул. Степанова, 24, вход с левой стороны, 1 этаж.
-        <?php endif; ?>
-      </p>
+      <dl class="tovar__terms">
+          <?php if (mb_stripos((string) $item['shown_date'], 'заказ') !== false): ?>
+            <div><dt>Доставка</dt><dd>По Иванову — 3–5 дней, привозим сами</dd></div>
+          <?php else: ?>
+            <div><dt>Доставка</dt><dd>По Иванову — в день заказа или на следующий</dd></div>
+          <?php endif; ?>
+          <div><dt>Самовывоз</dt><dd>Иваново, ул. Степанова, 24, вход с левой стороны, 1 этаж</dd></div>
+          <div><dt>Гарантия</dt><dd>Гарантия производителя, документы прилагаем</dd></div>
+          <div><dt>Оплата</dt><dd>Для юрлиц счёт и договор, закрывающие документы, НДС 22%</dd></div>
+        </dl>
     </div>
   </div>
 
@@ -282,6 +299,26 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       </form>
     <?php endif; ?>
   </section>
+    <?php if ($related): ?>
+      <section class="tovar__related">
+        <h2 class="tovar__h2">Ещё из этой категории</h2>
+        <ul class="related-list">
+          <?php foreach ($related as $rel): ?>
+            <li class="related-item">
+              <a class="related-item__link" href="/tovar/<?= (int) $rel['id'] ?>">
+                <?php if ($rel['photo'] !== ''): ?>
+                  <img class="related-item__img" src="<?= e($uploadUrl . $rel['photo']) ?>" alt="" width="240" height="180" loading="lazy">
+                <?php else: ?>
+                  <span class="related-item__img related-item__img--empty"></span>
+                <?php endif; ?>
+                <span class="related-item__title"><?= e($rel['title']) ?></span>
+                <span class="related-item__price"><?= e(money((int) $rel['price'])) ?></span>
+              </a>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </section>
+    <?php endif; ?>
 
   <script>
   (function () {
@@ -371,9 +408,9 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261257" defer></script>
-<script src="/assets/hours.js?v=20261257" defer></script>
-<script src="/assets/order.js?v=20261257" defer></script>
+<script src="/assets/app.js?v=20261259" defer></script>
+<script src="/assets/hours.js?v=20261259" defer></script>
+<script src="/assets/order.js?v=20261259" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var button = document.getElementById("order-button");
