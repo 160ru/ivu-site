@@ -12,6 +12,18 @@
  */
 
 declare(strict_types=1);
+// Прямой заход браузером — служебный скрипт, отдаём 404.
+// Из других файлов его подключают через require, там проверка не срабатывает.
+if (PHP_SAPI !== 'cli'
+    && isset($_SERVER['SCRIPT_FILENAME'])
+    && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__
+) {
+    http_response_code(404);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Страница не найдена</title></head>'
+        . '<body><h1>Страница не найдена</h1><p><a href="/">На главную</a></p></body></html>';
+    exit;
+}
 
 function ivuBackupPaths(): array
 {
