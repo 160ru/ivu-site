@@ -45,6 +45,7 @@ jobs:
             --exclude='.github' \
             --exclude='screenshots' \
             --exclude='scripts' \
+            --exclude='/*.md'
             --exclude='README.md' \
             --exclude='DEPLOY-BEGET.md' \
             --exclude='deploy.cmd' \
