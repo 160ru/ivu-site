@@ -53,7 +53,7 @@ echo "    <url>https://ivu.ru</url>\n";
 echo "    <platform>ivu.ru</platform>\n";
 echo "    <currencies>\n      <currency id=\"RUR\" rate=\"1\"/>\n    </currencies>\n";
 echo "    <categories>\n";
-echo "      <category id=\"1\">Новая техника</category>\n";
+echo "      <category id=\"1\">Новая интересная техника</category>\n";
 echo "      <category id=\"2\">Барахолка</category>\n";
 echo "    </categories>\n";
 echo "    <offers>\n";
