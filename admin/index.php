@@ -899,7 +899,7 @@ $pages = max(1, (int) ceil($total / $perPage));
         <label>
           <span>Витрина</span>
           <select name="category">
-            <option value="new"<?= $edit && $edit['category'] === 'new' ? ' selected' : '' ?>>Новая техника</option>
+            <option value="new"<?= $edit && $edit['category'] === 'new' ? ' selected' : '' ?>>Новая интересная техника</option>
             <option value="used"<?= $edit && $edit['category'] === 'used' ? ' selected' : '' ?>>Барахолка</option>
           </select>
         </label>
