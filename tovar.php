@@ -436,7 +436,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         name: fieldValue(form, "name"),
         text: fieldValue(form, "text"),
         contact: fieldValue(form, "contact"),
-        hp: fieldValue(form, "hp")
+        hp: fieldValue(form, "hp"),
         parent: fieldValue(form, "parent"),
       };
       status.textContent = "Отправляем…";
