@@ -25,7 +25,7 @@ $configFile = $base . '/data/config.php';
 $loggedUser = null;
 $yandexReady = false;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    session_start();
+    session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
     if (is_file($configFile)) {
         require_once $configFile;
     }

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/logger.php';
 
-session_start();
+session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 
 $base = dirname(__DIR__, 2);           // /home/<логин>/<домен>
 $configFile = $base . '/data/config.php';

@@ -11,7 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/logger.php';
 
 if (isset($_COOKIE[session_name()])) {
-    session_start();
+    session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
 }
 
 $base = dirname(__DIR__);
@@ -526,7 +526,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var button = document.getElementById("order-button");
   if (button && window.ivuOrder) {
     button.addEventListener("click", function () {
-      window.ivuOrder(<?= json_encode($item['title'], JSON_UNESCAPED_UNICODE) ?>, <?= (int) $item['price'] ?>);
+      window.ivuOrder(<?= json_encode($item['title'] ?? '', JSON_UNESCAPED_UNICODE) ?>, <?= (int) ($item['price'] ?? 0) ?>);
     });
   }
 });
