@@ -227,7 +227,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261309">
+<link rel="stylesheet" href="/assets/style.css?v=20261310">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -529,7 +529,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261309" defer></script>
+<script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261309" defer></script>
 </body>
 </html>
