@@ -9,7 +9,6 @@
 (function () {
   "use strict";
 
-  var CHAT = atob("aHR0cHM6Ly90Lm1lL2k2MHJ1");
   var PHONE = "+7 4932 353070";
   var modal = null;
   var productName = "";
@@ -261,9 +260,11 @@
     productName = name || "";
     requestKind = kind || "";
     var consultation = requestKind === "consultation";
+    var message = requestKind === "message";
     modal.title.textContent = consultation ? "Обсудить задачу"
+      : message ? "Написать нам"
       : requestKind === "availability" ? "Уточнить наличие" : "Заказать";
-    modal.about.hidden = consultation;
+    modal.about.hidden = consultation || message;
     modal.about.textContent = productName + (price ? " — " + money(price) : "");
     modal.timeLabel.hidden = consultation;
     modal.nameInput.required = consultation;
@@ -275,7 +276,9 @@
     modal.status.className = "order-form__status";
     modal.submit.disabled = false;
       if (modal.hint) {
-        modal.hint.textContent = price || requestKind === "availability"
+        modal.hint.textContent = message
+          ? "Ответим в рабочее время Пн–Пт с 11:00 до 18:00. Опишите задачу в комментарии."
+          : price || requestKind === "availability"
           ? "Перезвоним, подтвердим наличие и срок. Работаем Пн–Пт с 11:00 до 18:00."
           : "Перезвоним в рабочее время, уточним задачу и предложим удобное время. Пн–Пт с 11:00 до 18:00.";
       }

@@ -8,7 +8,6 @@
   if (!root) return;
 
   var category = root.getAttribute("data-category") || "new";
-  var CHAT = atob("aHR0cHM6Ly90Lm1lL2k2MHJ1");
   var API = "catalog-api.php";
   var PER = 24;
 

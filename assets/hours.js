@@ -1,14 +1,13 @@
 /**
- * Нерабочее время: звонок не начинается сразу, а предлагает чат.
+ * Нерабочее время: звонок не начинается сразу, а предлагает написать.
  *
  * Работаем Пн–Пт, 11:00–18:00 по Москве. Если сейчас не рабочее время,
  * клик по номеру телефона перехватывается и открывается окно с выбором:
- * написать в чат, позвонить всё равно или посмотреть часы работы.
+ * написать нам (форма заявки), позвонить всё равно или посмотреть часы работы.
  */
 (function () {
   "use strict";
 
-  var CHAT = atob("aHR0cHM6Ly90Lm1lL2k2MHJ1");
   var OPEN_HOUR = 11;
   var CLOSE_HOUR = 18;
   var WORKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -138,10 +137,10 @@
 
     var chat = document.createElement("a");
     chat.className = "btn btn--sm";
-    chat.href = CHAT;
-    chat.target = "_blank";
-    chat.rel = "noopener";
-    chat.textContent = "Написать в Telegram";
+    chat.href = "tel:+74932353070";
+    chat.setAttribute("data-order", "Сообщение с сайта");
+    chat.setAttribute("data-order-kind", "message");
+    chat.textContent = "Написать нам";
     actions.appendChild(chat);
 
     var call = document.createElement("a");
@@ -344,13 +343,17 @@
       if (open) {
         call.textContent = "Позвонить";
         call.setAttribute("href", "tel:+74932353070");
+        call.removeAttribute("data-order");
+        call.removeAttribute("data-order-kind");
         call.removeAttribute("target");
         call.removeAttribute("rel");
       } else {
         call.textContent = "Написать";
-        call.setAttribute("href", CHAT);
-        call.setAttribute("target", "_blank");
-        call.setAttribute("rel", "noopener");
+        call.setAttribute("href", "tel:+74932353070");
+        call.setAttribute("data-order", "Сообщение с сайта");
+        call.setAttribute("data-order-kind", "message");
+        call.removeAttribute("target");
+        call.removeAttribute("rel");
       }
     }
   }
