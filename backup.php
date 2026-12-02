@@ -175,9 +175,11 @@ function ivuBackupMaybe(): void
     @ivuBackupRun(false);
 }
 
-// запуск из консоли: php backup.php
+// запуск из консоли: php backup.php [--photos]
+// Фото добавляются по понедельникам автоматически или принудительно с ключом --photos.
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
-    $result = ivuBackupRun(true);
+    $withPhotos = in_array('--photos', $argv ?? [], true);
+    $result = ivuBackupRun($withPhotos);
     if ($result['error'] !== '') {
         fwrite(STDERR, 'ошибка: ' . $result['error'] . "\n");
         exit(1);
