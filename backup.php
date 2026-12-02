@@ -45,6 +45,39 @@ function ivuBackupAge(): ?int
     return time() - (int) filemtime($stamp);
 }
 
+function ivuBackupDatabase(string $sourcePath, string $targetPath): void
+{
+    $temporaryPath = tempnam(dirname($targetPath), '.catalog-');
+    if ($temporaryPath === false) {
+        throw new RuntimeException('Не удалось создать временный файл базы');
+    }
+
+    try {
+        if (!chmod($temporaryPath, 0600)) {
+            throw new RuntimeException('Не удалось установить права копии базы');
+        }
+        $source = new SQLite3($sourcePath, SQLITE3_OPEN_READONLY);
+        $target = new SQLite3($temporaryPath, SQLITE3_OPEN_READWRITE);
+        $source->busyTimeout(5000);
+        try {
+            if (!$source->backup($target) || $target->querySingle('PRAGMA quick_check') !== 'ok') {
+                throw new RuntimeException('Снимок SQLite не прошёл проверку');
+            }
+        } finally {
+            $target->close();
+            $source->close();
+        }
+
+        if (!rename($temporaryPath, $targetPath)) {
+            throw new RuntimeException('Не удалось сохранить снимок SQLite');
+        }
+    } finally {
+        if (is_file($temporaryPath)) {
+            unlink($temporaryPath);
+        }
+    }
+}
+
 /**
  * Делает копию. Возвращает список созданных файлов (пустой — если нечего копировать).
  *
@@ -73,9 +106,14 @@ function ivuBackupRun(bool $withPhotos = false): array
     $files = [];
 
     $db = $paths['data'] . '/catalog.db';
-    if (is_file($db) && @copy($db, $dir . "/catalog-$stamp.db")) {
-        $files[] = "catalog-$stamp.db";
+    try {
+        ivuBackupDatabase($db, $dir . "/catalog-$stamp.db");
+    } catch (Throwable $error) {
+        error_log('SQLite backup: ' . $error->getMessage());
+        fclose($lock);
+        return ['files' => [], 'error' => 'Не удалось создать проверенную копию SQLite'];
     }
+    $files[] = "catalog-$stamp.db";
 
     $config = $paths['data'] . '/config.php';
     if (is_file($config) && @copy($config, $dir . "/config-$stamp.php")) {
@@ -138,7 +176,11 @@ function ivuBackupMaybe(): void
 }
 
 // запуск из консоли: php backup.php
-if (PHP_SAPI === 'cli') {
+if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $result = ivuBackupRun(true);
-    echo $result['error'] !== '' ? 'ошибка: ' . $result['error'] . "\n" : 'готово: ' . implode(', ', $result['files']) . "\n";
+    if ($result['error'] !== '') {
+        fwrite(STDERR, 'ошибка: ' . $result['error'] . "\n");
+        exit(1);
+    }
+    echo 'готово: ' . implode(', ', $result['files']) . "\n";
 }

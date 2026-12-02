@@ -85,11 +85,21 @@ try {
     $stmt->execute();
     $rows = $stmt->fetchAll();
 
-    $photoStmt = $pdo->prepare('SELECT file FROM photos WHERE item_id = :id ORDER BY ord ASC, id ASC');
+    $photosByItem = [];
+    if ($rows !== []) {
+        $ids = array_column($rows, 'id');
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $photoStmt = $pdo->prepare(
+            "SELECT item_id, file FROM photos WHERE item_id IN ($placeholders) ORDER BY item_id, ord, id"
+        );
+        $photoStmt->execute($ids);
+        foreach ($photoStmt as $photo) {
+            $photosByItem[$photo['item_id']][] = $photo['file'];
+        }
+    }
+
     $items = [];
     foreach ($rows as $row) {
-        $photoStmt->execute([':id' => $row['id']]);
-        $photos = array_map(static function ($p) { return $p['file']; }, $photoStmt->fetchAll());
         $items[] = [
             'id' => (int) $row['id'],
             'title' => $row['title'],
@@ -115,7 +125,7 @@ try {
             })($row['description']),
             'avito' => $row['avito'],
             'sold' => (bool) $row['sold'],
-            'photos' => $photos,
+            'photos' => $photosByItem[$row['id']] ?? [],
             'comments' => (int) $row['comments_count'],
         ];
     }
