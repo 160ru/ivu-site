@@ -3,7 +3,8 @@
  * Резервные копии каталога.
  *
  * Копируются база, настройки; по понедельникам — ещё и фотографии.
- * Старое чистится само: база и настройки хранятся 30 дней, архивы фото — 60.
+ * Старое чистится само: и база с настройками, и архивы фото хранятся столько,
+ * сколько указано в IVU_BACKUP_KEEP_DAYS (по умолчанию 14 дней).
  *
  * Запуск:
  *   - автоматически, не чаще раза в сутки, при первом заходе на сайт или в панель;
@@ -12,6 +13,9 @@
  */
 
 declare(strict_types=1);
+
+/** Сколько дней хранить резервные копии (база, настройки, архивы фото). */
+const IVU_BACKUP_KEEP_DAYS = 14;
 // Прямой заход браузером — служебный скрипт, отдаём 404.
 // Из других файлов его подключают через require, там проверка не срабатывает.
 if (PHP_SAPI !== 'cli'
@@ -141,17 +145,17 @@ function ivuBackupRun(bool $withPhotos = false): array
 
     // чистка старого
     foreach (glob($dir . '/catalog-*.db') ?: [] as $f) {
-        if (filemtime($f) < time() - 30 * 86400) {
+        if (filemtime($f) < time() - IVU_BACKUP_KEEP_DAYS * 86400) {
             @unlink($f);
         }
     }
     foreach (glob($dir . '/config-*.php') ?: [] as $f) {
-        if (filemtime($f) < time() - 30 * 86400) {
+        if (filemtime($f) < time() - IVU_BACKUP_KEEP_DAYS * 86400) {
             @unlink($f);
         }
     }
     foreach (glob($dir . '/photos-*.tar.gz') ?: [] as $f) {
-        if (filemtime($f) < time() - 60 * 86400) {
+        if (filemtime($f) < time() - IVU_BACKUP_KEEP_DAYS * 86400) {
             @unlink($f);
         }
     }
