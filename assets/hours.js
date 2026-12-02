@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var CHAT = atob("aHR0cHM6Ly90Lm1lL2l2dV9vcmRlcnNfYm90");
+  var CHAT = atob("aHR0cHM6Ly90Lm1lL2k2MHJ1");
   var OPEN_HOUR = 11;
   var CLOSE_HOUR = 18;
   var WORKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];

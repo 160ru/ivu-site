@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var CHAT = atob("aHR0cHM6Ly90Lm1lL2l2dV9vcmRlcnNfYm90");
+  var CHAT = atob("aHR0cHM6Ly90Lm1lL2k2MHJ1");
   var PHONE = "+7 4932 353070";
   var modal = null;
   var productName = "";
