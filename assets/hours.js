@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var CHAT = (function () { try { return "https://wa.me/" + atob("NzkwMjMxNjIyMjg=").replace(/\D+/g, "") + "?text=" + encodeURIComponent("Здравствуйте! Пишу с сайта ivu.ru"); } catch (e) { return "tel:+74932353070"; } })();
+  var CHAT = atob("aHR0cHM6Ly90Lm1lL2l2dV9vcmRlcnNfYm90");
   var OPEN_HOUR = 11;
   var CLOSE_HOUR = 18;
   var WORKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];

@@ -530,7 +530,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
   </div>
 </footer>
 <script src="/assets/app.js?v=20261310" defer></script>
-<script src="/assets/chat.js?v=20261314" defer></script>
-<script src="/assets/hours.js?v=20261314" defer></script>
+<script src="/assets/chat.js?v=20261315" defer></script>
+<script src="/assets/hours.js?v=20261315" defer></script>
 </body>
 </html>

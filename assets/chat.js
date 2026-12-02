@@ -1,24 +1,19 @@
 /**
- * Ссылка на чат WhatsApp без номера в открытом виде.
- *
- * Номер закодирован (base64) и собирается в браузере, чтобы простые
- * сборщики номеров не вытаскивали его из HTML и не спамили в WhatsApp.
+ * Ссылка на чат в мессенджере без «голого» адреса в HTML.
  *
  * Разметка:
- *   <a class="js-chat" href="tel:+74932353070" data-chat="NzkwMjMxNjIyMjg=">Написать</a>
+ *   <a class="js-chat" href="tel:+74932353070" data-chat="<base64 URL>">Написать</a>
  *
- * Без JS ссылка остаётся телефонной — форма не ломается.
+ * Адрес хранится в base64, собирается в браузере — простые сборщики ссылок
+ * не вытаскивают его из разметки. Без JS ссылка остаётся телефонной.
  */
 (function () {
   'use strict';
 
-  var MESSAGE = 'Здравствуйте! Пишу с сайта ivu.ru';
-
-  function chatUrl(encoded) {
+  function decode(encoded) {
     try {
-      var digits = String(atob(encoded || '')).replace(/\D+/g, '');
-      if (digits.length < 10) { return ''; }
-      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(MESSAGE);
+      var url = String(atob(encoded || ''));
+      return /^https:\/\//.test(url) ? url : '';
     } catch (error) {
       return '';
     }
@@ -26,12 +21,14 @@
 
   function apply(el) {
     if (!el || el.getAttribute('data-chat-ready') === '1') { return; }
-    var href = chatUrl(el.getAttribute('data-chat'));
+    var href = decode(el.getAttribute('data-chat'));
     if (!href) { return; }
     el.setAttribute('href', href);
     el.setAttribute('target', '_blank');
     el.setAttribute('rel', 'noopener noreferrer nofollow');
-    el.setAttribute('aria-label', 'Написать в WhatsApp');
+    if (!el.getAttribute('aria-label')) {
+      el.setAttribute('aria-label', 'Написать в Telegram');
+    }
     el.setAttribute('data-chat-ready', '1');
   }
 
@@ -43,7 +40,7 @@
   // другие скрипты (hours.js, order.js, catalog.js) берут адрес отсюда
   window.ivuChatUrl = function () {
     var sample = document.querySelector('[data-chat]');
-    return sample ? chatUrl(sample.getAttribute('data-chat')) : '';
+    return sample ? decode(sample.getAttribute('data-chat')) : '';
   };
 
   if (document.readyState === 'loading') {
