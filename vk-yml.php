@@ -18,6 +18,11 @@ require_once __DIR__ . '/logger.php';
 
 header('Content-Type: application/xml; charset=utf-8');
 header('Cache-Control: public, max-age=900');
+// Журнал обращений: кто и когда забирал фид (ВК, браузер, проверка).
+// Нужен, чтобы убедиться, что ВК действительно импортировал товары.
+$logLine = date('c') . "\t" . ($_SERVER['REMOTE_ADDR'] ?? '-') . "\t"
+    . substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? '-'), 0, 120) . "\n";
+@file_put_contents(dirname(__DIR__) . '/data/vk-yml-hits.log', $logLine, FILE_APPEND);
 
 $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
