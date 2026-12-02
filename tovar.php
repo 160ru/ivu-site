@@ -161,7 +161,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=20261312">
+<link rel="stylesheet" href="/assets/style.css?v=20261313">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -217,14 +217,21 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </p>
   </article>
 <?php else: ?>
+  <?php
+    $sold = (int) $item['sold'] === 1;
+    $shownDate = trim((string) $item['shown_date']);
+    $onOrder = mb_stripos($shownDate, 'заказ') !== false;
+    $inStock = mb_strtolower($shownDate, 'UTF-8') === 'в наличии';
+    $availability = $sold ? 'Продано' : ($onOrder ? 'Под заказ' : ($inStock ? 'В наличии' : 'Наличие уточняйте'));
+  ?>
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
-    <a href="/index.html">Главная</a>
-    <span aria-hidden="true">/</span>
-    <a href="<?= $item['category'] === 'used' ? '/used.html' : '/new.html' ?>">
+    <a class="tovar__crumb-desktop" href="/">Главная</a>
+    <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
+    <a class="tovar__crumb-back" href="<?= $item['category'] === 'used' ? '/used.html' : '/new.html' ?>">
       <?= $item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника' ?>
     </a>
-    <span aria-hidden="true">/</span>
-    <span><?= e($item['title']) ?></span>
+    <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
+    <span class="tovar__crumb-desktop" aria-current="page"><?= e($item['title']) ?></span>
   </nav>
 
   <div class="tovar__layout">
@@ -251,27 +258,25 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </div>
 
     <div class="tovar__info">
-      <?php if ((int) $item['sold'] === 1): ?>
-        <p class="product__badge product__badge--sold">Продано</p>
-      <?php endif; ?>
-
       <h1 class="tovar__title"><?= e($item['title']) ?></h1>
-      <p class="tovar__price"><?= e(money((int) $item['price'])) ?></p>
-
-      <p class="tovar__meta">
-        <?php if ($item['condition'] !== ''): ?><span><?= e($item['condition']) ?></span><?php endif; ?>
-        <?php if ($item['shown_date'] !== '' && mb_stripos((string) $item['shown_date'], 'налич') === false): ?><span><?= e($item['shown_date']) ?></span><?php endif; ?>
-      </p>
+      <div class="tovar__purchase">
+        <p class="tovar__price"><?= e(money((int) $item['price'])) ?></p>
+        <p class="tovar__meta">
+          <span class="product__badge<?= $sold ? ' product__badge--sold' : ($onOrder ? ' product__badge--order' : '') ?>"><?= e($availability) ?></span>
+          <?php if ($item['condition'] !== ''): ?><span><?= e($item['condition']) ?></span><?php endif; ?>
+          <?php if (!$onOrder && !$inStock && $shownDate !== ''): ?><span><?= e($shownDate) ?></span><?php endif; ?>
+        </p>
+        <?php if (!$sold): ?>
+          <p class="tovar__pickup"><strong>Самовывоз:</strong> Иваново, ул. Степанова, 24, 1 этаж</p>
+          <div class="tovar__actions">
+            <button class="btn" type="button" data-order="<?= e($item['title']) ?>" data-order-price="<?= (int) $item['price'] ?>" data-order-kind="availability">Уточнить наличие</button>
+            <a class="btn btn--ghost" href="tel:+74932353070">Позвонить</a>
+          </div>
+        <?php endif; ?>
+      </div>
 
       <?php if ($item['description'] !== ''): ?>
         <div class="tovar__desc"><?= nl2br(e($item['description'])) ?></div>
-      <?php endif; ?>
-
-      <?php if ((int) $item['sold'] === 0): ?>
-        <p class="tovar__actions">
-          <button class="btn" type="button" id="order-button">Заказать</button>
-          <a class="btn btn--ghost" href="tel:+74932353070">+7 4932 353070</a>
-        </p>
       <?php endif; ?>
 
       <?php if ((string) $item['avito'] !== ''): ?>
@@ -284,7 +289,6 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <?php else: ?>
             <div><dt>Доставка</dt><dd>По Иванову — в день заказа или на следующий</dd></div>
           <?php endif; ?>
-          <div><dt>Самовывоз</dt><dd>Иваново, ул. Степанова, 24, вход с левой стороны, 1 этаж</dd></div>
           <?php if (($item['category'] ?? '') === 'used'): ?>
             <div><dt>Гарантия</dt><dd>Б/у товар: проверка при получении, гарантия магазина 14 дней</dd></div>
           <?php else: ?>
@@ -519,17 +523,8 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   </div>
 </footer>
 <script src="/assets/app.js?v=20261310" defer></script>
-<script src="/assets/hours.js?v=20261309" defer></script>
-<script src="/assets/order.js?v=20261309" defer></script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  var button = document.getElementById("order-button");
-  if (button && window.ivuOrder) {
-    button.addEventListener("click", function () {
-      window.ivuOrder(<?= json_encode($item['title'] ?? '', JSON_UNESCAPED_UNICODE) ?>, <?= (int) ($item['price'] ?? 0) ?>);
-    });
-  }
-});
-</script>
+<script src="/assets/chat.js?v=20261314" defer></script>
+<script src="/assets/hours.js?v=20261314" defer></script>
+<script src="/assets/order.js?v=20261314" defer></script>
 </body>
 </html>

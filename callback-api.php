@@ -55,12 +55,21 @@ if (!empty($data['hp'])) {
 }
 
 $phone = cleanText((string) ($data['phone'] ?? ''), 40);
+$isConsultation = ($data['kind'] ?? '') === 'consultation';
+$consultationNote = 'Консультация с главной';
 $note = cleanText((string) ($data['note'] ?? ''), 140);
 $email = mb_strtolower(cleanText((string) ($data['email'] ?? ''), 120));
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $email = '';
 }
 $name = cleanText((string) ($data['name'] ?? ''), 60);
+
+if ($isConsultation) {
+    if (!preg_match('/\p{L}.*\p{L}/u', $name) || $email === '') {
+        out(['error' => 'Укажите имя и корректный адрес электронной почты'], 400);
+    }
+    $note = $consultationNote;
+}
 
 $digits = preg_replace('/\D+/', '', $phone) ?? '';
 
@@ -99,6 +108,9 @@ function looksRealPhone(string $digits): bool
 
 if (!looksRealPhone($digits)) {
     out(['error' => 'Проверьте номер телефона — такого не бывает'], 400);
+}
+if ($isConsultation) {
+    $phone = '+7' . substr($digits, -10);
 }
 
 // метка формы: должна быть подписана нашим секретом и не старше двух часов
@@ -194,16 +206,29 @@ try {
         out(['error' => 'Слишком много заявок подряд. Попробуйте через час.'], 429);
     }
 
-    $stmt = $pdo->prepare('INSERT INTO callbacks (phone, name, note, email, created, ip_hash)
-        VALUES (:phone, :name, :note, :email, :created, :ip)');
-    $stmt->execute([
+    $insert = 'INSERT INTO callbacks (phone, name, note, email, created, ip_hash)
+        SELECT :phone, :name, :note, :email, :created, :ip';
+    $params = [
         ':phone' => $phone,
         ':name' => $name,
         ':note' => $note,
         ':email' => $email,
         ':created' => date('c'),
         ':ip' => $ipHash,
-    ]);
+    ];
+    if ($isConsultation) {
+        $insert .= ' WHERE NOT EXISTS (
+            SELECT 1 FROM callbacks
+            WHERE note = :note AND (phone = :phone OR email = :email) AND created > :duplicate_since
+        )';
+        $params[':duplicate_since'] = date('c', time() - 1800);
+    }
+    $pdo->exec('PRAGMA busy_timeout = 5000');
+    $stmt = $pdo->prepare($insert);
+    $stmt->execute($params);
+    if ($stmt->rowCount() === 0) {
+        out(['error' => 'Недавно уже поступила заявка с таким телефоном или почтой. Попробуйте через 30 минут.'], 429);
+    }
 } catch (Throwable $error) {
     out(['error' => 'Не удалось сохранить заявку. Позвоните сами.'], 500);
 }
@@ -212,9 +237,10 @@ $notifyTo = defined('COMMENT_EMAIL') && COMMENT_EMAIL !== '' ? COMMENT_EMAIL : '
 $subject = 'Просят перезвонить: ' . $phone;
 $body = 'Номер: ' . $phone . "\n"
     . ($name !== '' ? 'Имя: ' . $name . "\n" : '')
+    . ($isConsultation ? 'Почта: ' . $email . "\n" : '')
     . ($note !== '' ? 'Что: ' . $note . "\n" : '')
     . 'Когда: ' . date('d.m.Y H:i') . " (Москва)\n"
-    . "Источник: всплывающее окно «нерабочее время»\n\n"
+    . ($isConsultation ? "Источник: «Обсудить задачу»\n\n" : "\n")
     . "Список заявок: https://ivu.ru/admin/\n";
 
 ivuMail($notifyTo, $subject, $body);
@@ -228,7 +254,7 @@ $tg = "📦 <b>Заявка с сайта</b>\n"
 ivuTelegram($tg);
 
 // подтверждение заказчику — если оставил почту
-if ($email !== '') {
+if ($email !== '' && !$isConsultation) {
     $confirmSubject = 'Заявка принята — Интер-техника-Плюс';
     $confirmBody = "Здравствуйте!
 

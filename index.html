@@ -32,7 +32,7 @@
   <link rel="preload" href="assets/fonts/inter-cyrillic.woff2?fv=20261206" as="font" type="font/woff2" crossorigin>  <link rel="preconnect" href="https://mc.yandex.ru">
 
   <link rel="preload" href="assets/fonts/inter-tight-cyrillic.woff2?fv=20261206" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=20261312">
+  <link rel="stylesheet" href="assets/style.css?v=20261313">
 
   <script type="application/ld+json">
   {
@@ -43,7 +43,7 @@
     "logo": "https://ivu.ru/assets/favicon-512.png",
     "telephone": "+7 4932 353070",
     "priceRange": "₽₽",
-    "sameAs": ["https://yandex.ru/maps/org/1043257440/"],
+      "sameAs": ["https://yandex.ru/maps/org/1043257440/"],
     "foundingDate": "1999",
     "alternateName": "Интер-Техника+",
     "image": "https://ivu.ru/assets/og.png",
@@ -121,8 +121,8 @@
         до серверов, 1С, телефонии и видеонаблюдения.
             </p>
             <div class="hero-actions">
-              <a class="btn" href="#services">Наши услуги</a>
-              <a class="btn btn--ghost" href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+              <button class="btn" type="button" data-order="Обсудить задачу" data-order-kind="consultation">Обсудить задачу</button>
+              <a class="btn btn--ghost" id="hero-call" href="tel:+74932353070">Позвонить</a>
             </div>
             <p class="hero-note">Работаем с юридическими лицами: договор, счёт и закрывающие документы, НДС 22%</p>
           </div>
@@ -161,11 +161,6 @@
             </dl>
 
             <p class="hours-note" id="hours-note" hidden></p>
-
-  <div class="hero-card__actions">
-              <a class="btn btn--sm" id="hero-call" href="tel:+74932353070">Позвонить</a>
-              <a class="btn btn--sm btn--ghost" href="https://yandex.ru/maps/?text=Иваново%2C%20улица%20Степанова%2C%2024" target="_blank" rel="noopener">Маршрут</a>
-            </div>
 
             <a class="hero-card__more" href="#contacts">Схема проезда и карта <span aria-hidden="true">→</span></a>
           </aside>
@@ -331,7 +326,7 @@
       </div>
       <div class="cta-actions">
         <a class="btn btn--invert" href="tel:+74932353070">Позвонить</a>
-        <a class="btn btn--ghost btn--invert-ghost" href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Написать</a>
+        <a class="btn btn--ghost btn--invert-ghost" href="tel:+74932353070" data-chat="NzkwMjMxNjIyMjg=" target="_blank" rel="noopener">Написать</a>
       </div>
     </div>
   </section>
@@ -366,8 +361,8 @@
             </div>
             <div>
               <dt>Написать</dt>
-              <dd><a href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Написать в Яндекс.Картах →</a><br>
-                  <span class="muted">откроется карточка организации, кнопка «Написать»</span>
+              <dd><a href="tel:+74932353070" data-chat="NzkwMjMxNjIyMjg=" target="_blank" rel="noopener">Написать в WhatsApp →</a><br>
+                  <span class="muted">откроется чат WhatsApp с готовым сообщением</span>
                 </dd>
             </div>
             <div>
@@ -430,11 +425,13 @@
 
   <div class="mobile-bar">
     <a class="btn" href="tel:+74932353070">Позвонить</a>
-    <a class="btn btn--ghost" href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Написать</a>
+    <a class="btn btn--ghost" href="tel:+74932353070" data-chat="NzkwMjMxNjIyMjg=" target="_blank" rel="noopener">Написать</a>
   </div>
 
   <script src="assets/app.js?v=20261310" defer></script>
-<script src="assets/hours.js?v=20261309" defer></script>
+<script src="assets/chat.js?v=20261314" defer></script>
+<script src="assets/hours.js?v=20261314" defer></script>
+  <script src="assets/order.js?v=20261314" defer></script>
   <script src="assets/map.js?v=20261309" defer></script>
 </body>
 </html>

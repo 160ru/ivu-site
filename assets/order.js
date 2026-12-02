@@ -9,10 +9,11 @@
 (function () {
   "use strict";
 
-  var CHAT = "https://yandex.ru/maps/org/1043257440/";
+  var CHAT = (function () { try { return "https://wa.me/" + atob("NzkwMjMxNjIyMjg=").replace(/\D+/g, "") + "?text=" + encodeURIComponent("Здравствуйте! Пишу с сайта ivu.ru"); } catch (e) { return "tel:+74932353070"; } })();
   var PHONE = "+7 4932 353070";
   var modal = null;
   var productName = "";
+  var requestKind = "";
   var formToken = null;
 
   // метка формы: защита от ботов, которые шлют запросы напрямую
@@ -157,12 +158,26 @@
       event.preventDefault();
       var phone = phoneInput.value.trim();
       var digits = phone.replace(/\D+/g, "");
+      var name = nameInput.value.trim();
+      var email = emailInput.value.trim();
 
       status.className = "order-form__status";
       if (digits.length < 10) {
         status.textContent = "Проверьте номер — нужно не меньше 10 цифр";
         status.classList.add("order-form__status--err");
         phoneInput.focus();
+        return;
+      }
+      if (nameInput.required && !/\p{L}.*\p{L}/u.test(name)) {
+        status.textContent = "Укажите ваше имя.";
+        status.classList.add("order-form__status--err");
+        nameInput.focus();
+        return;
+      }
+      if (!emailInput.validity.valid) {
+        status.textContent = "Укажите корректный адрес электронной почты.";
+        status.classList.add("order-form__status--err");
+        emailInput.focus();
         return;
       }
 
@@ -174,12 +189,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone: phone,
-          name: nameInput.value.trim(),
+          name: name,
           callTime: timeSelect.value,
-          email: emailInput.value.trim(),
+          email: email,
+          kind: requestKind,
           ts: formToken ? formToken.ts : 0,
           sig: formToken ? formToken.sig : "",
-          note: (productName ? "Заказ: " + productName : "Заказ с сайта")
+          note: (requestKind === "consultation" ? "Консультация с главной"
+            : requestKind === "availability" ? "Уточнить наличие: " + productName
+            : productName ? "Заказ: " + productName : "Заказ с сайта")
             + (timeSelect.value ? " · удобно: " + timeSelect.value : ""),
           hp: hp.value
         })
@@ -187,7 +205,7 @@
         .then(function (response) { return response.json(); })
         .then(function (result) {
           if (result.error) throw new Error(result.error);
-          var hadEmail = emailInput.value.trim() !== "";
+          var hadEmail = email !== "" && requestKind !== "consultation";
           form.reset();
           status.textContent = hadEmail
             ? "Заявка принята. Перезвоним в рабочее время, подтверждение отправили на почту."
@@ -231,17 +249,33 @@
     });
 
     document.body.appendChild(wrap);
-    return { wrap: wrap, about: about, input: phoneInput, hint: hint };
+    return { wrap: wrap, title: title, about: about, input: phoneInput, hint: hint,
+      form: form, status: status, submit: submit, timeLabel: timeLabel,
+      nameInput: nameInput, nameText: nameText, emailInput: emailInput, emailText: emailText };
   }
 
-  function show(name, price) {
+  function show(name, price, kind) {
     if (!modal) {
       modal = build();
     }
     productName = name || "";
+    requestKind = kind || "";
+    var consultation = requestKind === "consultation";
+    modal.title.textContent = consultation ? "Обсудить задачу"
+      : requestKind === "availability" ? "Уточнить наличие" : "Заказать";
+    modal.about.hidden = consultation;
     modal.about.textContent = productName + (price ? " — " + money(price) : "");
+    modal.timeLabel.hidden = consultation;
+    modal.nameInput.required = consultation;
+    modal.emailInput.required = consultation;
+    modal.nameText.textContent = consultation ? "Ваше имя" : "Как к вам обращаться (необязательно)";
+    modal.emailText.textContent = consultation ? "Электронная почта" : "Почта для подтверждения (необязательно)";
+    modal.form.reset();
+    modal.status.textContent = "";
+    modal.status.className = "order-form__status";
+    modal.submit.disabled = false;
       if (modal.hint) {
-        modal.hint.textContent = price
+        modal.hint.textContent = price || requestKind === "availability"
           ? "Перезвоним, подтвердим наличие и срок. Работаем Пн–Пт с 11:00 до 18:00."
           : "Перезвоним в рабочее время, уточним задачу и предложим удобное время. Пн–Пт с 11:00 до 18:00.";
       }
@@ -269,6 +303,7 @@ document.addEventListener("click", function (event) {
     return;
   }
   event.preventDefault();
-  show(trigger.getAttribute("data-order") || "Заявка с сайта", trigger.getAttribute("data-order-price") || "");
+  show(trigger.getAttribute("data-order") || "Заявка с сайта",
+    trigger.getAttribute("data-order-price") || "", trigger.getAttribute("data-order-kind"));
 });
 })();

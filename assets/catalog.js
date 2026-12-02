@@ -8,7 +8,7 @@
   if (!root) return;
 
   var category = root.getAttribute("data-category") || "new";
-  var CHAT = "https://yandex.ru/maps/org/1043257440/";
+  var CHAT = (function () { try { return "https://wa.me/" + atob("NzkwMjMxNjIyMjg=").replace(/\D+/g, "") + "?text=" + encodeURIComponent("Здравствуйте! Пишу с сайта ivu.ru"); } catch (e) { return "tel:+74932353070"; } })();
   var API = "catalog-api.php";
   var PER = 24;
 
@@ -83,8 +83,12 @@
     var meta = el("p", "product__meta");
     if (item.sold) {
       meta.appendChild(el("span", "product__badge product__badge--sold", "продано"));
-    } else if (/заказ/i.test(String(item.date || ""))) {
-      meta.appendChild(el("span", "product__badge product__badge--order", "под заказ"));
+    } else if (/заказ/iu.test(item.date || "")) {
+      meta.appendChild(el("span", "product__badge product__badge--order", "Под заказ"));
+    } else if (/^в наличии$/iu.test((item.date || "").trim())) {
+      meta.appendChild(el("span", "product__badge", "В наличии"));
+    } else {
+      meta.appendChild(el("span", "product__badge", "Наличие уточняйте"));
     }
     if (item.condition && !/^нов/i.test(String(item.condition))) {
       meta.appendChild(el("span", "product__badge", item.condition));
@@ -108,10 +112,10 @@
       var order = document.createElement("button");
       order.type = "button";
       order.className = "btn btn--sm product__order";
-      order.textContent = "Заказать";
+      order.textContent = "Уточнить наличие";
       order.addEventListener("click", function () {
         if (window.ivuOrder) {
-          window.ivuOrder(item.title, item.price);
+          window.ivuOrder(item.title, item.price, "availability");
         }
       });
       footer.appendChild(order);
@@ -434,6 +438,14 @@
   var sortBox = document.getElementById("filter-sort");
   var stockBox = document.getElementById("filter-stock");
   var resetBtn = document.getElementById("filter-reset");
+  var filtersToggle = document.getElementById("catalog-filters-toggle");
+  if (filtersToggle) {
+    filtersToggle.hidden = false;
+    filtersToggle.addEventListener("click", function () {
+      var expanded = filtersToggle.getAttribute("aria-expanded") === "true";
+      filtersToggle.setAttribute("aria-expanded", String(!expanded));
+    });
+  }
 
   function collectFilters() {
     state.query = searchBox ? searchBox.value.trim() : "";
