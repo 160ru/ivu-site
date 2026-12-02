@@ -137,10 +137,10 @@
 
     var chat = document.createElement("a");
     chat.className = "btn btn--sm";
-    chat.href = "tel:+74932353070";
-    chat.setAttribute("data-order", "Сообщение с сайта");
-    chat.setAttribute("data-order-kind", "message");
-    chat.textContent = "Написать нам";
+    chat.href = "https://vk.me/club243922793";
+    chat.target = "_blank";
+    chat.rel = "noopener nofollow";
+    chat.textContent = "Написать в VK";
     actions.appendChild(chat);
 
     var call = document.createElement("a");
@@ -348,12 +348,10 @@
         call.removeAttribute("target");
         call.removeAttribute("rel");
       } else {
-        call.textContent = "Написать";
-        call.setAttribute("href", "tel:+74932353070");
-        call.setAttribute("data-order", "Сообщение с сайта");
-        call.setAttribute("data-order-kind", "message");
-        call.removeAttribute("target");
-        call.removeAttribute("rel");
+        call.textContent = "Написать в VK";
+        call.setAttribute("href", "https://vk.me/club243922793");
+        call.setAttribute("target", "_blank");
+        call.setAttribute("rel", "noopener nofollow");
       }
     }
   }
