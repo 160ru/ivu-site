@@ -6,5 +6,6 @@ Disallow: /comments-api.php
 Disallow: /auth.php
 Disallow: /uploads/docs/
 Disallow: /callback-api.php
+Disallow: /tg-webhook.php
 
 Sitemap: https://ivu.ru/sitemap.xml
