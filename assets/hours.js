@@ -141,7 +141,7 @@
     chat.href = CHAT;
     chat.target = "_blank";
     chat.rel = "noopener";
-    chat.textContent = "Написать в Яндекс.Картах";
+    chat.textContent = "Написать в Telegram";
     actions.appendChild(chat);
 
     var call = document.createElement("a");

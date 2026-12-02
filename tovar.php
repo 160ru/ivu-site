@@ -524,7 +524,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 </footer>
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/chat.js?v=20261316" defer></script>
-<script src="/assets/hours.js?v=20261316" defer></script>
+<script src="/assets/hours.js?v=20261317" defer></script>
 <script src="/assets/order.js?v=20261316" defer></script>
 </body>
 </html>
