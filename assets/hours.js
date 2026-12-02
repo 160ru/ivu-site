@@ -137,7 +137,7 @@
 
     var chat = document.createElement("a");
     chat.className = "btn btn--sm";
-    chat.href = "https://vk.me/club243922793";
+    chat.href = "https://vk.me/ivu37";
     chat.target = "_blank";
     chat.rel = "noopener nofollow";
     chat.textContent = "Написать в VK";
@@ -349,7 +349,7 @@
         call.removeAttribute("rel");
       } else {
         call.textContent = "Написать в VK";
-        call.setAttribute("href", "https://vk.me/club243922793");
+        call.setAttribute("href", "https://vk.me/ivu37");
         call.setAttribute("target", "_blank");
         call.setAttribute("rel", "noopener nofollow");
       }

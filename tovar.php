@@ -271,7 +271,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <div class="tovar__actions">
             <button class="btn" type="button" data-order="<?= e($item['title']) ?>" data-order-price="<?= (int) $item['price'] ?>" data-order-kind="availability">Уточнить наличие</button>
             <a class="btn btn--ghost" href="tel:+74932353070">Позвонить</a>
-            <a class="btn btn--ghost" href="https://vk.me/club243922793" target="_blank" rel="noopener nofollow">Написать</a>
+            <a class="btn btn--ghost" href="https://vk.me/ivu37" target="_blank" rel="noopener nofollow">Написать</a>
           </div>
         <?php endif; ?>
       </div>
@@ -524,7 +524,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   </div>
 </footer>
 <script src="/assets/app.js?v=20261310" defer></script>
-<script src="/assets/hours.js?v=20261319" defer></script>
+<script src="/assets/hours.js?v=20261320" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
 </body>
 </html>
