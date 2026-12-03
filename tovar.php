@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
+require_once __DIR__ . '/product-articles.php';
 
 if (isset($_COOKIE[session_name()])) {
     session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
@@ -53,6 +54,7 @@ function money(int $value): string
 $item = null;
 $photos = [];
 $comments = [];
+$articles = [];
 
 if ($id > 0 && is_file($dbFile)) {
     try {
@@ -69,6 +71,7 @@ if ($id > 0 && is_file($dbFile)) {
         $item = $stmt->fetch() ?: null;
 
         if ($item) {
+            $articles = productArticles($pdo, [$id])[$id] ?? [];
             $stmt = $pdo->prepare('SELECT file FROM photos WHERE item_id = :id ORDER BY ord ASC, id ASC');
             $stmt->execute([':id' => $id]);
             $photos = array_map(static function ($p) { return $p['file']; }, $stmt->fetchAll());
@@ -279,6 +282,10 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       <?php if ($item['description'] !== ''): ?>
         <div class="tovar__desc"><?= nl2br(e($item['description'])) ?></div>
       <?php endif; ?>
+
+      <?php foreach ($articles as $article): ?>
+        <p><a class="link-arrow" href="<?= e($article['url']) ?>"><?= e($article['title']) ?> →</a></p>
+      <?php endforeach; ?>
 
       <?php if ((string) $item['avito'] !== ''): ?>
         <p><a class="link-arrow" href="<?= e($item['avito']) ?>" target="_blank" rel="noopener">Смотреть на Авито →</a></p>

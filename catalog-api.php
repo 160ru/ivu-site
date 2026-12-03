@@ -11,6 +11,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/product-articles.php';
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -86,6 +88,7 @@ try {
 
     $photosByItem = [];
     $commentCounts = [];
+    $articlesByItem = productArticles($pdo, array_map('intval', array_column($rows, 'id')));
     if ($rows !== []) {
         $ids = array_column($rows, 'id');
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
@@ -135,6 +138,7 @@ try {
             'avito' => $row['avito'],
             'sold' => (bool) $row['sold'],
             'photos' => $photosByItem[$row['id']] ?? [],
+            'articles' => $articlesByItem[$row['id']] ?? [],
             'comments' => (int) ($commentCounts[$row['id']]['published'] ?? 0),
             'pending_comments' => (int) ($commentCounts[$row['id']]['pending'] ?? 0),
         ];

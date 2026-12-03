@@ -105,6 +105,14 @@
 
     if (item.desc) body.appendChild(el("p", "product__desc", item.desc));
 
+    var articles = item.articles || [];
+    articles.forEach(function (article) {
+      var link = el("a", "link-arrow", articles.length === 1 ? "Читать статью →" : article.title + " →");
+      link.href = article.url;
+      link.setAttribute("aria-label", "Читать статью: " + article.title);
+      body.appendChild(link);
+    });
+
     var footer = el("div", "product__footer");
 
     if (!item.sold) {
