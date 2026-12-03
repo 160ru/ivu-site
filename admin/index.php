@@ -773,7 +773,7 @@ $pages = max(1, (int) ceil($total / $perPage));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Каталог — панель</title>
-<link rel="stylesheet" href="/assets/style.css?v=20261313">
+<link rel="stylesheet" href="/assets/style.css?v=2026120301">
 <style>
   .admin { max-width: 1000px; margin-inline: auto; padding: 32px 20px 64px; }
   .admin fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 18px; }

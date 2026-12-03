@@ -71,8 +71,7 @@ try {
     $countStmt->execute($params);
     $total = (int) $countStmt->fetchColumn();
 
-    $sql = 'SELECT id, title, price, condition, shown_date, description, teaser, avito, sold,
-            (SELECT COUNT(*) FROM comments c WHERE c.item_id = items.id AND c.approved = 1) AS comments_count
+    $sql = 'SELECT id, title, price, condition, shown_date, description, teaser, avito, sold
             FROM items WHERE ' . $where . '
             ORDER BY ' . $order . '
             LIMIT :lim OFFSET :off';
@@ -86,6 +85,7 @@ try {
     $rows = $stmt->fetchAll();
 
     $photosByItem = [];
+    $commentCounts = [];
     if ($rows !== []) {
         $ids = array_column($rows, 'id');
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
@@ -95,6 +95,15 @@ try {
         $photoStmt->execute($ids);
         foreach ($photoStmt as $photo) {
             $photosByItem[$photo['item_id']][] = $photo['file'];
+        }
+
+        $commentStmt = $pdo->prepare(
+            "SELECT item_id, SUM(approved = 1) AS published, SUM(approved = 0) AS pending
+            FROM comments WHERE item_id IN ($placeholders) GROUP BY item_id"
+        );
+        $commentStmt->execute($ids);
+        foreach ($commentStmt as $counts) {
+            $commentCounts[$counts['item_id']] = $counts;
         }
     }
 
@@ -126,7 +135,8 @@ try {
             'avito' => $row['avito'],
             'sold' => (bool) $row['sold'],
             'photos' => $photosByItem[$row['id']] ?? [],
-            'comments' => (int) $row['comments_count'],
+            'comments' => (int) ($commentCounts[$row['id']]['published'] ?? 0),
+            'pending_comments' => (int) ($commentCounts[$row['id']]['pending'] ?? 0),
         ];
     }
 

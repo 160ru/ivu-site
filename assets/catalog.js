@@ -124,6 +124,13 @@
     questionsLink.type = "button";
     questionsLink.className = "link-question";
     questionsLink.textContent = "Вопросы" + (item.comments ? " (" + item.comments + ")" : "");
+    if (item.pending_comments > 0) {
+      var pendingLabel = "На модерации — " + item.pending_comments;
+      var badge = el("span", "link-question__badge", item.pending_comments);
+      badge.title = pendingLabel;
+      questionsLink.setAttribute("aria-label", questionsLink.textContent + ". " + pendingLabel);
+      questionsLink.appendChild(badge);
+    }
     questionsLink.addEventListener("click", function () {
       openQuestions(item);
     });
@@ -166,8 +173,12 @@
     var title = el("h2", "modal__title");
     panel.appendChild(title);
 
-    var list = el("div", "modal__list");
-    panel.appendChild(list);
+    var questions = el("div", "modal__list");
+    var list = el("div");
+    questions.appendChild(list);
+    var askLink = el("a", "link-question", "Задать вопрос");
+    questions.appendChild(askLink);
+    panel.appendChild(questions);
 
     var form = document.createElement("form");
     form.className = "modal__form";
@@ -286,7 +297,7 @@
         .then(function () { submit.disabled = false; });
     });
 
-    modal = { wrap: wrap, title: title, list: list, form: form, loginBox: loginBox, loginText: loginText, nameInput: nameInput, contactInput: contactInput };
+    modal = { wrap: wrap, title: title, list: list, askLink: askLink, form: form, loginBox: loginBox, loginText: loginText, nameInput: nameInput, contactInput: contactInput };
     document.body.appendChild(wrap);
     return modal;
   }
@@ -296,7 +307,7 @@
   function renderComments(items) {
     modal.list.textContent = "";
     if (!items.length) {
-      modal.list.appendChild(el("p", "modal__empty", "Пока вопросов нет. Задайте первый — ответим."));
+      modal.list.appendChild(el("p", "modal__empty", "Пока вопросов нет."));
       return;
     }
     items.forEach(function (comment) {
@@ -314,6 +325,7 @@
     if (!modal) buildModal();
     modalItemId = item.id;
     modal.title.textContent = "Вопросы по товару";
+    modal.askLink.href = "/tovar/" + item.id + "#comment-form";
     modal.list.textContent = "";
     modal.list.appendChild(el("p", "modal__empty", "Загружаем…"));
     modal.wrap.classList.add("is-open");
@@ -324,7 +336,7 @@
       .then(function (auth) {
         var needLogin = auth.configured && !auth.authorized;
         modal.form.style.display = needLogin ? "none" : "";
-        modal.loginBox.style.display = needLogin ? "" : "none";
+        modal.loginBox.style.display = needLogin ? "block" : "none";
 
         if (needLogin) {
           modal.loginText.textContent =
