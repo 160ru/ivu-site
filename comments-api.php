@@ -162,16 +162,17 @@ try {
         if ($postId <= 0) {
             out(['error' => 'Запись не найдена'], 400);
         }
-        $exists = $pdo->prepare('SELECT COUNT(*) FROM posts WHERE id = :id AND published = 1');
+        $exists = $pdo->prepare('SELECT 1 FROM posts WHERE id = :id AND published = 1');
         $exists->execute([':id' => $postId]);
     } else {
         if ($item <= 0) {
             out(['error' => 'Товар не найден'], 400);
         }
-        $exists = $pdo->prepare('SELECT COUNT(*) FROM items WHERE id = :id');
+        $exists = $pdo->prepare('SELECT title FROM items WHERE id = :id');
         $exists->execute([':id' => $item]);
     }
-    if ((int) $exists->fetchColumn() === 0) {
+    $target = $exists->fetchColumn();
+    if ($target === false) {
         out(['error' => 'Не найдено'], 404);
     }
 
@@ -226,7 +227,11 @@ try {
     $notifyTo = defined('COMMENT_EMAIL') && COMMENT_EMAIL !== '' ? COMMENT_EMAIL : 'it@ivu.ru';
     $subject = ($isPost ? 'Новый комментарий к записи' : 'Новый вопрос на сайте')
         . ($autoApprove === '1' ? ' (опубликован)' : ' (ждёт проверки)');
-    $body = ($isPost ? 'Запись №' . $postId : 'Товар №' . $item) . "\n"
+    $reference = $isPost ? 'Запись №' . $postId : 'Товар №' . $item;
+    if (!$isPost && trim((string) $target) !== '') {
+        $reference .= ' — ' . trim((string) $target);
+    }
+    $body = $reference . "\n"
         . 'Имя: ' . $name . "\n"
         . 'Связь: ' . ($contact !== '' ? $contact : 'не указана') . "\n\n"
         . $text . "\n\n"
