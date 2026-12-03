@@ -285,7 +285,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       <?php endif; ?>
 
       <dl class="tovar__terms">
-          <?php if (mb_stripos((string) $item['shown_date'], 'заказ') !== false): ?>
+          <?php if (!$inStock): ?>
             <div><dt>Доставка</dt><dd>По Иванову — 3–5 дней, привозим сами</dd></div>
           <?php else: ?>
             <div><dt>Доставка</dt><dd>По Иванову — в день заказа или на следующий</dd></div>
