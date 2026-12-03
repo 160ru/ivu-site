@@ -21,9 +21,10 @@ $dbFile = $base . '/data/catalog.db';
 $uploadUrl = '/uploads/blog/';
 
 // лёгкая копия обложки (webp), если она уже сделана
-$blogWebp = static function (string $file): string {
+$blogWebp = static function (string $file, string $size = 'full'): string {
     $webp = preg_replace('/\.jpg$/i', '.webp', $file);
-    return is_file(__DIR__ . '/uploads/blog/full/' . $webp) ? 'full/' . $webp : '';
+    $path = $size . '/' . $webp;
+    return is_file(__DIR__ . '/uploads/blog/' . $path) ? $path : '';
 };
 $configFile = $base . '/data/config.php';
 
@@ -478,9 +479,12 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
       <?php foreach ($posts as $index => $entry): ?>
         <article class="post-card<?= $index === 0 ? ' post-card--wide' : '' ?>">
           <?php if ((string) $entry['cover'] !== ''): ?>
+            <?php $cardCover = $blogWebp((string) $entry['cover'], 'card'); ?>
             <a class="post-card__media" href="/blog/<?= e($entry['slug']) ?>">
               <picture>
-                <source srcset="<?= e($uploadUrl . 'card/' . preg_replace('/\.jpg$/i', '.webp', (string) $entry['cover'])) ?>" type="image/webp">
+                <?php if ($cardCover !== ''): ?>
+                  <source srcset="<?= e($uploadUrl . $cardCover) ?>" type="image/webp">
+                <?php endif; ?>
                 <img src="<?= e($uploadUrl . $entry['cover']) ?>" alt="" loading="lazy" width="640" height="360">
               </picture>
             </a>
