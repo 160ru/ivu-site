@@ -235,7 +235,6 @@
     var loginText = el("p", "modal__login-text", "");
     var loginLink = document.createElement("a");
     loginLink.className = "btn btn--sm";
-    loginLink.href = "auth.php?action=start";
     loginLink.textContent = "Войти через Яндекс";
     loginBox.appendChild(loginText);
     loginBox.appendChild(loginLink);
@@ -297,7 +296,7 @@
         .then(function () { submit.disabled = false; });
     });
 
-    modal = { wrap: wrap, title: title, list: list, askLink: askLink, form: form, loginBox: loginBox, loginText: loginText, nameInput: nameInput, contactInput: contactInput };
+    modal = { wrap: wrap, title: title, list: list, askLink: askLink, form: form, loginBox: loginBox, loginLink: loginLink, loginText: loginText, nameInput: nameInput, contactInput: contactInput };
     document.body.appendChild(wrap);
     return modal;
   }
@@ -326,11 +325,11 @@
     modalItemId = item.id;
     modal.title.textContent = "Вопросы по товару";
     modal.askLink.href = "/tovar/" + item.id + "#comment-form";
+    modal.loginLink.href = "/auth.php?action=start&item=" + encodeURIComponent(item.id);
     modal.list.textContent = "";
     modal.list.appendChild(el("p", "modal__empty", "Загружаем…"));
     modal.wrap.classList.add("is-open");
 
-    // если вход через Яндекс настроен — спрашивать могут только вошедшие
     fetch("auth.php?action=me")
       .then(function (response) { return response.json(); })
       .then(function (auth) {
@@ -339,8 +338,7 @@
         modal.loginBox.style.display = needLogin ? "block" : "none";
 
         if (needLogin) {
-          modal.loginText.textContent =
-            "Вопросы могут задавать только авторизованные пользователи — так меньше спама. Вход через Яндекс занимает несколько секунд.";
+          modal.loginText.textContent = "После входа через Яндекс откроется форма вопроса об этом товаре.";
         } else if (auth.configured && auth.authorized) {
           modal.nameInput.value = (auth.user && auth.user.name) || "";
           modal.nameInput.readOnly = true;

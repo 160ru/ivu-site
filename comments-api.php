@@ -152,7 +152,10 @@ try {
 
     // Писать можно без входа. Если вошёл через Яндекс — берём имя из профиля.
     if ($loggedUser !== null) {
-        $name = clean((string) ($loggedUser['name'] ?? 'Пользователь Яндекса'), 60);
+        $name = clean((string) ($loggedUser['name'] ?? ''), 60);
+        if (mb_strlen($name) < 2) {
+            $name = 'Пользователь Яндекса';
+        }
     }
 
     if ($isPost) {

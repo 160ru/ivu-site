@@ -3,7 +3,7 @@
  * Вход через Яндекс ID.
  *
  * ?action=me        — кто вошёл (JSON)
- * ?action=start     — отправляет на страницу Яндекса
+ * ?action=start     — отправляет на страницу Яндекса (item — возврат к вопросу о товаре)
  * ?action=callback  — принимает код, получает профиль
  * ?action=logout    — выйти
  *
@@ -71,8 +71,16 @@ if (!$configured) {
 }
 
 if ($action === 'start') {
+    $item = null;
+    if (isset($_GET['item'])) {
+        $item = filter_var($_GET['item'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($item === false) {
+            jsonOut(['error' => 'Некорректный номер товара'], 400);
+        }
+    }
     $state = bin2hex(random_bytes(12));
     $_SESSION['yandex_state'] = $state;
+    $_SESSION['yandex_question_item'] = $item;
     $url = 'https://oauth.yandex.ru/authorize?' . http_build_query([
         'response_type' => 'code',
         'client_id' => $clientId,
@@ -91,6 +99,8 @@ if ($action === 'callback') {
     if (empty($_SESSION['yandex_state']) || !hash_equals($_SESSION['yandex_state'], (string) $state)) {
         jsonOut(['error' => 'Сессия входа устарела — попробуйте снова'], 400);
     }
+    $item = $_SESSION['yandex_question_item'] ?? null;
+    unset($_SESSION['yandex_state'], $_SESSION['yandex_question_item']);
     if ($code === '') {
         jsonOut(['error' => 'Яндекс не передал код авторизации'], 400);
     }
@@ -108,14 +118,14 @@ if ($action === 'callback') {
     $login = mb_strtolower(trim((string) ($profile['login'] ?? '')));
     $email = mb_strtolower(trim((string) ($profile['default_email'] ?? '')));
 
-    // если список разрешённых задан — пускаем только их
+    // Список разрешённых аккаунтов относится к входу в панель.
     $allowRaw = defined('YANDEX_ALLOW') ? (string) YANDEX_ALLOW : '';
     $allow = array_filter(array_map(static function (string $v): string {
         return mb_strtolower(trim($v));
     }, preg_split('/[\s,;]+/u', $allowRaw) ?: []));
 
-    if ($allow && !array_intersect($allow, [$email, $login])) {
-        unset($_SESSION['yandex_state'], $_SESSION['yandex'], $_SESSION['auth']);
+    if ($item === null && $allow && !array_intersect($allow, [$email, $login])) {
+        unset($_SESSION['yandex'], $_SESSION['auth'], $_SESSION['auth_via']);
         http_response_code(403);
         header('Content-Type: text/html; charset=utf-8');
         echo '<!doctype html><meta charset="utf-8"><title>Доступ закрыт</title>'
@@ -127,15 +137,26 @@ if ($action === 'callback') {
         exit;
     }
 
+    $name = 'Пользователь Яндекса';
+    foreach ([$profile['display_name'] ?? '', $profile['real_name'] ?? '', $login] as $candidate) {
+        $candidate = trim(strip_tags((string) $candidate));
+        if (mb_strlen($candidate) >= 2) {
+            $name = $candidate;
+            break;
+        }
+    }
+
+    if (($_SESSION['auth_via'] ?? '') === 'yandex') {
+        unset($_SESSION['auth'], $_SESSION['auth_via']);
+    }
+    session_regenerate_id(true);
     $_SESSION['yandex'] = [
         'id' => (string) ($profile['id'] ?? ''),
         'login' => $login,
-        'name' => (string) ($profile['display_name'] ?? ($profile['real_name'] ?? 'Пользователь Яндекса')),
+        'name' => $name,
         'email' => $email,
     ];
-    unset($_SESSION['yandex_state']);
-
-    header('Location: /admin/');
+    header('Location: ' . ($item === null ? '/admin/' : '/tovar/' . $item . '#comment-form'));
     exit;
 }
 

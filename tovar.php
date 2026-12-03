@@ -336,6 +336,8 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 
     <?php if ($loggedUser !== null): ?>
       <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong></p>
+    <?php elseif ($yandexReady): ?>
+      <p class="tovar__login-note"><a href="/auth.php?action=start&amp;item=<?= $id ?>">Войти через Яндекс</a></p>
     <?php endif; ?>
     <form class="tovar__form" id="comment-form">
       <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
