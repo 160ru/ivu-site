@@ -350,9 +350,14 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         <label class="tovar__label"><span>Ваше имя</span><input type="text" name="name" maxlength="60" required></label>
       <?php endif; ?>
       <label class="tovar__label">
-          <span>Телефон или почта <em class="tovar__hint">не покажем на сайте — только для ответа</em></span>
-          <input type="text" name="contact" maxlength="80" autocomplete="email">
-        </label>
+        <span>Телефон <em class="tovar__hint">необязательно</em></span>
+        <input type="tel" name="phone" maxlength="40" autocomplete="tel">
+      </label>
+      <label class="tovar__label">
+        <span>Почта <em class="tovar__hint">необязательно</em></span>
+        <input type="email" name="email" maxlength="254" autocomplete="email" value="<?= e($loggedUser['email'] ?? '') ?>">
+      </label>
+      <p class="tovar__hint">Контакты нужны сотрудникам магазина для ответа.</p>
       <label class="tovar__label"><span>Вопрос</span><textarea name="text" maxlength="1500" required></textarea></label>
       <p><button class="btn" type="submit">Отправить вопрос</button></p>
       <p class="tovar__status" id="comment-status" role="status"></p>
@@ -442,7 +447,8 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         item: <?= (int) $id ?>,
         name: fieldValue(form, "name"),
         text: fieldValue(form, "text"),
-        contact: fieldValue(form, "contact"),
+        phone: fieldValue(form, "phone"),
+        email: fieldValue(form, "email"),
         hp: fieldValue(form, "hp"),
         parent: fieldValue(form, "parent"),
       };

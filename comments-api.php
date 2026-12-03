@@ -4,7 +4,7 @@
  *
  * GET  comments-api.php?item=12          — опубликованные вопросы товара
  * POST comments-api.php (JSON)           — отправить вопрос на проверку
- *      { item, name, text, contact, hp }
+ *      { item, name, text, phone, email, hp }
  *
  * Новые вопросы сохраняются неподтверждёнными: их видно в панели /admin/,
  * на сайте они появляются после нажатия «Опубликовать».
@@ -147,7 +147,23 @@ try {
     $postId = $isPost ? (int) ($data['post'] ?? 0) : 0;
     $name = clean((string) ($data['name'] ?? ''), 60);
     $text = clean((string) ($data['text'] ?? ''), 1500);
+    // Поле contact используют блог и ранее открытые формы товаров.
     $contact = clean((string) ($data['contact'] ?? ''), 80);
+    $contactLines = [];
+    if (!$isPost) {
+        $phone = clean((string) ($data['phone'] ?? ''), 40);
+        $email = trim((string) ($data['email'] ?? ''));
+        if ($phone !== '') {
+            $contactLines[] = 'Телефон: ' . $phone;
+        }
+        if ($email !== '') {
+            if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                out(['error' => 'Проверьте адрес электронной почты'], 400);
+            }
+            $contactLines[] = 'Почта: ' . $email;
+        }
+    }
+    $contactDetails = implode("\n", $contactLines);
     $parentId = (int) ($data['parent'] ?? 0);
 
     // Писать можно без входа. Если вошёл через Яндекс — берём имя из профиля.
@@ -216,7 +232,7 @@ try {
           ':parent' => $parentId,
         ':name' => $name,
         ':text' => $text,
-        ':contact' => $contact,
+        ':contact' => $contactDetails !== '' ? $contactDetails : $contact,
         ':created' => date('c'),
         ':approved' => $autoApprove === '1' ? 1 : 0,
         ':ip' => $ipHash,
@@ -231,9 +247,10 @@ try {
     if (!$isPost && trim((string) $target) !== '') {
         $reference .= ' — ' . trim((string) $target);
     }
+    $mailContact = $contactDetails !== '' ? $contactDetails : 'Связь: ' . ($contact !== '' ? $contact : 'не указана');
     $body = $reference . "\n"
         . 'Имя: ' . $name . "\n"
-        . 'Связь: ' . ($contact !== '' ? $contact : 'не указана') . "\n\n"
+        . $mailContact . "\n\n"
         . $text . "\n\n"
         . "Панель: https://ivu.ru/admin/\n";
     ivuMail($notifyTo, $subject, $body);

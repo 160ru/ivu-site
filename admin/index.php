@@ -1287,7 +1287,7 @@ $pages = max(1, (int) ceil($total / $perPage));
             <strong><?= e($comment['name']) ?></strong>
             <div class="small"><?= e($comment['text']) ?></div>
             <?php if ((string) $comment['contact'] !== ''): ?>
-              <div class="small">Связь: <?= e($comment['contact']) ?></div>
+              <div class="small">Связь: <?= nl2br(e($comment['contact']), false) ?></div>
             <?php endif; ?>
             <div class="small"><?= e(date('d.m.Y H:i', strtotime($comment['created']))) ?></div>
             <?php if (trim((string) ($comment['answer'] ?? '')) !== ''): ?>

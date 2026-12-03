@@ -202,14 +202,26 @@
     nameLabel.appendChild(nameInput);
     form.appendChild(nameLabel);
 
-    var contactLabel = el("label", "modal__label");
-    contactLabel.appendChild(el("span", null, "Телефон или как связаться (необязательно)"));
-    var contactInput = document.createElement("input");
-    contactInput.type = "text";
-    contactInput.name = "contact";
-    contactInput.maxLength = 80;
-    contactLabel.appendChild(contactInput);
-    form.appendChild(contactLabel);
+    var phoneLabel = el("label", "modal__label");
+    phoneLabel.appendChild(el("span", null, "Телефон (необязательно)"));
+    var phoneInput = el("input");
+    phoneInput.type = "tel";
+    phoneInput.name = "phone";
+    phoneInput.maxLength = 40;
+    phoneInput.autocomplete = "tel";
+    phoneLabel.appendChild(phoneInput);
+    form.appendChild(phoneLabel);
+
+    var emailLabel = el("label", "modal__label");
+    emailLabel.appendChild(el("span", null, "Почта (необязательно)"));
+    var emailInput = el("input");
+    emailInput.type = "email";
+    emailInput.name = "email";
+    emailInput.maxLength = 254;
+    emailInput.autocomplete = "email";
+    emailLabel.appendChild(emailInput);
+    form.appendChild(emailLabel);
+    form.appendChild(el("p", "modal__status", "Контакты нужны сотрудникам магазина для ответа."));
 
     var textLabel = el("label", "modal__label");
     textLabel.appendChild(el("span", null, "Вопрос"));
@@ -259,7 +271,8 @@
         item: modalItemId,
         name: nameInput.value.trim(),
         text: textInput.value.trim(),
-        contact: contactInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        email: emailInput.value.trim(),
         hp: hp.value
       };
 
@@ -273,6 +286,7 @@
         status.classList.add("modal__status--err");
         return;
       }
+      if (!emailInput.reportValidity()) return;
 
       submit.disabled = true;
       status.textContent = "Отправляем…";
@@ -296,7 +310,7 @@
         .then(function () { submit.disabled = false; });
     });
 
-    modal = { wrap: wrap, title: title, list: list, askLink: askLink, form: form, loginBox: loginBox, loginLink: loginLink, loginText: loginText, nameInput: nameInput, contactInput: contactInput };
+    modal = { wrap: wrap, title: title, list: list, askLink: askLink, form: form, loginBox: loginBox, loginLink: loginLink, loginText: loginText, nameInput: nameInput, emailInput: emailInput };
     document.body.appendChild(wrap);
     return modal;
   }
@@ -340,9 +354,10 @@
         if (needLogin) {
           modal.loginText.textContent = "После входа через Яндекс откроется форма вопроса об этом товаре.";
         } else if (auth.configured && auth.authorized) {
-          modal.nameInput.value = (auth.user && auth.user.name) || "";
+          modal.nameInput.defaultValue = (auth.user && auth.user.name) || "Пользователь Яндекса";
+          modal.nameInput.value = modal.nameInput.defaultValue;
           modal.nameInput.readOnly = true;
-          if (modal.contactInput.parentNode) modal.contactInput.parentNode.style.display = "none";
+          modal.emailInput.defaultValue = (auth.user && auth.user.email) || "";
         }
       })
       .catch(function () { /* без ответа сервера показываем форму как есть */ });
