@@ -26,9 +26,7 @@ $static = [
     ['loc' => 'https://ivu.ru/kupit.php?group=vac',               'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/kupit.php?group=watch',             'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
     ['loc' => 'https://ivu.ru/kupit.php?group=net',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=display',           'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
     ['loc' => 'https://ivu.ru/kupit.php?group=pc',                'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=climate',           'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
     ['loc' => 'https://ivu.ru/kupit.php?group=acc',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],];
 
 $items = [];

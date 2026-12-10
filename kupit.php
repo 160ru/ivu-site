@@ -33,9 +33,7 @@ function kupitGroupOf(string $title): string
         'vac' => ['пылесос'],
         'watch' => ['часы', 'браслет', 'band'],
         'net' => ['роутер', 'коммутатор', 'wi-fi', 'wifi', 'tp-link', 'netcraze', 'mesh'],
-        'display' => ['монитор', 'моноблок', 'aio'],
-        'pc' => ['компьютер', 'mac mini', 'системный блок'],
-        'climate' => ['бризер', 'tion', 'воздух', 'очиститель'],
+        'pc' => ['компьютер', 'mac mini', 'системный блок', 'моноблок', 'aio', 'монитор'],
     ];
     $hay = mb_strtolower($title, 'UTF-8');
     foreach ($rules as $key => $words) {
@@ -55,9 +53,7 @@ $groupTitles = [
     'vac' => ['label' => 'Пылесосы', 'accusative' => 'пылесосы', 'one' => 'пылесос'],
     'watch' => ['label' => 'Часы', 'accusative' => 'часы и браслеты', 'one' => 'часы'],
     'net' => ['label' => 'Сеть', 'accusative' => 'сетевое оборудование', 'one' => 'роутер'],
-    'display' => ['label' => 'Мониторы', 'accusative' => 'мониторы', 'one' => 'монитор'],
     'pc' => ['label' => 'Компьютеры', 'accusative' => 'компьютеры', 'one' => 'компьютер'],
-    'climate' => ['label' => 'Климат', 'accusative' => 'климатическую технику', 'one' => 'бризер'],
     'acc' => ['label' => 'Аксессуары', 'accusative' => 'аксессуары', 'one' => 'аксессуар'],
 ];
 

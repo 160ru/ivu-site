@@ -77,9 +77,7 @@ try {
         'vac' => 'Пылесосы',
         'watch' => 'Часы',
         'net' => 'Сеть',
-        'display' => 'Мониторы',
         'pc' => 'Компьютеры',
-        'climate' => 'Климат',
         'acc' => 'Аксессуары',
     ];
     $groupRules = [
@@ -88,9 +86,7 @@ try {
         'vac' => ['пылесос'],
         'watch' => ['часы', 'браслет', 'band'],
         'net' => ['роутер', 'коммутатор', 'wi-fi', 'wifi', 'tp-link', 'netcraze', 'mesh'],
-        'display' => ['монитор', 'моноблок', 'aio'],
-        'pc' => ['компьютер', 'mac mini', 'системный блок'],
-        'climate' => ['бризер', 'tion', 'воздух', 'очиститель'],
+        'pc' => ['компьютер', 'mac mini', 'системный блок', 'моноблок', 'aio', 'монитор'],
     ];
     $groupOf = static function (string $title) use ($groupRules): string {
         $hay = mb_strtolower($title, 'UTF-8');
