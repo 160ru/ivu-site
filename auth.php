@@ -58,6 +58,7 @@ if ($action === 'me') {
         'redirect' => $redirectUri,
         'client_id' => $clientId,
         'suggest_redirect' => 'https://ivu.ru/auth-suggest.php',
+        'suggest_ready' => defined('YANDEX_SUGGEST') ? (bool) YANDEX_SUGGEST : false,
     ]);
 }
 

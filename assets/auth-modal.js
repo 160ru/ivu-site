@@ -124,6 +124,7 @@
   // ---------- мгновенная авторизация ----------
   function initSuggest(auth) {
     if (!auth || auth.authorized || !auth.client_id) return;
+    if (!auth.suggest_ready) return; // включается после регистрации Redirect URI в приложении
     if (typeof window.YaAuthSuggest === "undefined") return;
 
     window.YaAuthSuggest.init(
