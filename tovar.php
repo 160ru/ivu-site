@@ -126,21 +126,14 @@ if ($item === null) {
     $notFound = true;
 } else {
     $notFound = false;
-    $pageTitle = $item['title'] . ' — ' . money((int) $item['price']) . ' | Интер-техника-Плюс';
+    $pageTitle = 'Купить ' . $item['title'] . ' в Иваново — ' . money((int) $item['price']);
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
-    // описание для поиска: обрезаем по границе слова и добавляем телефон
-    $shortDesc = $plainDesc;
-    if (mb_strlen($shortDesc) > 128) {
-        $shortDesc = mb_substr($shortDesc, 0, 128);
-        $lastSpace = mb_strrpos($shortDesc, ' ');
-        if ($lastSpace !== false && $lastSpace > 40) {
-            $shortDesc = mb_substr($shortDesc, 0, $lastSpace);
-        }
-        $shortDesc = rtrim($shortDesc, " \t\n\r,.;:—–-") . '…';
+    $pageDescription = 'Купить ' . $item['title'] . ' в Иваново: цена '
+        . money((int) $item['price']) . ' ₽, наличие уточняйте по телефону +7 4932 353070. '
+        . 'Самовывоз: ул. Степанова, 24 или доставка по городу.';
+    if (mb_strlen($pageDescription) > 200) {
+        $pageDescription = mb_substr($pageDescription, 0, 197) . '…';
     }
-    $pageDescription = $plainDesc !== ''
-        ? $shortDesc . ' Тел. +7 4932 353070.'
-        : $item['title'] . '. Иваново, ул. Степанова, 24. Телефон +7 4932 353070.';
 }
 
 $canonical = 'https://ivu.ru/tovar/' . $id;
@@ -164,7 +157,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121009">
+<link rel="stylesheet" href="/assets/style.css?v=2026121010">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -282,6 +275,26 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       <?php if ($item['description'] !== ''): ?>
         <div class="tovar__desc"><?= nl2br(e($item['description'])) ?></div>
       <?php endif; ?>
+
+      <section class="tovar__buy">
+        <h2 class="tovar__h2">Купить <?= e($item['title']) ?> в Иваново</h2>
+        <p>
+          Цена — <strong><?= e(money((int) $item['price'])) ?></strong>, <?= e(mb_strtolower($availability)) ?>.
+          Забрать можно в офисе: Иваново, ул. Степанова, 24, 1 этаж (вход с левой стороны здания),
+          или привезём по городу.
+        </p>
+        <ul class="tovar__buy-list">
+          <li>Наличие и цену уточним по телефону: <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00.</li>
+          <?php if (($item['category'] ?? '') === 'used'): ?>
+            <li>Б/у товар: проверка при получении, гарантия магазина 14 дней.</li>
+          <?php else: ?>
+            <li>Гарантия производителя, документы прилагаем.</li>
+          <?php endif; ?>
+          <?php if (empty($item['no_vat'])): ?>
+            <li>Юридическим лицам — счёт, договор и закрывающие документы, НДС 22 %.</li>
+          <?php endif; ?>
+        </ul>
+      </section>
 
       <?php if ($articles): ?>
         <?php foreach ($articles as $article): ?>

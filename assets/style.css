@@ -1521,6 +1521,32 @@ body > main { flex: 1 0 auto; }
 
 .blog__rss { margin-top: 32px; font-size: var(--fs-sm); }
 
+/* Блок «Купить в Иваново» */
+.tovar__buy {
+  margin: 22px 0 0;
+  padding: 18px 20px;
+  background: var(--paper);
+  border-radius: 12px;
+}
+.tovar__buy .tovar__h2 { margin-top: 0; }
+.tovar__buy p { margin: 0 0 10px; }
+.tovar__buy-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.tovar__buy-list li { margin-bottom: 6px; }
+.post__buy {
+  margin: 32px 0 0;
+  padding: 20px 22px;
+  background: var(--paper);
+  border-radius: 12px;
+}
+.post__buy .tovar__h2 { margin-top: 0; }
+.post__buy p { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+
 /* Разделы каталога */
 .catalog-topics {
   display: flex;

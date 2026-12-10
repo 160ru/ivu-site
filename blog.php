@@ -232,6 +232,24 @@ if ($activeTopic !== '' && $posts) {
 
 $notFound = ($slug !== '' && $post === null);
 
+/** Товары, на которые ссылается статья: блок «Купить в Иваново». */
+$buyItems = [];
+if ($post !== null && $pdo !== null) {
+    preg_match_all('~/tovar/([1-9][0-9]*)~', (string) $post['body'], $buyMatches);
+    $buyIds = array_values(array_unique(array_map('intval', $buyMatches[1])));
+    if ($buyIds !== []) {
+        $buyPlaceholders = implode(', ', array_fill(0, count($buyIds), '?'));
+        $buyStmt = $pdo->prepare("SELECT id, title, price, shown_date, sold FROM items WHERE id IN ($buyPlaceholders) ORDER BY id");
+        $buyStmt->execute($buyIds);
+        $buyItems = $buyStmt->fetchAll();
+    }
+}
+
+function ivuMoney(int $value): string
+{
+    return $value > 0 ? number_format($value, 0, '', ' ') . ' ₽' : 'цена по запросу';
+}
+
 if ($notFound) {
     http_response_code(404);
     $pageTitle = 'Запись не найдена — блог Интер-техника-Плюс';
@@ -281,7 +299,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121009">
+<link rel="stylesheet" href="/assets/style.css?v=2026121010">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -365,6 +383,29 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     <div class="post__body">
       <?= formatBody((string) $post['body']) ?>
     </div>
+
+    <?php if ($buyItems): ?>
+      <section class="post__buy">
+        <h2 class="tovar__h2">Купить в Иваново</h2>
+        <ul class="tovar__buy-list">
+          <?php foreach ($buyItems as $buyItem): ?>
+            <?php
+              $buySold = (int) $buyItem['sold'] === 1;
+              $buyDate = mb_strtolower(trim((string) $buyItem['shown_date']), 'UTF-8');
+              $buyAvailability = $buySold ? 'продан' : ($buyDate !== '' ? $buyDate : 'наличие уточняйте');
+            ?>
+            <li>
+              <a href="/tovar/<?= (int) $buyItem['id'] ?>">Купить <?= e($buyItem['title']) ?> в Иваново</a> —
+              <?= e(ivuMoney((int) $buyItem['price'])) ?>, <?= e($buyAvailability) ?>.
+            </li>
+          <?php endforeach; ?>
+        </ul>
+        <p>
+          Самовывоз: Иваново, ул. Степанова, 24, 1 этаж (вход с левой стороны здания).
+          Телефон <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00.
+        </p>
+      </section>
+    <?php endif; ?>
 
     <section class="tovar__comments" id="comments">
       <h2 class="tovar__h2">Комментарии</h2>
