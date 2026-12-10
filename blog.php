@@ -114,6 +114,10 @@ function formatBody(string $text): string
         if ($block === '') {
             continue;
         }
+        if (strpos($block, '### ') === 0) {
+            $html .= '<h3>' . e(mb_substr($block, 4)) . '</h3>' . "\n";
+            continue;
+        }
         if (strpos($block, '## ') === 0) {
             $html .= '<h2>' . e(mb_substr($block, 3)) . '</h2>' . "\n";
             continue;
@@ -341,7 +345,30 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121021">
+<link rel="stylesheet" href="/assets/style.css?v=2026121023">
+<?php
+// Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
+$postFaq = [];
+if ($post !== null) {
+    $faqBody = (string) $post['body'];
+    $faqStart = mb_strpos($faqBody, '## Частые вопросы', 0, 'UTF-8');
+    if ($faqStart !== false) {
+        $faqSlice = mb_substr($faqBody, $faqStart, 12000, 'UTF-8');
+        $faqEnd = mb_strpos($faqSlice, "\n## ", 3, 'UTF-8');
+        if ($faqEnd !== false) {
+            $faqSlice = mb_substr($faqSlice, 0, $faqEnd, 'UTF-8');
+        }
+        if (preg_match_all('/^-\s+\*\*(.+?)\*\*\s+—\s+(.+)$/mu', $faqSlice, $faqMatches, PREG_SET_ORDER)) {
+            foreach ($faqMatches as $faqMatch) {
+                $postFaq[] = [
+                    'q' => trim($faqMatch[1]),
+                    'a' => trim($faqMatch[2]),
+                ];
+            }
+        }
+    }
+}
+?>
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -367,6 +394,17 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
   ]
 }
 </script>
+<?php if ($postFaq): ?>
+<script type="application/ld+json"><?= json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => array_map(static fn(array $faq): array => [
+        '@type' => 'Question',
+        'name' => $faq['q'],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
+    ], $postFaq),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<?php endif; ?>
 <?php endif; ?>
   <script src="/metrika.php" defer></script>
 </head>
@@ -411,7 +449,13 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
   </nav>
 
   <article class="post">
-    <p class="post__date"><?= e(date('d.m.Y', strtotime((string) $post['created']))) ?></p>
+    <?php $createdAt = (string) $post['created']; $updatedAt = (string) ($post['updated'] ?? ''); ?>
+    <p class="post__date">
+      <?= e(date('d.m.Y', strtotime($createdAt))) ?>
+      <?php if ($updatedAt !== '' && strtotime($updatedAt) > strtotime($createdAt)): ?>
+        <span class="post__updated">обновлено <?= e(date('d.m.Y', strtotime($updatedAt))) ?></span>
+      <?php endif; ?>
+    </p>
     <h1 class="post__title"><?= e($post['title']) ?></h1>
 
     <?php if ((string) $post['cover'] !== ''): ?>
