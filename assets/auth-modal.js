@@ -126,10 +126,12 @@
     if (!auth || auth.authorized || !auth.client_id) return;
     if (!auth.suggest_ready) return; // включается после регистрации Redirect URI в приложении
 
-    // Карточка виджета фиксированной ширины: на телефоне она перекрывает текст,
-    // а в статьях наезжает на заголовок — там показываем только кнопку «Войти».
+    // Карточка виджета фиксированной ширины и висит в правом верхнем углу:
+    // на телефоне и на страницах с плотным верхом (статьи, каталог) она
+    // перекрывает текст. Показываем её только на главной, остальное — кнопка «Войти».
     if (window.matchMedia("(max-width: 760px)").matches) return;
-    if (/^\/blog\/./.test(window.location.pathname)) return;
+    var pathName = window.location.pathname;
+    if (pathName !== "/" && pathName !== "/index.html") return;
     if (typeof window.YaAuthSuggest === "undefined") return;
 
     window.YaAuthSuggest.init(
