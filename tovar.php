@@ -128,9 +128,13 @@ if ($item === null) {
     $notFound = false;
     $pageTitle = 'Купить ' . $item['title'] . ' в Иваново — ' . money((int) $item['price']);
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
-    $pageDescription = 'Купить ' . $item['title'] . ' в Иваново: цена '
-        . money((int) $item['price']) . ', наличие уточняйте по телефону +7 4932 353070. '
-        . 'Самовывоз: ул. Степанова, 24 или доставка по городу.';
+    $shownForDesc = mb_strtolower(trim((string) ($item['shown_date'] ?? '')), 'UTF-8');
+    $availForDesc = (int) ($item['sold'] ?? 0) === 1
+        ? 'продан'
+        : ($shownForDesc !== '' ? $shownForDesc : 'наличие уточняйте');
+    $pageDescription = 'Купить ' . $item['title'] . ' в Иваново: '
+        . money((int) $item['price']) . ', ' . $availForDesc . '. '
+        . 'Самовывоз: ул. Степанова, 24 или доставка по городу, тел. +7 4932 353070.';
     if (mb_strlen($pageDescription) > 200) {
         $pageDescription = mb_substr($pageDescription, 0, 197) . '…';
     }
