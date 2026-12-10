@@ -414,8 +414,9 @@
     var promo = el("article", "product product--promo");
     var body = el("div", "product__body");
 
-    body.appendChild(el("p", "product__meta",
-      Object.assign(el("span", "product__badge"), { textContent: "Ещё в каталоге" })));
+    var promoMeta = el("p", "product__meta");
+    promoMeta.appendChild(el("span", "product__badge", "Ещё в каталоге"));
+    body.appendChild(promoMeta);
 
     var title = el("h2", "product__title", "Ещё больше техники с доставкой в Иваново");
     body.appendChild(title);
