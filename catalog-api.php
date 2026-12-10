@@ -69,22 +69,70 @@ try {
         $order = 'sold ASC, price DESC, created DESC';
     }
 
-    $countStmt = $pdo->prepare('SELECT COUNT(*) FROM items WHERE ' . $where);
-    $countStmt->execute($params);
-    $total = (int) $countStmt->fetchColumn();
+    // Разделы по типу товара: определяем по названию, считаем в PHP —
+    // SQLite не умеет регистронезависимый поиск по кириллице.
+    $groupLabels = [
+        'tv' => 'Телевизоры',
+        'nb' => 'Ноутбуки',
+        'vac' => 'Пылесосы',
+        'watch' => 'Часы и браслеты',
+        'net' => 'Сеть и Wi-Fi',
+        'display' => 'Мониторы и моноблоки',
+        'audio' => 'Наушники',
+        'acc' => 'Аксессуары',
+    ];
+    $groupRules = [
+        'tv' => ['телевизор'],
+        'nb' => ['ноутбук'],
+        'vac' => ['пылесос'],
+        'watch' => ['часы', 'браслет'],
+        'net' => ['роутер', 'коммутатор', 'wi-fi', 'wifi', 'tp-link', 'netcraze', 'mesh'],
+        'display' => ['монитор', 'моноблок'],
+        'audio' => ['наушники'],
+    ];
+    $groupOf = static function (string $title) use ($groupRules): string {
+        $hay = mb_strtolower($title, 'UTF-8');
+        foreach ($groupRules as $key => $words) {
+            foreach ($words as $word) {
+                if (mb_strpos($hay, $word) !== false) {
+                    return $key;
+                }
+            }
+        }
+        return 'acc';
+    };
 
-    $sql = 'SELECT id, title, price, condition, shown_date, description, teaser, avito, sold
+    $allStmt = $pdo->prepare('SELECT id, title, price, condition, shown_date, description, teaser, avito, sold
             FROM items WHERE ' . $where . '
-            ORDER BY ' . $order . '
-            LIMIT :lim OFFSET :off';
-    $stmt = $pdo->prepare($sql);
-    foreach ($params as $key => $value) {
-        $stmt->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+            ORDER BY ' . $order);
+    $allStmt->execute($params);
+    $allRows = $allStmt->fetchAll();
+
+    $byGroup = [];
+    foreach ($allRows as $row) {
+        $key = $groupOf((string) $row['title']);
+        $byGroup[$key] = ($byGroup[$key] ?? 0) + 1;
     }
-    $stmt->bindValue(':lim', $per, PDO::PARAM_INT);
-    $stmt->bindValue(':off', ($page - 1) * $per, PDO::PARAM_INT);
-    $stmt->execute();
-    $rows = $stmt->fetchAll();
+    $groups = [];
+    foreach ($groupLabels as $key => $label) {
+        if (!empty($byGroup[$key])) {
+            $groups[] = ['key' => $key, 'label' => $label, 'count' => $byGroup[$key]];
+        }
+    }
+
+    $group = mb_strtolower(trim((string) ($_GET['group'] ?? '')), 'UTF-8');
+    if ($group === '' || !isset($groupLabels[$group]) || empty($byGroup[$group])) {
+        $group = '';
+    }
+    if ($group !== '') {
+        $allRows = array_values(array_filter(
+            $allRows,
+            static fn(array $row): bool => $groupOf((string) $row['title']) === $group
+        ));
+    }
+
+    $total = count($allRows);
+    $rows = array_slice($allRows, ($page - 1) * $per, $per);
 
     $photosByItem = [];
     $commentCounts = [];
@@ -148,7 +196,9 @@ try {
         'total' => $total,
         'page' => $page,
         'per' => $per,
-        'pages' => (int) ceil($total / $per),
+        'pages' => (int) ceil($total / max(1, $per)),
+        'group' => $group,
+        'groups' => $groups,
         'items' => $items,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $error) {

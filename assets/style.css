@@ -1521,6 +1521,47 @@ body > main { flex: 1 0 auto; }
 
 .blog__rss { margin-top: 32px; font-size: var(--fs-sm); }
 
+/* Разделы каталога */
+.catalog-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.catalog-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--white);
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.catalog-topic:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.catalog-topic--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.catalog-topic__count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.catalog-topic--active .catalog-topic__count { color: rgba(255, 255, 255, .7); }
+@media (max-width: 700px) {
+  .catalog-topics { gap: 6px; margin-bottom: 16px; }
+  .catalog-topic { padding: 6px 12px; font-size: 13px; }
+}
+
 /* Темы блога */
 .blog-topics {
   display: flex;

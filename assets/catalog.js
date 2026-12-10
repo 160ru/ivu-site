@@ -11,7 +11,8 @@
   var API = "catalog-api.php";
   var PER = 24;
 
-  var state = { page: 1, query: "", loading: false, total: 0 };
+  var urlGroup = new URLSearchParams(window.location.search).get("group") || "";
+  var state = { page: 1, query: "", loading: false, total: 0, group: urlGroup };
 
   var emptyText = {
     new: "Пока пусто. Новая интересная техника появится здесь, как только выставим первые позиции.",
@@ -26,6 +27,11 @@
 
   var moreWrap = document.createElement("p");
   moreWrap.className = "catalog-more";
+
+  var groupsWrap = document.createElement("div");
+  groupsWrap.className = "catalog-topics";
+  groupsWrap.setAttribute("role", "group");
+  groupsWrap.setAttribute("aria-label", "Разделы каталога");
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -426,6 +432,44 @@
     }
   }
 
+  function renderGroups(data) {
+    groupsWrap.textContent = "";
+    var groups = data.groups || [];
+    if (groups.length < 2) return;
+
+    var active = data.group || "";
+    var sum = 0;
+    groups.forEach(function (group) { sum += Number(group.count) || 0; });
+
+    function make(key, label, count) {
+      var link = document.createElement("a");
+      link.className = "catalog-topic" + (active === key ? " catalog-topic--active" : "");
+      link.href = key ? "?group=" + key : "?";
+      link.textContent = label;
+      link.appendChild(el("span", "catalog-topic__count", String(count)));
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        state.group = key;
+        state.page = 1;
+        var url = new URL(window.location.href);
+        if (key) {
+          url.searchParams.set("group", key);
+        } else {
+          url.searchParams.delete("group");
+        }
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+        state.page = 1;
+        load(false);
+      });
+      return link;
+    }
+
+    groupsWrap.appendChild(make("", "Все", sum));
+    groups.forEach(function (group) {
+      groupsWrap.appendChild(make(group.key, group.label, group.count));
+    });
+  }
+
   function load(append) {
     if (state.loading) return;
     state.loading = true;
@@ -437,6 +481,7 @@
       (state.priceMin ? "&price_min=" + state.priceMin : "") +
       (state.priceMax ? "&price_max=" + state.priceMax : "") +
       (state.stock ? "&stock=1" : "") +
+      (state.group ? "&group=" + encodeURIComponent(state.group) : "") +
       (state.sort && state.sort !== "new" ? "&sort=" + encodeURIComponent(state.sort) : "");
 
     fetch(url, { headers: { "Accept": "application/json" } })
@@ -450,15 +495,23 @@
 
         if (!append) {
           root.textContent = "";
+          renderGroups(data);
+          if (groupsWrap.children.length > 1) {
+            root.appendChild(groupsWrap);
+          }
           root.appendChild(grid);
           root.appendChild(status);
           root.appendChild(moreWrap);
         }
 
         if (!items.length && !append) {
-          root.textContent = "";
-          root.appendChild(el("p", "catalog-empty",
-            state.query ? "По запросу «" + state.query + "» ничего не нашлось." : (emptyText[category] || emptyText.new)));
+          grid.textContent = "";
+          grid.appendChild(el("p", "catalog-empty",
+            state.query
+              ? "По запросу «" + state.query + "» ничего не нашлось."
+              : (emptyText[category] || emptyText.new)));
+          status.textContent = "";
+          updateMore(1);
           return;
         }
 
@@ -524,6 +577,10 @@
       if (maxBox) maxBox.value = "";
       if (sortBox) sortBox.value = "new";
       if (stockBox && !stockBox.hidden) stockBox.checked = true;
+      state.group = "";
+      var url = new URL(window.location.href);
+      url.searchParams.delete("group");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
       reloadWithFilters();
     });
   }
