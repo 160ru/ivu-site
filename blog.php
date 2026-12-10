@@ -54,7 +54,7 @@ function ivuSeoTitle(string $title, int $limit = 58): string
     // «Модель — описание»: берём часть до тире, если она осмысленная
     foreach ([' — ', ' – ', ': '] as $separator) {
         $pos = mb_strpos($title, $separator, 0, 'UTF-8');
-        if ($pos !== false && $pos >= 18 && $pos <= $limit) {
+        if ($pos !== false && $pos >= 10 && $pos <= $limit) {
             return rtrim(mb_substr($title, 0, $pos, 'UTF-8'), ' ,.;:—–-');
         }
     }
@@ -64,6 +64,8 @@ function ivuSeoTitle(string $title, int $limit = 58): string
     if ($space !== false && $space > 25) {
         $cut = mb_substr($cut, 0, $space, 'UTF-8');
     }
+    // не обрываем на предлоге или союзе
+    $cut = preg_replace('/\s+(?:и|в|во|на|с|со|по|при|для|как|что|а|но|или|от|до|за|из|к)$/iu', '', $cut) ?? $cut;
     return rtrim($cut, ' ,.;:—–-');
 }
 
