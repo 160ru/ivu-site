@@ -48,10 +48,16 @@ function ivuPostTopic(array $post): string
 {
     $hay = mb_strtolower((string) ($post['title'] ?? '') . ' ' . (string) ($post['slug'] ?? ''), 'UTF-8');
 
+    // Порядок важен: узкие темы раньше общих.
     $rules = [
-        'ai' => ['mac mini', 'macbook', 'локальн', 'нейросет', 'mlx', 'искусственн', ' ии'],
+        'acc' => ['cuktech', 'ugreen', 'дропс', 'наушник', 'зарядн', 'клавиатур', 'мышь'],
         'security' => ['dr.web', 'drweb', 'антивирус', 'rudesktop', 'удалённ', 'удаленн', 'devline', 'видеонаблюден', 'безопасн'],
-        'nets' => ['netcraze', 'роутер', 'wi-fi', 'wifi', 'tp-link', 'коммутатор', 'mesh', 'poe', 'giga', 'orbiter', 'ultra'],
+        'watch' => ['часы', 'браслет', 'band'],
+        'vac' => ['пылесос', 'dreame'],
+        'tv' => ['телевизор', 'hisense', 'tcl', '98x11', '100ur8s', '116ux', '115qned'],
+        'nb' => ['ноутбук', 'macbook', 'matebook', 'katana'],
+        'nets' => ['netcraze', 'роутер', 'wi-fi', 'wifi', 'tp-link', 'коммутатор', 'sg3210', 'mesh'],
+        'pc' => ['mac mini', 'моноблок', 'монитор', 'irbis', 'groovyaio', 'am273qp', 'mp273w'],
     ];
 
     foreach ($rules as $topic => $words) {
@@ -61,7 +67,7 @@ function ivuPostTopic(array $post): string
             }
         }
     }
-    return 'tech';
+    return 'acc';
 }
 
 
@@ -209,10 +215,14 @@ if ($pdo !== null) {
 
 // Темы блога: фильтр по ?topic=<key>
 $topicTitles = [
-    'tech' => 'Техника',
-    'nets' => 'Сети и Wi-Fi',
+    'tv' => 'Телевизоры',
+    'nb' => 'Ноутбуки',
+    'vac' => 'Пылесосы',
+    'watch' => 'Часы',
+    'nets' => 'Сеть',
+    'pc' => 'Компьютеры',
     'security' => 'Безопасность',
-    'ai' => 'Локальный ИИ',
+    'acc' => 'Аксессуары',
 ];
 $topicCounts = [];
 if ($posts) {
@@ -299,7 +309,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121012">
+<link rel="stylesheet" href="/assets/style.css?v=2026121013">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -402,6 +412,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
         </ul>
         <p>
           Самовывоз: Иваново, ул. Степанова, 24, 1 этаж (вход с левой стороны здания).
+          Доставка по Ивановской области — привозим сами.
           Телефон <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00.
         </p>
       </section>
@@ -609,6 +620,32 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
+
+  <section class="blog-buy" aria-labelledby="blog-buy-title">
+    <h2 class="section-title" id="blog-buy-title">Купить технику в Иваново</h2>
+    <p class="section-lead">
+      Магазин в центре Иванова: технику можно посмотреть вживую или заказать с доставкой
+      по Ивановской области. Цена в Иваново, наличие подтверждаем по телефону.
+    </p>
+    <ul class="tovar__buy-list">
+      <li>Адрес: 153000, г. Иваново, ул. Степанова, 24, литер А, пом. 1002, 1 этаж (вход с левой стороны здания).</li>
+      <li>Режим работы: Пн–Пт 11:00–18:00, Сб и Вс — выходные.</li>
+      <li>Телефон: <a href="tel:+74932353070">+7 4932 353070</a>.</li>
+      <li>Доставка по Иванову — в день заказа или на следующий день, по Ивановской области — привозим сами, срок и стоимость уточним.</li>
+      <li>Оплата: наличные, карта; для юрлиц — счёт, договор и закрывающие документы, НДС 22 %.</li>
+    </ul>
+    <p>
+      Ассортимент:
+      <a href="/kupit.php?group=tv">телевизоры</a>,
+      <a href="/kupit.php?group=nb">ноутбуки</a>,
+      <a href="/kupit.php?group=vac">пылесосы</a>,
+      <a href="/kupit.php?group=watch">часы</a>,
+      <a href="/kupit.php?group=net">сеть и Wi-Fi</a>,
+      <a href="/kupit.php?group=pc">компьютеры и мониторы</a>,
+      <a href="/kupit.php?group=acc">аксессуары</a>.
+    </p>
+    <p><a class="btn btn--sm" href="/new.html#kupit">Схема проезда и карта</a></p>
+  </section>
 
   <p class="blog__rss"><a href="/blog/rss.xml">RSS-лента блога</a></p>
 <?php endif; ?>

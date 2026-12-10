@@ -1538,6 +1538,15 @@ body > main { flex: 1 0 auto; }
   color: var(--ink-soft);
 }
 .tovar__buy-list li { margin-bottom: 6px; }
+.blog-buy {
+  margin: 36px 0 0;
+  padding: 24px 26px;
+  background: var(--paper);
+  border-radius: 14px;
+}
+.blog-buy .section-title { margin-top: 0; }
+.blog-buy .section-lead { margin-bottom: 14px; }
+
 .post__buy {
   margin: 32px 0 0;
   padding: 20px 22px;
