@@ -81,6 +81,19 @@ if ($action === 'start') {
     $state = bin2hex(random_bytes(12));
     $_SESSION['yandex_state'] = $state;
     $_SESSION['yandex_question_item'] = $item;
+
+    // Куда вернуть после входа: на ту же страницу сайта или в панель.
+    $return = '/';
+    if (!empty($_GET['admin'])) {
+        $return = '/admin/';
+    } elseif (isset($_GET['return'])) {
+        $candidate = (string) $_GET['return'];
+        if ($candidate !== '' && $candidate[0] === '/' && strpos($candidate, '//') !== 0) {
+            $return = $candidate;
+        }
+    }
+    $_SESSION['yandex_return'] = $return;
+
     $url = 'https://oauth.yandex.ru/authorize?' . http_build_query([
         'response_type' => 'code',
         'client_id' => $clientId,
@@ -96,11 +109,28 @@ if ($action === 'callback') {
     $state = $_GET['state'] ?? '';
     $code = $_GET['code'] ?? '';
 
+    // Яндекс может вернуть отказ — показываем понятную страницу, а не JSON.
+    if (isset($_GET['error'])) {
+        unset($_SESSION['yandex_state'], $_SESSION['yandex_question_item'], $_SESSION['yandex_return']);
+        http_response_code(403);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Вход отменён</title></head><body style="font:16px system-ui;max-width:560px;margin:80px auto;padding:0 20px;color:#0d1b2a">'
+            . '<h1 style="font-size:22px">Вход отменён</h1>'
+            . '<p>Яндекс не разрешил вход. Вопрос можно задать и без авторизации — '
+            . 'только он пройдёт проверку перед публикацией.</p>'
+            . '<p><a href="/">Вернуться на сайт</a> · <a href="/admin/">Панель по паролю</a></p>'
+            . '</body></html>';
+        exit;
+    }
+
     if (empty($_SESSION['yandex_state']) || !hash_equals($_SESSION['yandex_state'], (string) $state)) {
         jsonOut(['error' => 'Сессия входа устарела — попробуйте снова'], 400);
     }
     $item = $_SESSION['yandex_question_item'] ?? null;
-    unset($_SESSION['yandex_state'], $_SESSION['yandex_question_item']);
+    $returnTo = (string) ($_SESSION['yandex_return'] ?? '/');
+    unset($_SESSION['yandex_state'], $_SESSION['yandex_question_item'], $_SESSION['yandex_return']);
     if ($code === '') {
         jsonOut(['error' => 'Яндекс не передал код авторизации'], 400);
     }
@@ -118,24 +148,8 @@ if ($action === 'callback') {
     $login = mb_strtolower(trim((string) ($profile['login'] ?? '')));
     $email = mb_strtolower(trim((string) ($profile['default_email'] ?? '')));
 
-    // Список разрешённых аккаунтов относится к входу в панель.
-    $allowRaw = defined('YANDEX_ALLOW') ? (string) YANDEX_ALLOW : '';
-    $allow = array_filter(array_map(static function (string $v): string {
-        return mb_strtolower(trim($v));
-    }, preg_split('/[\s,;]+/u', $allowRaw) ?: []));
-
-    if ($item === null && $allow && !array_intersect($allow, [$email, $login])) {
-        unset($_SESSION['yandex'], $_SESSION['auth'], $_SESSION['auth_via']);
-        http_response_code(403);
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><meta charset="utf-8"><title>Доступ закрыт</title>'
-            . '<div style="font:16px system-ui;max-width:520px;margin:80px auto;padding:0 20px;color:#0d1b2a">'
-            . '<h1 style="font-size:22px">Доступ закрыт</h1>'
-            . '<p>Аккаунт <b>' . htmlspecialchars($email !== '' ? $email : $login, ENT_QUOTES, 'UTF-8')
-            . '</b> не входит в список тех, кому разрешена панель.</p>'
-            . '<p><a href="/admin/">Войти по паролю</a></p></div>';
-        exit;
-    }
+    // Доступ в панель проверяет сама панель по списку YANDEX_ALLOW.
+    // Обычный вход на сайт открыт всем: он нужен, чтобы задавать вопросы.
 
     $name = 'Пользователь Яндекса';
     foreach ([$profile['display_name'] ?? '', $profile['real_name'] ?? '', $login] as $candidate) {
@@ -156,7 +170,7 @@ if ($action === 'callback') {
         'name' => $name,
         'email' => $email,
     ];
-    header('Location: ' . ($item === null ? '/admin/' : '/tovar/' . $item . '#comment-form'));
+    header('Location: ' . ($item === null ? $returnTo : '/tovar/' . $item . '#comment-form'));
     exit;
 }
 
