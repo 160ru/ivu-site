@@ -110,7 +110,8 @@ function formatBody(string $text): string
     }
     $blocks = preg_split('/\n{2,}/', $text) ?: [];
     $html = '';
-    foreach ($blocks as $block) {
+    $figureCount = 0;
+    foreach ($blocks as $blockIndex => $block) {
         $block = trim($block);
         if ($block === '') {
             continue;
@@ -126,7 +127,16 @@ function formatBody(string $text): string
         // фото: ![подпись](/uploads/blog/файл.jpg)
         if (preg_match('/^!\[([^\]]{1,200})\]\((\/uploads\/[^)\s]{1,300}|https?:\/\/[^)\s]{1,300})\)$/u', $block, $m)) {
             $alt = e($m[1]);
-            $html .= '<figure class="post__figure"><img src="' . e($m[2]) . '" alt="' . $alt . '" loading="lazy">'
+            // Обтекание текстом включаем, только если сразу после картинки идёт текст,
+            // а не заголовок: иначе картинка «висит» одна в пустой строке.
+            $nextBlock = trim((string) ($blocks[$blockIndex + 1] ?? ''));
+            $nextIsText = $nextBlock !== '' && !preg_match('/^(#{2,3} |- |!\[)/u', $nextBlock);
+            $sideClass = '';
+            if ($nextIsText) {
+                $sideClass = ($figureCount % 2 === 0) ? ' post__figure--left' : ' post__figure--right';
+                $figureCount++;
+            }
+            $html .= '<figure class="post__figure' . $sideClass . '"><img src="' . e($m[2]) . '" alt="' . $alt . '" loading="lazy">'
                 . ($alt !== '' ? '<figcaption>' . $alt . '</figcaption>' : '')
                 . '</figure>' . "\n";
             continue;
@@ -346,7 +356,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121025">
+<link rel="stylesheet" href="/assets/style.css?v=2026121026">
 <?php
 // Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
 $postFaq = [];

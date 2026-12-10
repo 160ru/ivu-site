@@ -2186,24 +2186,27 @@ body.modal-open { overflow: hidden; }
   color: var(--ink-soft);
   line-height: 1.45;
 }
-/* Картинки в статье: на широком экране чередуются слева и справа, текст обтекает.
-   На телефоне и планшете картинка снова во всю ширину. */
+/* Картинки в статье: если после картинки идёт текст, на широком экране она
+   встаёт слева или справа и текст её обтекает. На узком экране — во всю ширину. */
 @media (min-width: 1000px) {
   .post__body::after { content: ""; display: block; clear: both; }
-  .post__body .post__figure {
-    width: min(42%, 430px);
-    margin: 4px 0 20px;
+  .post__body .post__figure--left {
     float: left;
+    width: min(42%, 430px);
+    margin: 4px 30px 20px 0;
   }
-  .post__body .post__figure:nth-of-type(odd) { margin-right: 30px; }
-  .post__body .post__figure:nth-of-type(even) { float: right; margin-left: 30px; margin-right: 0; }
-  .post__body .post__figure:only-of-type { float: none; width: 100%; margin: 26px 0; }
-  .post__body .post__figure img { width: 100%; margin: 0; }
+  .post__body .post__figure--right {
+    float: right;
+    width: min(42%, 430px);
+    margin: 4px 0 20px 30px;
+  }
+  .post__body .post__figure--left img,
+  .post__body .post__figure--right img { width: 100%; margin: 0; }
   .post__body h2, .post__body h3 { clear: both; }
 }
 @media (max-width: 999px) {
-  .post__body .post__figure { float: none; width: 100%; margin: 24px 0; }
-  .post__body .post__figure img { margin: 0 auto; }
+  .post__body .post__figure--left,
+  .post__body .post__figure--right { float: none; width: 100%; margin: 24px 0; }
 }
 /* сетка контактов: карта Яндекса задаёт себе ширину и распирала страницу на телефонах */
 .contacts > * { min-width: 0; }
