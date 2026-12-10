@@ -93,7 +93,7 @@ function ivuOfferBlock(int $itemId, int $price, array $stats, bool $sold): strin
         . '<p class="offer__hint">' . $h($hint) . '</p>'
         . '<button class="btn btn--ghost" type="button" data-offer-open>Предложить цену</button>'
         . '<form class="offer__form" data-offer-form hidden>'
-        . '<p class="offer__row"><label>Ваша цена, ₽<input type="number" name="amount" min="1" max="100000000" step="100" required inputmode="numeric" placeholder="например, ' . ($max > 0 ? $max + 500 : max(1000, (int) round($price * 0.8))) . '"></label></p>'
+        . '<p class="offer__row"><label>Ваша цена, ₽<input type="number" name="amount" min="100" step="100" max="100000000" required inputmode="numeric" placeholder="например, ' . ($max > 0 ? $max + 500 : max(1000, (int) round($price * 0.8))) . '"></label></p>'
         . '<p class="offer__row"><label>Имя<input type="text" name="name" maxlength="60" required autocomplete="name"></label></p>'
         . '<p class="offer__row"><label>Телефон или почта<input type="text" name="contact" maxlength="120" required autocomplete="tel"></label></p>'
         . '<p class="offer__row"><label>Комментарий, необязательно<textarea name="comment" rows="2" maxlength="400"></textarea></label></p>'
