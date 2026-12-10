@@ -293,7 +293,10 @@ if ($notFound) {
     $pageDescription = 'Такой страницы нет.';
 } elseif ($post !== null) {
     $plain = trim(preg_replace('/\s+/u', ' ', (string) $post['body']) ?? '');
-    $pageTitle = ivuSeoTitle((string) $post['title']) . ' — Интер-техника-Плюс';
+    $seoBase = ivuSeoTitle((string) $post['title'], 58);
+    $pageTitle = mb_strlen($seoBase, 'UTF-8') + 23 <= 70
+        ? $seoBase . ' — Интер-техника-Плюс'
+        : $seoBase;
     $pageDescription = (string) $post['excerpt'] !== ''
         ? mb_substr((string) $post['excerpt'], 0, 160)
         : mb_substr($plain, 0, 160);
