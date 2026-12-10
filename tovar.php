@@ -126,7 +126,21 @@ if ($item === null) {
     $notFound = true;
 } else {
     $notFound = false;
-    $pageTitle = 'Купить ' . $item['title'] . ' в Иваново — ' . money((int) $item['price']);
+    // Короткое имя для <title>: до первой запятой, чтобы не растягивать заголовок
+    $shortName = trim((string) preg_replace('/\s+/u', ' ', (string) $item['title']) ?? '');
+    $comma = mb_strpos($shortName, ',', 0, 'UTF-8');
+    if ($comma !== false && $comma >= 12) {
+        $shortName = mb_substr($shortName, 0, $comma, 'UTF-8');
+    }
+    if (mb_strlen($shortName, 'UTF-8') > 48) {
+        $shortName = mb_substr($shortName, 0, 48, 'UTF-8');
+        $spaceAt = mb_strrpos($shortName, ' ', 0, 'UTF-8');
+        if ($spaceAt !== false && $spaceAt > 20) {
+            $shortName = mb_substr($shortName, 0, $spaceAt, 'UTF-8');
+        }
+        $shortName = rtrim($shortName, ' ,.;:—–-');
+    }
+    $pageTitle = 'Купить ' . $shortName . ' в Иваново — ' . money((int) $item['price']);
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
     $shownForDesc = mb_strtolower(trim((string) ($item['shown_date'] ?? '')), 'UTF-8');
     $availForDesc = (int) ($item['sold'] ?? 0) === 1

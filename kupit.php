@@ -108,6 +108,18 @@ if ($group !== '' && (!isset($groupTitles[$group]) || empty($byGroup[$group]))) 
 }
 
 $shown = $group === '' ? $items : array_values(array_filter($items, static fn(array $row): bool => $row['group'] === $group));
+
+// Поиск по названию и короткому описанию: используется формой с главной
+$searchQuery = trim((string) ($_GET['q'] ?? ''));
+$searchQuery = mb_substr(preg_replace('/\s+/u', ' ', $searchQuery) ?? '', 0, 60, 'UTF-8');
+if ($searchQuery !== '') {
+    $needle = mb_strtolower($searchQuery, 'UTF-8');
+    $shown = array_values(array_filter($shown, static function (array $row) use ($needle): bool {
+        $hay = mb_strtolower((string) $row['title'] . ' ' . (string) $row['teaser'], 'UTF-8');
+        return mb_strpos($hay, $needle) !== false;
+    }));
+}
+
 $count = count($shown);
 
 $plural = static function (int $n, string $one, string $few, string $many): string {
@@ -138,7 +150,56 @@ if ($group === '') {
         . ', цена и наличие. Доставка по Ивановской области, самовывоз на ул. Степанова, 24. Тел. +7 4932 353070.';
 }
 
-$canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https://ivu.ru/new.html';
+$canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https://ivu.ru/kupit.php';
+
+$ogImage = 'https://ivu.ru/assets/og.png';
+foreach ($shown as $firstRow) {
+    if (!empty($firstRow['photo'])) {
+        $ogImage = 'https://ivu.ru' . $uploadUrl . $firstRow['photo'];
+        break;
+    }
+}
+
+$listItems = [];
+$position = 0;
+foreach ($shown as $listRow) {
+    $position++;
+    $listItems[] = [
+        '@type' => 'ListItem',
+        'position' => $position,
+        'url' => 'https://ivu.ru/tovar/' . (int) $listRow['id'],
+        'name' => (string) $listRow['title'],
+    ];
+}
+
+$schema = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'CollectionPage',
+            'name' => $pageTitle,
+            'description' => $pageDescription,
+            'url' => $canonical,
+            'inLanguage' => 'ru-RU',
+            'isPartOf' => ['@type' => 'WebSite', 'name' => 'Интер-техника-Плюс', 'url' => 'https://ivu.ru/'],
+        ],
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => 'https://ivu.ru/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Купить технику в Иваново', 'item' => 'https://ivu.ru/kupit.php'],
+                $group !== ''
+                    ? ['@type' => 'ListItem', 'position' => 3, 'name' => $groupTitles[$group]['label'], 'item' => $canonical]
+                    : ['@type' => 'ListItem', 'position' => 3, 'name' => 'Все разделы', 'item' => $canonical],
+            ],
+        ],
+        [
+            '@type' => 'ItemList',
+            'numberOfItems' => count($listItems),
+            'itemListElement' => $listItems,
+        ],
+    ],
+];
 ?><!doctype html>
 <html lang="ru">
 <head>
@@ -147,6 +208,15 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
 <title><?= e($pageTitle) ?></title>
 <meta name="description" content="<?= e($pageDescription) ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Интер-техника-Плюс">
+<meta property="og:title" content="<?= e($pageTitle) ?>">
+<meta property="og:description" content="<?= e($pageDescription) ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:image" content="<?= e($ogImage) ?>">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <meta name="theme-color" content="#3060a0">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -195,6 +265,8 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
     <?php endforeach; ?>
   </nav>
 
+  <h2 class="section-title">Ассортимент — <?= $count ?> <?= $modelsWord ?></h2>
+
   <?php if (!$shown): ?>
     <p class="catalog-empty">В этом разделе пока пусто. <a href="/kupit.php">Все товары</a>.</p>
   <?php else: ?>
@@ -224,7 +296,7 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
           </a>
           <div class="product__body">
             <p class="product__meta"><span class="product__badge<?= $sold ? ' product__badge--sold' : ($onOrder ? ' product__badge--order' : '') ?>"><?= e($availability) ?></span></p>
-            <h2 class="product__title"><a href="/tovar/<?= (int) $row['id'] ?>"><?= e($row['title']) ?></a></h2>
+            <h3 class="product__title"><a href="/tovar/<?= (int) $row['id'] ?>"><?= e($row['title']) ?></a></h3>
             <p class="product__price"><?= e(kupitMoney((int) $row['price'])) ?></p>
             <?php if (trim((string) $row['teaser']) !== ''): ?>
               <p class="product__desc"><?= e($row['teaser']) ?></p>

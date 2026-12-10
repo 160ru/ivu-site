@@ -41,6 +41,33 @@ function e($text): string
 }
 
 /**
+ * Короткий заголовок для <title>: оставляем модель и суть, обрезаем по словам.
+ * Полное название остаётся в H1 и хлебных крошках.
+ */
+function ivuSeoTitle(string $title, int $limit = 58): string
+{
+    $title = trim(preg_replace('/\s+/u', ' ', $title) ?? '');
+    if (mb_strlen($title, 'UTF-8') <= $limit) {
+        return $title;
+    }
+
+    // «Модель — описание»: берём часть до тире, если она осмысленная
+    foreach ([' — ', ' – ', ': '] as $separator) {
+        $pos = mb_strpos($title, $separator, 0, 'UTF-8');
+        if ($pos !== false && $pos >= 18 && $pos <= $limit) {
+            return rtrim(mb_substr($title, 0, $pos, 'UTF-8'), ' ,.;:—–-');
+        }
+    }
+
+    $cut = mb_substr($title, 0, $limit, 'UTF-8');
+    $space = mb_strrpos($cut, ' ', 0, 'UTF-8');
+    if ($space !== false && $space > 25) {
+        $cut = mb_substr($cut, 0, $space, 'UTF-8');
+    }
+    return rtrim($cut, ' ,.;:—–-');
+}
+
+/**
  * Тема записи по ключевым словам в заголовке и адресе.
  * Порядок важен: сначала узкие темы, «Техника» — всё остальное.
  */
@@ -266,7 +293,7 @@ if ($notFound) {
     $pageDescription = 'Такой страницы нет.';
 } elseif ($post !== null) {
     $plain = trim(preg_replace('/\s+/u', ' ', (string) $post['body']) ?? '');
-    $pageTitle = $post['title'] . ' — блог Интер-техника-Плюс';
+    $pageTitle = ivuSeoTitle((string) $post['title']) . ' — Интер-техника-Плюс';
     $pageDescription = (string) $post['excerpt'] !== ''
         ? mb_substr((string) $post['excerpt'], 0, 160)
         : mb_substr($plain, 0, 160);
