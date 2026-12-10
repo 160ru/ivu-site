@@ -99,11 +99,20 @@ $group = mb_strtolower(trim((string) ($_GET['group'] ?? '')), 'UTF-8');
 // старые адреса разделов, которые объединили
 $legacyGroups = ['display' => 'pc', 'climate' => 'acc'];
 if ($group !== '' && isset($legacyGroups[$group])) {
-    header('Location: https://ivu.ru/kupit.php?group=' . $legacyGroups[$group], true, 301);
+    header('Location: https://ivu.ru/kupit/' . $legacyGroups[$group] . '/', true, 301);
     exit;
 }
+
+// старые адреса вида kupit.php?group=tv → /kupit/tv/
+$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+$isOldAddress = mb_strpos($requestUri, 'kupit.php') !== false;
+if ($isOldAddress) {
+    header('Location: https://ivu.ru/kupit/' . ($group !== '' ? $group . '/' : ''), true, 301);
+    exit;
+}
+
 if ($group !== '' && (!isset($groupTitles[$group]) || empty($byGroup[$group]))) {
-    header('Location: https://ivu.ru/kupit.php', true, 301);
+    header('Location: https://ivu.ru/kupit/', true, 301);
     exit;
 }
 
@@ -150,7 +159,7 @@ if ($group === '') {
         . ', цена и наличие. Доставка по Ивановской области, самовывоз на ул. Степанова, 24. Тел. +7 4932 353070.';
 }
 
-$canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https://ivu.ru/kupit.php';
+$canonical = $group !== '' ? 'https://ivu.ru/kupit/' . $group . '/' : 'https://ivu.ru/kupit/';
 
 $ogImage = 'https://ivu.ru/assets/og.png';
 foreach ($shown as $firstRow) {
@@ -200,6 +209,38 @@ $schema = [
         ],
     ],
 ];
+$faqItems = [
+    [
+        'q' => 'Доставляете ли в другие города Ивановской области?',
+        'a' => 'Да. По Иванову привозим в день заказа или на следующий день, в Шую, Кинешму, '
+            . 'Тейково, Фурманов и другие города области — привозим сами, срок и стоимость уточняем по телефону.',
+    ],
+    [
+        'q' => 'Можно ли купить по безналу с НДС?',
+        'a' => 'Да, для юридических лиц оформляем счёт и договор, прилагаем закрывающие документы, НДС 22 %. '
+            . 'Отдельные позиции продаются без НДС — уточните у менеджера по телефону +7 4932 353070.',
+    ],
+    [
+        'q' => 'Есть ли гарантия на технику?',
+        'a' => 'На новую технику действует гарантия производителя, документы прилагаем. '
+            . 'Б/у товар проверяем при получении и даём гарантию магазина 14 дней.',
+    ],
+    [
+        'q' => 'Что значит «под заказ»?',
+        'a' => 'Это позиции со склада партнёра: привозим за 3–5 дней, предоплата не нужна — '
+            . 'оплата при получении. Наличие подтверждаем по телефону перед заказом.',
+    ],
+];
+
+$schema['@graph'][] = [
+    '@type' => 'FAQPage',
+    'mainEntity' => array_map(static fn(array $item): array => [
+        '@type' => 'Question',
+        'name' => $item['q'],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['a']],
+    ], $faqItems),
+];
+
 ?><!doctype html>
 <html lang="ru">
 <head>
@@ -221,7 +262,7 @@ $schema = [
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121020">
+<link rel="stylesheet" href="/assets/style.css?v=2026121021">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
@@ -257,10 +298,10 @@ $schema = [
   </header>
 
   <nav class="catalog-topics" aria-label="Разделы каталога">
-    <a class="catalog-topic<?= $group === '' ? ' catalog-topic--active' : '' ?>" href="/kupit.php">Все<span class="catalog-topic__count"><?= $totalAll ?></span></a>
+    <a class="catalog-topic<?= $group === '' ? ' catalog-topic--active' : '' ?>" href="/kupit/">Все<span class="catalog-topic__count"><?= $totalAll ?></span></a>
     <?php foreach ($groupTitles as $key => $info): ?>
       <?php if (!empty($byGroup[$key])): ?>
-        <a class="catalog-topic<?= $group === $key ? ' catalog-topic--active' : '' ?>" href="/kupit.php?group=<?= e($key) ?>"><?= e($info['label']) ?><span class="catalog-topic__count"><?= (int) $byGroup[$key] ?></span></a>
+        <a class="catalog-topic<?= $group === $key ? ' catalog-topic--active' : '' ?>" href="/kupit/<?= e($key) ?>/"><?= e($info['label']) ?><span class="catalog-topic__count"><?= (int) $byGroup[$key] ?></span></a>
       <?php endif; ?>
     <?php endforeach; ?>
   </nav>
@@ -268,7 +309,7 @@ $schema = [
   <h2 class="section-title">Ассортимент — <?= $count ?> <?= $modelsWord ?></h2>
 
   <?php if (!$shown): ?>
-    <p class="catalog-empty">В этом разделе пока пусто. <a href="/kupit.php">Все товары</a>.</p>
+    <p class="catalog-empty">В этом разделе пока пусто. <a href="/kupit/">Все товары</a>.</p>
   <?php else: ?>
     <div class="catalog-grid">
       <?php foreach ($shown as $row): ?>
@@ -315,6 +356,17 @@ $schema = [
     или напишите в <a href="https://vk.me/ivu37" target="_blank" rel="noopener nofollow">ВКонтакте</a>.
     Самовывоз: Иваново, ул. Степанова, 24, 1 этаж. Доставка по Ивановской области.
   </p>
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 class="section-title" id="faq-title">Частые вопросы</h2>
+    <dl class="faq-list">
+      <?php foreach ($faqItems as $faq): ?>
+        <div class="faq-item">
+          <dt><?= e($faq['q']) ?></dt>
+          <dd><?= e($faq['a']) ?></dd>
+        </div>
+      <?php endforeach; ?>
+    </dl>
+  </section>
 </main>
 
 <footer class="site-footer">

@@ -498,7 +498,7 @@
     function make(key, label, count) {
       var link = document.createElement("a");
       link.className = "catalog-topic" + (active === key ? " catalog-topic--active" : "");
-      link.href = key ? "kupit.php?group=" + key : "kupit.php";
+      link.href = key ? "kupit/" + key + "/" : "kupit/";
       link.textContent = label;
       link.appendChild(el("span", "catalog-topic__count", String(count)));
       link.addEventListener("click", function (event) {

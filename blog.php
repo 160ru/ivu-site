@@ -341,7 +341,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121020">
+<link rel="stylesheet" href="/assets/style.css?v=2026121021">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -642,9 +642,9 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
             </a>
           <?php endif; ?>
           <p class="post-card__date"><?= e(date('d.m.Y', strtotime((string) $entry['created']))) ?></p>
-          <h2 class="post-card__title">
+          <h3 class="post-card__title">
             <a href="/blog/<?= e($entry['slug']) ?>"><?= e($entry['title']) ?></a>
-          </h2>
+          </h3>
           <?php if ((string) $entry['excerpt'] !== ''): ?>
             <p class="post-card__excerpt"><?= e($entry['excerpt']) ?></p>
           <?php endif; ?>
@@ -668,13 +668,13 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </ul>
     <p>
       Ассортимент:
-      <a href="/kupit.php?group=tv">телевизоры</a>,
-      <a href="/kupit.php?group=nb">ноутбуки</a>,
-      <a href="/kupit.php?group=vac">пылесосы</a>,
-      <a href="/kupit.php?group=watch">часы</a>,
-      <a href="/kupit.php?group=net">сеть и Wi-Fi</a>,
-      <a href="/kupit.php?group=pc">компьютеры и мониторы</a>,
-      <a href="/kupit.php?group=acc">аксессуары</a>.
+      <a href="/kupit/tv/">телевизоры</a>,
+      <a href="/kupit/nb/">ноутбуки</a>,
+      <a href="/kupit/vac/">пылесосы</a>,
+      <a href="/kupit/watch/">часы</a>,
+      <a href="/kupit/net/">сеть и Wi-Fi</a>,
+      <a href="/kupit/pc/">компьютеры и мониторы</a>,
+      <a href="/kupit/acc/">аксессуары</a>.
     </p>
     <p><a class="btn btn--sm" href="/new.html#kupit">Схема проезда и карта</a></p>
   </section>

@@ -1598,6 +1598,13 @@ body.modal-open { overflow: hidden; }
 }
 .assortment a { white-space: nowrap; }
 
+.faq { margin: 40px 0 8px; }
+.faq-list { margin: 0; }
+.faq-item { padding: 14px 0; border-top: 1px solid var(--line); }
+.faq-item:first-child { border-top: 0; }
+.faq-item dt { font-weight: 600; margin-bottom: 6px; }
+.faq-item dd { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
+
 /* Разделы каталога */
 .catalog-topics {
   display: flex;

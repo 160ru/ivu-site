@@ -15,19 +15,18 @@ $dbFile = $base . '/data/catalog.db';
 
 $static = [
     ['loc' => 'https://ivu.ru/',               'file' => 'index.html',      'priority' => '1.0', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/new.html',       'file' => 'new.html',        'priority' => '0.9', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/used.html',      'file' => 'used.html',       'priority' => '0.9', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/blog/',          'file' => 'blog.php',        'priority' => '0.8', 'changefreq' => 'weekly'],
     ['loc' => 'https://ivu.ru/requisites.html','file' => 'requisites.html', 'priority' => '0.5', 'changefreq' => 'yearly'],
     ['loc' => 'https://ivu.ru/privacy.html',   'file' => 'privacy.html',    'priority' => '0.2', 'changefreq' => 'yearly'],
-    ['loc' => 'https://ivu.ru/kupit.php',                        'file' => 'kupit.php', 'priority' => '0.9', 'changefreq' => 'daily'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=tv',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=nb',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=vac',               'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=watch',             'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=net',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=pc',                'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
-    ['loc' => 'https://ivu.ru/kupit.php?group=acc',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],];
+    ['loc' => 'https://ivu.ru/kupit/',                              'file' => 'kupit.php', 'priority' => '0.9', 'changefreq' => 'daily'],
+    ['loc' => 'https://ivu.ru/kupit/tv/',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
+    ['loc' => 'https://ivu.ru/kupit/nb/',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
+    ['loc' => 'https://ivu.ru/kupit/vac/',               'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
+    ['loc' => 'https://ivu.ru/kupit/watch/',             'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
+    ['loc' => 'https://ivu.ru/kupit/net/',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
+    ['loc' => 'https://ivu.ru/kupit/pc/',                'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],
+    ['loc' => 'https://ivu.ru/kupit/acc/',               'file' => 'kupit.php', 'priority' => '0.7', 'changefreq' => 'weekly'],];
 
 $items = [];
 $blogPosts = [];

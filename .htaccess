@@ -51,7 +51,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^blog/rss\.xml$ blog-rss.php [L]
   RewriteRule ^blog/([a-z0-9-]+)/?$ blog.php?slug=$1 [L,QSA]
   # 5. карта сайта генерируется PHP — вместе с товарами
-  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^kupit/?$ kupit.php [L,QSA]
+RewriteRule ^kupit/([a-z]+)/?$ kupit.php?group=$1 [L,QSA]
+
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>
 
 # Сжатие текстовых файлов
