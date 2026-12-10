@@ -246,7 +246,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
     <a class="tovar__crumb-desktop" href="/">Главная</a>
     <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
-    <a class="tovar__crumb-back" href="<?= $item['category'] === 'used' ? '/used.html' : '/kupit.php' ?>">
+    <a class="tovar__crumb-back" href="<?= $item['category'] === 'used' ? '/used.html' : '/kupit/' ?>">
       <?= $item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника' ?>
     </a>
     <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
