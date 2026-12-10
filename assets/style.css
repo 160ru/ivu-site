@@ -2498,6 +2498,24 @@ button.link-question {
   line-height: 1;
 }
 .product__avito { margin-top: 2px; }
+.product--promo {
+  background: var(--paper);
+  border-style: dashed;
+}
+.product--promo .product__body {
+  padding: 22px 20px 20px;
+  gap: 12px;
+}
+.product--promo .product__title {
+  font-size: 19px;
+  line-height: 1.28;
+  -webkit-line-clamp: 3;
+}
+.product--promo .product__desc {
+  font-size: 13.5px;
+  -webkit-line-clamp: 4;
+}
+
 
 /* Ссылка на статью + её название под ней */
 .product__article {

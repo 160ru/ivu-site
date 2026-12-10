@@ -409,12 +409,61 @@
     });
   }
 
+  // Карточка-приглашение в конце сетки: ведёт к следующей странице товаров
+  function promoCard() {
+    var promo = el("article", "product product--promo");
+    var body = el("div", "product__body");
+
+    body.appendChild(el("p", "product__meta",
+      Object.assign(el("span", "product__badge"), { textContent: "Ещё в каталоге" })));
+
+    var title = el("h2", "product__title", "Ещё больше техники с доставкой в Иваново");
+    body.appendChild(title);
+
+    body.appendChild(el("p", "product__desc",
+      "Здесь показана только часть ассортимента: много интересных моделей мы ещё не выложили на сайт. " +
+      "Спросите — подберём и привезём по Иванову и Ивановской области."));
+
+    var footer = el("div", "product__footer");
+    var more = document.createElement("button");
+    more.type = "button";
+    more.className = "btn btn--sm";
+    more.textContent = "Показать ещё товары";
+    more.addEventListener("click", function () {
+      state.page += 1;
+      load(true);
+    });
+    footer.appendChild(more);
+    body.appendChild(footer);
+
+    var ask = document.createElement("a");
+    ask.className = "link-arrow";
+    ask.href = "https://vk.me/ivu37";
+    ask.target = "_blank";
+    ask.rel = "noopener nofollow";
+    ask.textContent = "Спросить в ВК →";
+    body.appendChild(ask);
+
+    promo.appendChild(body);
+    return promo;
+  }
+
+  /** Показывает карточку-приглашение, только если есть следующая страница. */
+  function refreshPromo(pages) {
+    var existing = grid.querySelector(".product--promo");
+    if (existing) existing.remove();
+    if (state.page < pages) {
+      grid.appendChild(promoCard());
+    }
+  }
+
   function updateStatus() {
     if (!state.total) {
       status.textContent = "";
       return;
     }
-    status.textContent = "Показано " + grid.children.length + " из " + state.total;
+    var shownCount = grid.querySelectorAll(".product:not(.product--promo)").length;
+    status.textContent = "Показано " + shownCount + " из " + state.total;
   }
 
   function updateMore(pages) {
@@ -516,6 +565,7 @@
         }
 
         render(items, append);
+        refreshPromo(data.pages || 1);
         updateStatus();
         updateMore(data.pages || 1);
       })
