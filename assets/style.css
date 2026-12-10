@@ -1520,6 +1520,47 @@ body > main { flex: 1 0 auto; }
 .post__back { margin-top: 32px; }
 
 .blog__rss { margin-top: 32px; font-size: var(--fs-sm); }
+
+/* Темы блога */
+.blog-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 26px;
+}
+.blog-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--white);
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.blog-topic:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.blog-topic--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.blog-topic__count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.blog-topic--active .blog-topic__count { color: rgba(255, 255, 255, .7); }
+@media (max-width: 700px) {
+  .blog-topics { gap: 6px; margin-bottom: 20px; }
+  .blog-topic { padding: 6px 12px; font-size: 13px; }
+}
 /* Вторичные ссылки в карточке товара */
 
 /* Шапка: не даём меню наезжать на логотип на средних экранах */

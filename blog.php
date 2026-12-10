@@ -40,6 +40,31 @@ function e($text): string
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Тема записи по ключевым словам в заголовке и адресе.
+ * Порядок важен: сначала узкие темы, «Техника» — всё остальное.
+ */
+function ivuPostTopic(array $post): string
+{
+    $hay = mb_strtolower((string) ($post['title'] ?? '') . ' ' . (string) ($post['slug'] ?? ''), 'UTF-8');
+
+    $rules = [
+        'ai' => ['mac mini', 'macbook', 'локальн', 'нейросет', 'mlx', 'искусственн', ' ии'],
+        'security' => ['dr.web', 'drweb', 'антивирус', 'rudesktop', 'удалённ', 'удаленн', 'devline', 'видеонаблюден', 'безопасн'],
+        'nets' => ['netcraze', 'роутер', 'wi-fi', 'wifi', 'tp-link', 'коммутатор', 'mesh', 'poe', 'giga', 'orbiter', 'ultra'],
+    ];
+
+    foreach ($rules as $topic => $words) {
+        foreach ($words as $word) {
+            if (mb_strpos($hay, $word) !== false) {
+                return $topic;
+            }
+        }
+    }
+    return 'tech';
+}
+
+
 /** Простейшая разметка: пустая строка — новый абзац, «## » — подзаголовок, «- » — пункт списка. */
 function formatBody(string $text): string
 {
@@ -182,6 +207,29 @@ if ($pdo !== null) {
     }
 }
 
+// Темы блога: фильтр по ?topic=<key>
+$topicTitles = [
+    'tech' => 'Техника',
+    'nets' => 'Сети и Wi-Fi',
+    'security' => 'Безопасность',
+    'ai' => 'Локальный ИИ',
+];
+$topicCounts = [];
+if ($posts) {
+    $topicCounts['all'] = count($posts);
+    foreach ($posts as $entry) {
+        $topicKey = ivuPostTopic($entry);
+        $topicCounts[$topicKey] = ($topicCounts[$topicKey] ?? 0) + 1;
+    }
+}
+$activeTopic = mb_strtolower(trim((string) ($_GET['topic'] ?? '')), 'UTF-8');
+if ($activeTopic === '' || !isset($topicTitles[$activeTopic])) {
+    $activeTopic = '';
+}
+if ($activeTopic !== '' && $posts) {
+    $posts = array_values(array_filter($posts, static fn(array $entry): bool => ivuPostTopic($entry) === $activeTopic));
+}
+
 $notFound = ($slug !== '' && $post === null);
 
 if ($notFound) {
@@ -197,6 +245,11 @@ if ($notFound) {
 } else {
     $pageTitle = 'Блог о технике — Интер-техника-Плюс, +7 4932 353070';
     $pageDescription = 'Заметки о технике, сетях, безопасности и локальном ИИ: что стоит учесть при выборе и где обычно переплачивают.';
+    if ($activeTopic !== '') {
+        $pageTitle = $topicTitles[$activeTopic] . ' — блог Интер-техника-Плюс';
+        $pageDescription = 'Записи по теме «' . $topicTitles[$activeTopic]
+            . '»: что стоит учесть при выборе и где обычно переплачивают.';
+    }
 }
 
 $canonical = $post !== null
@@ -228,7 +281,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121007">
+<link rel="stylesheet" href="/assets/style.css?v=2026121008">
 <?php if ($post !== null): ?>
 <script type="application/ld+json">
 {
@@ -472,8 +525,23 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
     </p>
   </header>
 
+  <nav class="blog-topics" aria-label="Темы блога">
+    <a class="blog-topic<?= $activeTopic === '' ? ' blog-topic--active' : '' ?>" href="/blog/">Все<span class="blog-topic__count"><?= (int) ($topicCounts['all'] ?? 0) ?></span></a>
+    <?php foreach ($topicTitles as $topicKey => $topicTitle): ?>
+      <?php if (!empty($topicCounts[$topicKey])): ?>
+        <a class="blog-topic<?= $activeTopic === $topicKey ? ' blog-topic--active' : '' ?>" href="/blog/?topic=<?= e($topicKey) ?>"><?= e($topicTitle) ?><span class="blog-topic__count"><?= (int) $topicCounts[$topicKey] ?></span></a>
+      <?php endif; ?>
+    <?php endforeach; ?>
+  </nav>
+
   <?php if (!$posts): ?>
-    <p class="catalog-empty">Пока пусто. Первая запись появится здесь.</p>
+    <p class="catalog-empty">
+      <?php if ($activeTopic !== ''): ?>
+        В этой теме пока нет записей. <a href="/blog/">Показать все</a>.
+      <?php else: ?>
+        Пока пусто. Первая запись появится здесь.
+      <?php endif; ?>
+    </p>
   <?php else: ?>
     <div class="posts">
       <?php foreach ($posts as $index => $entry): ?>
