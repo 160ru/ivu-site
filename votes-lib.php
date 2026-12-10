@@ -117,19 +117,28 @@ function ivuVoteBlock(string $type, int $id, string $question, array $counts, ?a
     $auth = ivuVotesUserId($user) !== '' ? '1' : '0';
     $h = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 
-    $hint = $auth === '1'
-        ? ($my === 1 ? 'Ваш голос: полезно. Нажмите ещё раз, чтобы снять.' : ($my === -1 ? 'Ваш голос: не полезно. Нажмите ещё раз, чтобы снять.' : 'Голос можно изменить в любой момент.'))
-        : 'Войдите через Яндекс ID — голос сохранится за вами.';
+    if ($auth !== '1') {
+        $hint = 'Оценить можно после входа через Яндекс ID.';
+    } elseif ($my === 1) {
+        $hint = 'Спасибо, отметили. Передумаете — нажмите ещё раз.';
+    } elseif ($my === -1) {
+        $hint = 'Спасибо за оценку. Передумаете — нажмите ещё раз.';
+    } else {
+        $hint = 'Один клик — и голос сохранится в вашем профиле.';
+    }
+
+    $likeLabel = $type === 'item' ? 'Нравится' : 'Полезно';
+    $dislikeLabel = $type === 'item' ? 'Не нравится' : 'Не полезно';
 
     return '<section class="vote" data-vote-block data-type="' . $type . '" data-id="' . $id . '"'
         . ' data-auth="' . $auth . '" data-likes="' . $likes . '" data-dislikes="' . $dislikes . '" data-my="' . $my . '">'
         . '<p class="vote__question">' . $h($question) . '</p>'
         . '<div class="vote__buttons">'
         . '<button class="vote__btn' . ($my === 1 ? ' vote__btn--on' : '') . '" type="button" data-vote-btn="1" aria-pressed="' . ($my === 1 ? 'true' : 'false') . '">'
-        . '<span class="vote__icon" aria-hidden="true">👍</span><span class="vote__label">Полезно</span>'
+        . '<span class="vote__icon" aria-hidden="true">👍</span><span class="vote__label">' . $h($likeLabel) . '</span>'
         . '<span class="vote__count" data-vote-count="1">' . $likes . '</span></button>'
         . '<button class="vote__btn' . ($my === -1 ? ' vote__btn--on' : '') . '" type="button" data-vote-btn="-1" aria-pressed="' . ($my === -1 ? 'true' : 'false') . '">'
-        . '<span class="vote__icon" aria-hidden="true">👎</span><span class="vote__label">Не полезно</span>'
+        . '<span class="vote__icon" aria-hidden="true">👎</span><span class="vote__label">' . $h($dislikeLabel) . '</span>'
         . '<span class="vote__count" data-vote-count="-1">' . $dislikes . '</span></button>'
         . '</div>'
         . '<p class="vote__hint" data-vote-hint>' . $h($hint) . '</p>'

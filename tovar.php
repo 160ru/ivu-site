@@ -300,9 +300,27 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         <div class="tovar__desc"><?= nl2br(e($item['description'])) ?></div>
 
       <?php
+        $ps5Guide = null;
+        foreach ($articles as $guideArticle) {
+            if (mb_stripos((string) $guideArticle['title'], 'PS5') !== false) {
+                $ps5Guide = $guideArticle;
+                break;
+            }
+        }
+      ?>
+      <?php if ($ps5Guide !== null): ?>
+        <aside class="tovar__guide">
+          <p class="tovar__guide-title">Апгрейд до PS5 — всё в одном месте</p>
+          <p>Диски PS4, перенос сохранений, выбор телевизора, аккаунты и оплата собраны в одном разборе:
+            <a href="<?= e($ps5Guide['url']) ?>"><?= e($ps5Guide['title']) ?></a>.
+          </p>
+        </aside>
+      <?php endif; ?>
+
+      <?php
         $voteUserKey = ivuVotesUserId($loggedUser);
         $voteCounts = ivuVotesFor('item', [$id], $voteUserKey)[$id] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
-        echo ivuVoteBlock('item', $id, 'Нравится этот товар?', $voteCounts, $loggedUser);
+        echo ivuVoteBlock('item', $id, 'Понравился товар?', $voteCounts, $loggedUser);
       ?>
       <?php endif; ?>
 
@@ -595,7 +613,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
 <script src="/assets/auth-modal.js?v=2026121024" defer></script>
-<script src="/assets/votes.js?v=2026121024" defer></script>
+<script src="/assets/votes.js?v=2026121027" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 </body>
 </html>

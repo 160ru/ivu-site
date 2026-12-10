@@ -485,7 +485,7 @@ if ($post !== null) {
       $votePostId = (int) $post['id'];
       $voteUserKey = ivuVotesUserId($loggedUser);
       $voteCounts = ivuVotesFor('post', [$votePostId], $voteUserKey)[$votePostId] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
-      echo ivuVoteBlock('post', $votePostId, 'Статья была полезной?', $voteCounts, $loggedUser);
+      echo ivuVoteBlock('post', $votePostId, 'Полезна ли статья?', $voteCounts, $loggedUser);
     ?>
 
     <?php if ($buyItems): ?>
@@ -777,7 +777,7 @@ if ($post !== null) {
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
 <script src="/assets/auth-modal.js?v=2026121024" defer></script>
-<script src="/assets/votes.js?v=2026121024" defer></script>
+<script src="/assets/votes.js?v=2026121027" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 </body>
 </html>

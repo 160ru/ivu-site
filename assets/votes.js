@@ -84,11 +84,11 @@
           my = result.data.counts.my;
           paint();
           if (my === 1) {
-            setHint("Ваш голос: полезно. Спасибо!");
+            setHint("Спасибо, отметили.");
           } else if (my === -1) {
-            setHint("Ваш голос: не полезно. Спасибо, это помогает.");
+            setHint("Спасибо за оценку.");
           } else {
-            setHint("Голос снят.");
+            setHint("Голос убран — можно поставить заново.");
           }
         })
         .catch(function (error) {
