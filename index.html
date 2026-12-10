@@ -32,7 +32,7 @@
   <link rel="preload" href="assets/fonts/inter-cyrillic.woff2?fv=20261206" as="font" type="font/woff2" crossorigin>  
 
   <link rel="preload" href="assets/fonts/inter-tight-cyrillic.woff2?fv=20261206" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=2026121030">
+  <link rel="stylesheet" href="assets/style.css?v=2026121031">
 
   <script type="application/ld+json">
   {
@@ -89,7 +89,7 @@
   "publisher": { "@type": "Organization", "name": "ООО «Интер-техника-Плюс»", "url": "https://ivu.ru/" },
   "potentialAction": {
     "@type": "SearchAction",
-    "target": { "@type": "EntryPoint", "urlTemplate": "https://ivu.ru/kupit.php?q={search_term_string}" },
+    "target": { "@type": "EntryPoint", "urlTemplate": "https://ivu.ru/kupit/?q={search_term_string}" },
     "query-input": "required name=search_term_string"
   }
 }
@@ -196,11 +196,12 @@
         </header>
 
         <div class="cards cards--8">
-          <article class="card">
+          <a class="card card--link" href="new.html">
             <img class="card-cover" src="assets/services/01.svg?v=20261309" alt="" width="320" height="200" loading="lazy">
             <h3>Продажа компьютеров</h3>
             <p>Сборка ПК и серверов под задачу, ноутбуки и комплектующие. Оптом и в розницу.</p>
-          </article>
+            <span class="card__action">Смотреть технику →</span>
+          </a>
           <article class="card">
             <img class="card-cover" src="assets/services/02.svg?v=20261309" alt="" width="320" height="200" loading="lazy">
             <h3>Ремонт и сервис</h3>

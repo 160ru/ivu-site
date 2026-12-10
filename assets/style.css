@@ -1583,6 +1583,26 @@ body.modal-open { overflow: hidden; }
 }
 .tovar__guide p { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
 .tovar__guide p + p { margin-top: 4px; }
+/* Кликабельная карточка компетенций */
+.card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.card--link:hover {
+  border-color: #c6d4e8;
+  box-shadow: 0 10px 24px rgba(16,24,40,.08);
+  transform: translateY(-2px);
+}
+.card__action {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #2f6fd0;
+}
+.card--link:hover .card__action { text-decoration: underline; }
 /* Блок «Купить в Иваново» */
 .tovar__buy {
   margin: 22px 0 0;
