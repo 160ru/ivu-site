@@ -283,9 +283,13 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         <div class="tovar__desc"><?= nl2br(e($item['description'])) ?></div>
       <?php endif; ?>
 
-      <?php foreach ($articles as $article): ?>
-        <p><a class="link-arrow" href="<?= e($article['url']) ?>"><?= e($article['title']) ?> →</a></p>
-      <?php endforeach; ?>
+      <?php if ($articles): ?>
+        <?php foreach ($articles as $article): ?>
+          <p><a class="link-arrow" href="<?= e($article['url']) ?>"><?= e($article['title']) ?> →</a></p>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <p><a class="link-arrow" href="/blog/">Полезные статьи о технике и обслуживании →</a></p>
+      <?php endif; ?>
 
       <?php if ((string) $item['avito'] !== ''): ?>
         <p><a class="link-arrow" href="<?= e($item['avito']) ?>" target="_blank" rel="noopener">Смотреть на Авито →</a></p>
