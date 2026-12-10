@@ -376,7 +376,9 @@
       .then(function (response) { return response.json(); })
       .then(function (auth) {
         var needLogin = auth.configured && !auth.authorized;
-        modal.form.style.display = needLogin ? "none" : "";
+        // форму показываем всегда: вопрос можно задать и без входа,
+        // но у вошедших он публикуется сразу
+        modal.form.style.display = "";
         modal.loginBox.style.display = needLogin ? "block" : "none";
 
         if (needLogin) {
