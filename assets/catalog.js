@@ -109,6 +109,12 @@
 
     body.appendChild(el("p", "product__price", money(item.price)));
 
+    if ((item.likes || 0) + (item.dislikes || 0) > 0) {
+      var cardVotes = el("p", "product__votes");
+      cardVotes.appendChild(el("span", "vote-chip vote-chip--static", "👍 " + (item.likes || 0) + "  👎 " + (item.dislikes || 0)));
+      body.appendChild(cardVotes);
+    }
+
     if (item.desc) body.appendChild(el("p", "product__desc", item.desc));
 
     var articles = item.articles || [];

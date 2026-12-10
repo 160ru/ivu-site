@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
+require_once __DIR__ . '/votes-lib.php';
 
 $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
@@ -130,6 +131,8 @@ if ($searchQuery !== '') {
 }
 
 $count = count($shown);
+
+$cardVotes = ivuVotesFor('item', array_map('intval', array_column($shown, 'id')));
 
 $plural = static function (int $n, string $one, string $few, string $many): string {
     $n10 = $n % 10;
@@ -262,7 +265,7 @@ $schema['@graph'][] = [
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121028">
+<link rel="stylesheet" href="/assets/style.css?v=2026121029">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
@@ -339,6 +342,10 @@ $schema['@graph'][] = [
             <p class="product__meta"><span class="product__badge<?= $sold ? ' product__badge--sold' : ($onOrder ? ' product__badge--order' : '') ?>"><?= e($availability) ?></span></p>
             <h3 class="product__title"><a href="/tovar/<?= (int) $row['id'] ?>"><?= e($row['title']) ?></a></h3>
             <p class="product__price"><?= e(kupitMoney((int) $row['price'])) ?></p>
+            <?php $rowVotes = $cardVotes[(int) $row['id']] ?? ['likes' => 0, 'dislikes' => 0]; ?>
+            <?php if ((int) $rowVotes['likes'] + (int) $rowVotes['dislikes'] > 0): ?>
+              <p class="product__votes"><?= ivuVoteChip('item', (int) $row['id'], $rowVotes) ?></p>
+            <?php endif; ?>
             <?php if (trim((string) $row['teaser']) !== ''): ?>
               <p class="product__desc"><?= e($row['teaser']) ?></p>
             <?php endif; ?>

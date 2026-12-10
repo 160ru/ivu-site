@@ -252,7 +252,7 @@ if ($pdo !== null) {
               });
         }
     } else {
-        $posts = $pdo->query('SELECT slug, title, excerpt, cover, created FROM posts
+        $posts = $pdo->query('SELECT id, slug, title, excerpt, cover, created FROM posts
             WHERE published = 1 ORDER BY created DESC LIMIT 50')->fetchAll();
     }
 }
@@ -356,7 +356,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121028">
+<link rel="stylesheet" href="/assets/style.css?v=2026121029">
 <?php
 // Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
 $postFaq = [];

@@ -1700,6 +1700,8 @@ body.modal-open { overflow: hidden; }
 }
 .vote-chip:hover { border-color: #b9c6da; color: var(--ink); }
 .vote-chip--empty { padding: 3px 10px; }
+.vote-chip--static { margin-left: 0; cursor: default; }
+.product__votes { margin: 6px 0 0; }
 .vote-chip__up, .vote-chip__down { white-space: nowrap; }
 .post__meta-row { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .post__meta-row .vote-chip { margin-left: 0; margin-top: 6px; }

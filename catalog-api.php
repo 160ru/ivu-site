@@ -12,6 +12,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/product-articles.php';
+require_once __DIR__ . '/votes-lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -134,6 +135,7 @@ try {
 
     $photosByItem = [];
     $commentCounts = [];
+    $votesByItem = [];
     $articlesByItem = productArticles($pdo, array_map('intval', array_column($rows, 'id')));
     if ($rows !== []) {
         $ids = array_column($rows, 'id');
@@ -151,6 +153,7 @@ try {
             FROM comments WHERE item_id IN ($placeholders) GROUP BY item_id"
         );
         $commentStmt->execute($ids);
+        $votesByItem = ivuVotesFor('item', array_map('intval', $ids));
         foreach ($commentStmt as $counts) {
             $commentCounts[$counts['item_id']] = $counts;
         }
@@ -187,6 +190,8 @@ try {
             'articles' => $articlesByItem[$row['id']] ?? [],
             'comments' => (int) ($commentCounts[$row['id']]['published'] ?? 0),
             'pending_comments' => (int) ($commentCounts[$row['id']]['pending'] ?? 0),
+            'likes' => (int) ($votesByItem[$row['id']]['likes'] ?? 0),
+            'dislikes' => (int) ($votesByItem[$row['id']]['dislikes'] ?? 0),
         ];
     }
 
