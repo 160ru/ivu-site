@@ -177,22 +177,27 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="/assets/style.css?v=2026121020">
 <?php if (!$notFound): ?>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": <?= json_encode($item['title'], JSON_UNESCAPED_UNICODE) ?>,
-  "description": <?= json_encode($pageDescription, JSON_UNESCAPED_UNICODE) ?>,
-  <?php if ($photos): ?>"image": <?= json_encode('https://ivu.ru' . $uploadUrl . $photos[0], JSON_UNESCAPED_UNICODE) ?>,<?php endif; ?>
-  <?php if ((int) $item['price'] > 0): ?>"offers": {
-    "@type": "Offer",
-    "price": <?= (int) $item['price'] ?>,
-    "priceCurrency": "RUB",
-    "availability": <?= (int) $item['sold'] === 1 ? '"https://schema.org/SoldOut"' : '"https://schema.org/InStock"' ?>,
-    "seller": { "@type": "Organization", "name": "ООО «Интер-техника-Плюс»" }
-  },<?php endif; ?>
-}
-</script>
+<?php
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => (string) $item['title'],
+        'description' => $pageDescription,
+    ];
+    if ($photos) {
+        $productSchema['image'] = 'https://ivu.ru' . $uploadUrl . $photos[0];
+    }
+    if ((int) $item['price'] > 0) {
+        $productSchema['offers'] = [
+            '@type' => 'Offer',
+            'price' => (int) $item['price'],
+            'priceCurrency' => 'RUB',
+            'availability' => (int) $item['sold'] === 1 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+            'seller' => ['@type' => 'Organization', 'name' => 'ООО «Интер-техника-Плюс»'],
+        ];
+    }
+?>
+<script type="application/ld+json"><?= json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endif; ?>
   <script src="/metrika.php" defer></script>
 </head>
@@ -241,7 +246,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
     <a class="tovar__crumb-desktop" href="/">Главная</a>
     <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
-    <a class="tovar__crumb-back" href="<?= $item['category'] === 'used' ? '/used.html' : '/new.html' ?>">
+    <a class="tovar__crumb-back" href="<?= $item['category'] === 'used' ? '/used.html' : '/kupit.php' ?>">
       <?= $item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника' ?>
     </a>
     <span class="tovar__crumb-desktop" aria-hidden="true">/</span>
@@ -543,7 +548,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ivu.ru/" },
-    { "@type": "ListItem", "position": 2, "name": <?= json_encode($item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника', JSON_UNESCAPED_UNICODE) ?>, "item": "https://ivu.ru/<?= $item['category'] === 'used' ? 'used' : 'new' ?>.html" },
+    { "@type": "ListItem", "position": 2, "name": <?= json_encode($item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника', JSON_UNESCAPED_UNICODE) ?>, "item": "https://ivu.ru/<?= $item['category'] === 'used' ? 'used.html' : 'kupit.php' ?>" },
     { "@type": "ListItem", "position": 3, "name": <?= json_encode($item['title'], JSON_UNESCAPED_UNICODE) ?> }
   ]
 }
