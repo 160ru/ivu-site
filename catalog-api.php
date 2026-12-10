@@ -78,7 +78,7 @@ try {
         'watch' => 'Часы',
         'net' => 'Сеть',
         'display' => 'Мониторы',
-        'audio' => 'Наушники',
+        'pc' => 'Компьютеры',
         'acc' => 'Аксессуары',
     ];
     $groupRules = [
@@ -88,7 +88,7 @@ try {
         'watch' => ['часы', 'браслет', 'band'],
         'net' => ['роутер', 'коммутатор', 'wi-fi', 'wifi', 'tp-link', 'netcraze', 'mesh'],
         'display' => ['монитор', 'моноблок'],
-        'audio' => ['наушники'],
+        'pc' => ['компьютер', 'mac mini', 'системный блок'],
     ];
     $groupOf = static function (string $title) use ($groupRules): string {
         $hay = mb_strtolower($title, 'UTF-8');
