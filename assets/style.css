@@ -2394,6 +2394,17 @@ button.link-question {
 @media (max-width: 700px) {
   .product__article-title { font-size: 12.5px; }
 }
+.product__article-excerpt {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  opacity: .85;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 @media (max-width: 700px) {
   .product__body { padding: 14px 14px 16px; gap: 8px; }

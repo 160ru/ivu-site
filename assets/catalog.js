@@ -115,6 +115,9 @@
         articleBlock.appendChild(link);
         if (articles.length === 1) {
           articleBlock.appendChild(el("p", "product__article-title", article.title));
+          if (article.excerpt) {
+            articleBlock.appendChild(el("p", "product__article-excerpt", article.excerpt));
+          }
         }
       });
       body.appendChild(articleBlock);
