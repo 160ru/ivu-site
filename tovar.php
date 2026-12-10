@@ -302,9 +302,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <?php else: ?>
             <div><dt>Гарантия</dt><dd>Гарантия производителя, документы прилагаем</dd></div>
           <?php endif; ?>
-          <?php if (!empty($item['no_vat'])): ?>
-            <div><dt>Оплата</dt><dd>Наличными или картой при получении</dd></div>
-          <?php else: ?>
+          <?php if (empty($item['no_vat'])): ?>
             <div><dt>Оплата</dt><dd>Для юрлиц счёт и договор, закрывающие документы, НДС 22%</dd></div>
           <?php endif; ?>
         </dl>
