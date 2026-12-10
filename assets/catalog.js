@@ -108,17 +108,19 @@
     var articles = item.articles || [];
     if (articles.length) {
       var articleBlock = el("div", "product__article");
-      articles.forEach(function (article) {
-        var link = el("a", "link-arrow", articles.length === 1 ? "Читать статью →" : article.title + " →");
-        link.href = article.url;
-        link.setAttribute("aria-label", "Читать статью: " + article.title);
-        articleBlock.appendChild(link);
-        if (articles.length === 1) {
-          articleBlock.appendChild(el("p", "product__article-title", article.title));
-          if (article.excerpt) {
-            articleBlock.appendChild(el("p", "product__article-excerpt", article.excerpt));
-          }
-        }
+      var mainArticle = articles[0];
+      var link = el("a", "link-arrow", "Читать статью →");
+      link.href = mainArticle.url;
+      link.setAttribute("aria-label", "Читать статью: " + mainArticle.title);
+      articleBlock.appendChild(link);
+      articleBlock.appendChild(el("p", "product__article-title", mainArticle.title));
+      if (mainArticle.excerpt) {
+        articleBlock.appendChild(el("p", "product__article-excerpt", mainArticle.excerpt));
+      }
+      articles.slice(1).forEach(function (extra) {
+        var extraLink = el("a", "link-arrow product__article-extra", extra.title + " →");
+        extraLink.href = extra.url;
+        articleBlock.appendChild(extraLink);
       });
       body.appendChild(articleBlock);
     }
