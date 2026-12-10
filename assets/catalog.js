@@ -106,12 +106,19 @@
     if (item.desc) body.appendChild(el("p", "product__desc", item.desc));
 
     var articles = item.articles || [];
-    articles.forEach(function (article) {
-      var link = el("a", "link-arrow", articles.length === 1 ? "Читать статью →" : article.title + " →");
-      link.href = article.url;
-      link.setAttribute("aria-label", "Читать статью: " + article.title);
-      body.appendChild(link);
-    });
+    if (articles.length) {
+      var articleBlock = el("div", "product__article");
+      articles.forEach(function (article) {
+        var link = el("a", "link-arrow", articles.length === 1 ? "Читать статью →" : article.title + " →");
+        link.href = article.url;
+        link.setAttribute("aria-label", "Читать статью: " + article.title);
+        articleBlock.appendChild(link);
+        if (articles.length === 1) {
+          articleBlock.appendChild(el("p", "product__article-title", article.title));
+        }
+      });
+      body.appendChild(articleBlock);
+    }
 
     var footer = el("div", "product__footer");
 
