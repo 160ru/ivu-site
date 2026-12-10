@@ -262,7 +262,7 @@ $schema['@graph'][] = [
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121023">
+<link rel="stylesheet" href="/assets/style.css?v=2026121024">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
@@ -400,6 +400,6 @@ $schema['@graph'][] = [
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
-<script src="/assets/auth-modal.js?v=2026121022" defer></script>
+<script src="/assets/auth-modal.js?v=2026121024" defer></script>
 </body>
 </html>

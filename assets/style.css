@@ -1618,6 +1618,41 @@ body.modal-open { overflow: hidden; }
 .faq-item dt { font-weight: 600; margin-bottom: 6px; }
 .faq-item dd { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
 
+/* Голосование «полезно / не полезно» */
+.vote {
+  margin: 28px 0 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fbfcfe;
+}
+.vote__question {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.vote__buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.vote__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.vote__btn:hover { border-color: #b9c6da; }
+.vote__btn--on { border-color: #2f6fd0; background: #eef4ff; color: #1f57b0; }
+.vote__btn[disabled] { opacity: .6; cursor: default; }
+.vote__icon { font-size: 1.05rem; line-height: 1; }
+.vote__count { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: .92em; }
+.vote__btn--on .vote__count { color: #1f57b0; }
+.vote__hint { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
 /* Разделы каталога */
 .catalog-topics {
   display: flex;

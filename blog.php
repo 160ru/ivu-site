@@ -11,6 +11,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
+require_once __DIR__ . '/votes-lib.php';
 
 if (isset($_COOKIE[session_name()])) {
     session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
@@ -345,7 +346,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121023">
+<link rel="stylesheet" href="/assets/style.css?v=2026121024">
 <?php
 // Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
 $postFaq = [];
@@ -469,6 +470,13 @@ if ($post !== null) {
     <div class="post__body">
       <?= formatBody((string) $post['body']) ?>
     </div>
+
+    <?php
+      $votePostId = (int) $post['id'];
+      $voteUserKey = ivuVotesUserId($loggedUser);
+      $voteCounts = ivuVotesFor('post', [$votePostId], $voteUserKey)[$votePostId] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
+      echo ivuVoteBlock('post', $votePostId, 'Статья была полезной?', $voteCounts, $loggedUser);
+    ?>
 
     <?php if ($buyItems): ?>
       <section class="post__buy">
@@ -758,7 +766,8 @@ if ($post !== null) {
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
-<script src="/assets/auth-modal.js?v=2026121022" defer></script>
+<script src="/assets/auth-modal.js?v=2026121024" defer></script>
+<script src="/assets/votes.js?v=2026121024" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 </body>
 </html>
