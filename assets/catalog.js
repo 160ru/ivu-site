@@ -366,6 +366,8 @@
     modal.title.textContent = "Вопросы по товару";
     modal.askLink.href = "/tovar/" + item.id + "#comment-form";
     modal.loginLink.href = "/auth.php?action=start&item=" + encodeURIComponent(item.id);
+      modal.loginLink.setAttribute("data-login-open", "");
+      modal.loginLink.setAttribute("data-login-item", String(item.id));
     modal.list.textContent = "";
     modal.list.appendChild(el("p", "modal__empty", "Загружаем…"));
     modal.wrap.classList.add("is-open");
@@ -378,7 +380,7 @@
         modal.loginBox.style.display = needLogin ? "block" : "none";
 
         if (needLogin) {
-          modal.loginText.textContent = "После входа через Яндекс откроется форма вопроса об этом товаре.";
+          modal.loginText.textContent = "Войдите через Яндекс ID — вопрос опубликуется сразу, без проверки модератором.";
         } else if (auth.configured && auth.authorized) {
           modal.nameInput.defaultValue = (auth.user && auth.user.name) || "Пользователь Яндекса";
           modal.nameInput.value = modal.nameInput.defaultValue;

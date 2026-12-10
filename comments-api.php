@@ -208,6 +208,10 @@ try {
     }
 
     $autoApprove = $pdo->query("SELECT value FROM settings WHERE key = 'auto_approve'")->fetchColumn();
+    // Вошедшим через Яндекс ID публикуем сразу: аккаунт подтверждает, что это живой человек.
+    if ($loggedUser !== null) {
+        $autoApprove = '1';
+    }
 
     if ($isPost) {
         $stmt = $pdo->prepare('INSERT INTO post_comments (post_id, parent_id, name, text, contact, created, approved, ip_hash)

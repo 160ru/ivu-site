@@ -1284,6 +1284,37 @@ body > main { flex: 1 0 auto; }
 .modal__login { display: none; padding-top: 16px; border-top: 1px solid var(--line); }
 .modal__login-text { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
 .modal__login .btn { display: inline-flex; }
+/* Вход через Яндекс ID */
+.nav__auth {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+.nav__auth-name { font-weight: 600; color: var(--ink); }
+.nav__auth-link {
+  color: var(--blue);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(48, 96, 160, .35);
+}
+.nav__auth-link:hover { border-bottom-color: currentColor; }
+.modal__text { margin: 0 0 14px; font-size: var(--fs-md); line-height: 1.55; color: var(--ink); }
+.modal__text--muted { font-size: var(--fs-sm); color: var(--ink-soft); }
+.modal__panel .btn { margin-bottom: 14px; }
+body.modal-open { overflow: hidden; }
+.tovar__login-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--blue);
+  cursor: pointer;
+}
+.tovar__login-btn:hover { border-color: var(--blue); }
+.tovar__login-hint { margin-left: 8px; font-size: var(--fs-sm); color: var(--ink-soft); }
 /* ---------- Страница товара ---------- */
 
 .tovar { padding-block: clamp(20px, 3vw, 34px) clamp(40px, 5vw, 64px); }

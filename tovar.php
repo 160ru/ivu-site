@@ -161,7 +161,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121014">
+<link rel="stylesheet" href="/assets/style.css?v=2026121016">
 <?php if (!$notFound): ?>
 <script type="application/ld+json">
 {
@@ -366,9 +366,12 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </div>
 
     <?php if ($loggedUser !== null): ?>
-      <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong></p>
+      <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong> — вопрос опубликуется сразу.</p>
     <?php elseif ($yandexReady): ?>
-      <p class="tovar__login-note"><a href="/auth.php?action=start&amp;item=<?= $id ?>">Войти через Яндекс</a></p>
+      <p class="tovar__login-note">
+        <button class="tovar__login-btn" type="button" data-login-open data-login-item="<?= (int) $id ?>">Войти через Яндекс</button>
+        <span class="tovar__login-hint">после входа вопрос появится сразу, без проверки</span>
+      </p>
     <?php endif; ?>
     <form class="tovar__form" id="comment-form">
       <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
@@ -565,5 +568,6 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
+<script src="/assets/auth-modal.js?v=2026121016" defer></script>
 </body>
 </html>
