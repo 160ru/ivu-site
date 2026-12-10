@@ -52,7 +52,7 @@ function ivuPostTopic(array $post): string
     $rules = [
         'acc' => ['cuktech', 'ugreen', 'дропс', 'наушник', 'зарядн', 'клавиатур', 'мышь'],
         'security' => ['dr.web', 'drweb', 'антивирус', 'rudesktop', 'удалённ', 'удаленн', 'devline', 'видеонаблюден', 'безопасн'],
-        'watch' => ['часы', 'браслет', 'band'],
+        'watch' => ['часы', 'браслет', 'band', 'watch'],
         'vac' => ['пылесос', 'dreame'],
         'tv' => ['телевизор', 'hisense', 'tcl', '98x11', '100ur8s', '116ux', '115qned'],
         'nb' => ['ноутбук', 'macbook', 'matebook', 'katana'],
