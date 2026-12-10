@@ -831,6 +831,10 @@ $pages = max(1, (int) ceil($total / $perPage));
     </form>
   </div>
 
+  <p class="small" style="margin:-6px 0 18px">
+    <a href="/admin/votes.php">Голоса за статьи и товары — кто и что поставил →</a>
+  </p>
+
   <?php if ($message): ?><p class="msg msg--ok"><?= e($message) ?></p><?php endif; ?>
   <?php if ($error): ?><p class="msg msg--err"><?= e($error) ?></p><?php endif; ?>
 
