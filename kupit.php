@@ -95,8 +95,16 @@ if (is_file($dbFile)) {
 }
 
 $group = mb_strtolower(trim((string) ($_GET['group'] ?? '')), 'UTF-8');
-if ($group === '' || !isset($groupTitles[$group]) || empty($byGroup[$group])) {
-    $group = '';
+
+// старые адреса разделов, которые объединили
+$legacyGroups = ['display' => 'pc', 'climate' => 'acc'];
+if ($group !== '' && isset($legacyGroups[$group])) {
+    header('Location: https://ivu.ru/kupit.php?group=' . $legacyGroups[$group], true, 301);
+    exit;
+}
+if ($group !== '' && (!isset($groupTitles[$group]) || empty($byGroup[$group]))) {
+    header('Location: https://ivu.ru/kupit.php', true, 301);
+    exit;
 }
 
 $shown = $group === '' ? $items : array_values(array_filter($items, static fn(array $row): bool => $row['group'] === $group));
