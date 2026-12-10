@@ -275,5 +275,7 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
 </footer>
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
+<script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
+<script src="/assets/auth-modal.js?v=2026121019" defer></script>
 </body>
 </html>
