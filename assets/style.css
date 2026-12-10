@@ -2300,7 +2300,7 @@ body > main { flex: 1 0 auto; }
 
 .product__title {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 17px;
   line-height: 1.32;
   font-weight: 600;
