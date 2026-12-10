@@ -1547,6 +1547,14 @@ body > main { flex: 1 0 auto; }
 .post__buy .tovar__h2 { margin-top: 0; }
 .post__buy p { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
 
+.assortment {
+  margin: 18px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.assortment a { white-space: nowrap; }
+
 /* Разделы каталога */
 .catalog-topics {
   display: flex;

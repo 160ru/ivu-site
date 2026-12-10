@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
-  <link rel="stylesheet" href="assets/style.css?v=2026121010">
+  <link rel="stylesheet" href="assets/style.css?v=2026121012">
   <script src="/metrika.php" defer></script>
 </head>
 <body>
@@ -99,17 +99,75 @@
       Не нашли нужное — подберём и привезём.
       <a href="index.html#contacts">Напишите или позвоните</a>, уточним наличие и срок.
     </p>
-    <nav class="catalog-note" aria-label="Разделы каталога">
-      Разделы:
-      <a href="kupit.php?group=tv">телевизоры</a>,
-      <a href="kupit.php?group=nb">ноутбуки</a>,
-      <a href="kupit.php?group=vac">пылесосы</a>,
-      <a href="kupit.php?group=watch">часы</a>,
-      <a href="kupit.php?group=net">сеть и Wi-Fi</a>,
-      <a href="kupit.php?group=pc">компьютеры</a>,
-      <a href="kupit.php?group=acc">аксессуары</a>.
-      <a href="kupit.php">Купить технику в Иваново</a>.
-    </nav>
+
+    <section class="section" id="kupit" aria-labelledby="kupit-title">
+      <div class="container contacts">
+        <div class="contacts-info">
+          <h2 class="section-title" id="kupit-title">Купить технику в Иваново</h2>
+          <p class="section-lead">
+            Магазин в центре Иванова: приезжайте посмотреть технику вживую или закажите
+            с доставкой по Ивановской области. Цена в Иваново, наличие подтверждаем по телефону.
+          </p>
+
+          <dl class="contact-list">
+            <div>
+              <dt>Адрес</dt>
+              <dd>153000, г. Иваново, ул. Степанова, 24, литер А, пом. 1002<br>
+                <span class="muted">вход с левой стороны здания, 1 этаж</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Телефон</dt>
+              <dd><span class="phone-group"><a href="tel:+74932353070">+7 4932 353070</a></span></dd>
+            </div>
+            <div>
+              <dt>Режим работы</dt>
+              <dd class="sch">
+                <span class="sch__days">Пн–Пт</span>
+                <span class="sch__time">11:00–18:00</span>
+                <span class="sch__off">Сб, Вс — выходные</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Доставка</dt>
+              <dd>По Иванову — в день заказа или на следующий<br>
+                <span class="muted">по Ивановской области — привозим сами, срок и стоимость уточним</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Оплата</dt>
+              <dd>Наличные, карта<br>
+                <span class="muted">для юрлиц — счёт, договор и закрывающие документы, НДС 22 %</span>
+              </dd>
+            </div>
+          </dl>
+
+          <p class="assortment">
+            <strong>Что есть в наличии и под заказ:</strong>
+            <a href="kupit.php?group=tv">телевизоры</a>,
+            <a href="kupit.php?group=nb">ноутбуки</a>,
+            <a href="kupit.php?group=vac">пылесосы</a>,
+            <a href="kupit.php?group=watch">часы и браслеты</a>,
+            <a href="kupit.php?group=net">сетевое оборудование</a>,
+            <a href="kupit.php?group=pc">компьютеры и мониторы</a>,
+            <a href="kupit.php?group=acc">аксессуары</a>.
+          </p>
+        </div>
+
+        <div class="contacts-map">
+          <!-- Карта Яндекса (JS API). Координаты дома: 56.99736, 40.97433 -->
+          <div class="map-embed" id="map" role="application" aria-label="Карта: Иваново, улица Степанова, 24">
+            <noscript>
+              <a class="map-link" href="https://yandex.ru/maps/?text=Иваново%2C%20улица%20Степанова%2C%2024">Открыть карту</a>
+            </noscript>
+          </div>
+          <div class="map-actions">
+            <a class="btn btn--sm" href="https://yandex.ru/maps/?rtext=~56.99736%2C40.97433&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут</a>
+            <a class="btn btn--sm btn--ghost" href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -145,5 +203,6 @@
 <script src="assets/hours.js?v=20261320" defer></script>
   <script src="assets/catalog.js?v=2026121011" defer></script>
 <script src="assets/order.js?v=20261318" defer></script>
+<script src="assets/map.js?v=20261309" defer></script>
 </body>
 </html>

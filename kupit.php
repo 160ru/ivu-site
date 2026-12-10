@@ -138,7 +138,7 @@ if ($group === '') {
         . ', цена и наличие. Доставка по Ивановской области, самовывоз на ул. Степанова, 24. Тел. +7 4932 353070.';
 }
 
-$canonical = 'https://ivu.ru/kupit.php' . ($group !== '' ? '?group=' . $group : '');
+$canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https://ivu.ru/new.html';
 ?><!doctype html>
 <html lang="ru">
 <head>
@@ -151,7 +151,7 @@ $canonical = 'https://ivu.ru/kupit.php' . ($group !== '' ? '?group=' . $group : 
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121011">
+<link rel="stylesheet" href="/assets/style.css?v=2026121012">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
