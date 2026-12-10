@@ -1303,6 +1303,9 @@ body > main { flex: 1 0 auto; }
 .modal__text--muted { font-size: var(--fs-sm); color: var(--ink-soft); }
 .modal__panel .btn { margin-bottom: 14px; }
 body.modal-open { overflow: hidden; }
+@media (max-width: 760px) {
+  iframe[src*="autofill.yandex.ru"] { display: none !important; }
+}
 .tovar__login-btn {
   padding: 7px 14px;
   border: 1px solid var(--line-strong);

@@ -125,6 +125,11 @@
   function initSuggest(auth) {
     if (!auth || auth.authorized || !auth.client_id) return;
     if (!auth.suggest_ready) return; // включается после регистрации Redirect URI в приложении
+
+    // Карточка виджета фиксированной ширины: на телефоне она перекрывает текст,
+    // а в статьях наезжает на заголовок — там показываем только кнопку «Войти».
+    if (window.matchMedia("(max-width: 760px)").matches) return;
+    if (/^\/blog\/./.test(window.location.pathname)) return;
     if (typeof window.YaAuthSuggest === "undefined") return;
 
     window.YaAuthSuggest.init(

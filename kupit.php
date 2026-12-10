@@ -151,7 +151,7 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121016">
+<link rel="stylesheet" href="/assets/style.css?v=2026121020">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
@@ -276,6 +276,6 @@ $canonical = $group !== '' ? 'https://ivu.ru/kupit.php?group=' . $group : 'https
 <script src="/assets/app.js?v=20261310" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
-<script src="/assets/auth-modal.js?v=2026121019" defer></script>
+<script src="/assets/auth-modal.js?v=2026121020" defer></script>
 </body>
 </html>
