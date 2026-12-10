@@ -56,7 +56,51 @@ if ($action === 'me') {
         'authorized' => $user !== null,
         'user' => $user,
         'redirect' => $redirectUri,
+        'client_id' => $clientId,
+        'suggest_redirect' => 'https://ivu.ru/auth-suggest.php',
     ]);
+}
+
+// Мгновенный вход: виджет Яндекса присылает OAuth-токен, по нему получаем профиль.
+if ($action === 'suggest') {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        jsonOut(['error' => 'метод не поддерживается'], 405);
+    }
+    $rawPayload = (string) file_get_contents('php://input');
+    $payloadData = json_decode($rawPayload, true);
+    $tokenValue = is_array($payloadData) ? trim((string) ($payloadData['token'] ?? '')) : '';
+    if ($tokenValue === '') {
+        jsonOut(['error' => 'Нет токена'], 400);
+    }
+
+    $suggestProfile = fetchProfile($tokenValue);
+    if ($suggestProfile === null) {
+        jsonOut(['error' => 'Не удалось получить профиль'], 502);
+    }
+
+    $suggestLogin = mb_strtolower(trim((string) ($suggestProfile['login'] ?? '')));
+    $suggestEmail = mb_strtolower(trim((string) ($suggestProfile['default_email'] ?? '')));
+    $suggestName = 'Пользователь Яндекса';
+    foreach ([$suggestProfile['display_name'] ?? '', $suggestProfile['real_name'] ?? '', $suggestLogin] as $candidate) {
+        $candidate = trim(strip_tags((string) $candidate));
+        if (mb_strlen($candidate) >= 2) {
+            $suggestName = $candidate;
+            break;
+        }
+    }
+
+    if (($_SESSION['auth_via'] ?? '') === 'yandex') {
+        unset($_SESSION['auth'], $_SESSION['auth_via']);
+    }
+    session_regenerate_id(true);
+    $_SESSION['yandex'] = [
+        'id' => (string) ($suggestProfile['id'] ?? ''),
+        'login' => $suggestLogin,
+        'name' => $suggestName,
+        'email' => $suggestEmail,
+    ];
+
+    jsonOut(['ok' => true, 'user' => $_SESSION['yandex']]);
 }
 
 if ($action === 'logout') {
