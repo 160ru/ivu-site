@@ -548,7 +548,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ivu.ru/" },
-    { "@type": "ListItem", "position": 2, "name": <?= json_encode($item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника', JSON_UNESCAPED_UNICODE) ?>, "item": "https://ivu.ru/<?= $item['category'] === 'used' ? 'used.html' : 'kupit.php' ?>" },
+    { "@type": "ListItem", "position": 2, "name": <?= json_encode($item['category'] === 'used' ? 'Барахолка' : 'Новая интересная техника', JSON_UNESCAPED_UNICODE) ?>, "item": "https://ivu.ru/<?= $item['category'] === 'used' ? 'used.html' : 'kupit/' ?>" },
     { "@type": "ListItem", "position": 3, "name": <?= json_encode($item['title'], JSON_UNESCAPED_UNICODE) ?> }
   ]
 }
