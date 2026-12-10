@@ -356,7 +356,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121026">
+<link rel="stylesheet" href="/assets/style.css?v=2026121028">
 <?php
 // Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
 $postFaq = [];
@@ -467,7 +467,13 @@ if ($post !== null) {
         <span class="post__updated">обновлено <?= e(date('d.m.Y', strtotime($updatedAt))) ?></span>
       <?php endif; ?>
     </p>
-    <h1 class="post__title"><?= e($post['title']) ?></h1>
+    <?php
+      $headerVoteCounts = ivuVotesFor('post', [(int) $post['id']], ivuVotesUserId($loggedUser))[(int) $post['id']] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
+    ?>
+    <div class="post__meta-row">
+      <h1 class="post__title"><?= e($post['title']) ?></h1>
+      <?= ivuVoteChip('post', (int) $post['id'], $headerVoteCounts) ?>
+    </div>
 
     <?php if ((string) $post['cover'] !== ''): ?>
       <?php $coverLite = $blogWebp((string) $post['cover']); ?>
@@ -689,6 +695,9 @@ if ($post !== null) {
       <?php endif; ?>
     </p>
   <?php else: ?>
+    <?php
+      $listVotes = ivuVotesFor('post', array_map(static fn(array $entry): int => (int) $entry['id'], $posts), ivuVotesUserId($loggedUser));
+    ?>
     <div class="posts">
       <?php foreach ($posts as $index => $entry): ?>
         <article class="post-card<?= $index === 0 ? ' post-card--wide' : '' ?>">
@@ -703,7 +712,15 @@ if ($post !== null) {
               </picture>
             </a>
           <?php endif; ?>
-          <p class="post-card__date"><?= e(date('d.m.Y', strtotime((string) $entry['created']))) ?></p>
+                    <p class="post-card__date">
+            <?= e(date('d.m.Y', strtotime((string) $entry['created']))) ?>
+            <?php
+              $cardVotes = $listVotes[(int) $entry['id']] ?? ['likes' => 0, 'dislikes' => 0];
+              if ((int) $cardVotes['likes'] + (int) $cardVotes['dislikes'] > 0) {
+                  echo ivuVoteChip('post', (int) $entry['id'], $cardVotes);
+              }
+            ?>
+          </p>
           <h3 class="post-card__title">
             <a href="/blog/<?= e($entry['slug']) ?>"><?= e($entry['title']) ?></a>
           </h3>

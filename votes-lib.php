@@ -130,7 +130,7 @@ function ivuVoteBlock(string $type, int $id, string $question, array $counts, ?a
     $likeLabel = $type === 'item' ? 'Нравится' : 'Полезно';
     $dislikeLabel = $type === 'item' ? 'Не нравится' : 'Не полезно';
 
-    return '<section class="vote" data-vote-block data-type="' . $type . '" data-id="' . $id . '"'
+    return '<section class="vote" id="vote" data-vote-block data-type="' . $type . '" data-id="' . $id . '"'
         . ' data-auth="' . $auth . '" data-likes="' . $likes . '" data-dislikes="' . $dislikes . '" data-my="' . $my . '">'
         . '<p class="vote__question">' . $h($question) . '</p>'
         . '<div class="vote__buttons">'
@@ -143,4 +143,21 @@ function ivuVoteBlock(string $type, int $id, string $question, array $counts, ?a
         . '</div>'
         . '<p class="vote__hint" data-vote-hint>' . $h($hint) . '</p>'
         . '</section>';
+}
+
+/** Компактный счётчик для шапки статьи или карточки товара. */
+function ivuVoteChip(string $type, int $id, array $counts): string
+{
+    $likes = (int) ($counts['likes'] ?? 0);
+    $dislikes = (int) ($counts['dislikes'] ?? 0);
+    $total = $likes + $dislikes;
+
+    if ($total === 0) {
+        return '<a class="vote-chip vote-chip--empty" href="#vote">Оценить</a>';
+    }
+
+    return '<a class="vote-chip" href="#vote" aria-label="Оценки: полезно ' . $likes . ', не полезно ' . $dislikes . '">'
+        . '<span class="vote-chip__up">👍 ' . $likes . '</span>'
+        . '<span class="vote-chip__down">👎 ' . $dislikes . '</span>'
+        . '</a>';
 }

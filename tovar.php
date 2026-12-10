@@ -176,7 +176,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121026">
+<link rel="stylesheet" href="/assets/style.css?v=2026121028">
 <?php if (!$notFound): ?>
 <?php
     $productSchema = [
@@ -286,6 +286,10 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <?php if ($item['condition'] !== ''): ?><span><?= e($item['condition']) ?></span><?php endif; ?>
           <?php if (!$onOrder && !$inStock && $shownDate !== ''): ?><span><?= e($shownDate) ?></span><?php endif; ?>
         </p>
+        <?php
+          $cardVoteCounts = ivuVotesFor('item', [$id], ivuVotesUserId($loggedUser))[$id] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
+        ?>
+        <p class="tovar__votes"><?= ivuVoteChip('item', $id, $cardVoteCounts) ?></p>
         <?php if (!$sold): ?>
           <p class="tovar__pickup"><strong>Самовывоз:</strong> Иваново, ул. Степанова, 24, 1 этаж</p>
           <div class="tovar__actions">
