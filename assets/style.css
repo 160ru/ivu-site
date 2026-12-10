@@ -2380,6 +2380,8 @@ button.link-question {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 .product__article-title {
   margin: 0;
