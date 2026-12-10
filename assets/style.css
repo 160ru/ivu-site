@@ -1633,6 +1633,37 @@ body.modal-open { overflow: hidden; }
 .faq-item dt { font-weight: 600; margin-bottom: 6px; }
 .faq-item dd { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
 
+/* Предложение цены на барахолке */
+.offer {
+  margin: 24px 0 10px;
+  padding: 20px 22px;
+  border: 1px solid #e6dccb;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffaf2 0%, #fdf4e6 100%);
+}
+.offer__title { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; }
+.offer__best { margin: 0 0 6px; font-size: 1rem; }
+.offer__best strong { font-size: 1.1rem; }
+.offer__best--empty { color: var(--ink-soft); }
+.offer__hint { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.offer__form { margin-top: 14px; }
+.offer__row { margin: 0 0 10px; }
+.offer__row label { display: block; font-size: var(--fs-sm); color: var(--ink-soft); }
+.offer__row input, .offer__row textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+.offer__row input:focus, .offer__row textarea:focus { outline: 2px solid #2f6fd0; outline-offset: 1px; }
+.offer__hp { position: absolute; left: -9999px; height: 1px; overflow: hidden; }
+.offer__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.offer__status { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+.offer__status--err { color: #b42318; }
+.product__offer { margin: 6px 0 0; font-size: var(--fs-sm); color: #8a6d3b; font-weight: 600; }
 /* Голосование «полезно / не полезно» */
 .vote {
   margin: 30px 0 10px;

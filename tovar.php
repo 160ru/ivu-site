@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/product-articles.php';
 require_once __DIR__ . '/votes-lib.php';
+require_once __DIR__ . '/offers-lib.php';
 
 if (isset($_COOKIE[session_name()])) {
     session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
@@ -176,7 +177,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121029">
+<link rel="stylesheet" href="/assets/style.css?v=2026121030">
 <?php if (!$notFound): ?>
 <?php
     $productSchema = [
@@ -326,6 +327,13 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         $voteCounts = ivuVotesFor('item', [$id], $voteUserKey)[$id] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
         echo ivuVoteBlock('item', $id, 'Понравился товар?', $voteCounts, $loggedUser);
       ?>
+
+      <?php if (($item['category'] ?? '') === 'used'): ?>
+        <?php
+          $offerStats = ivuOffersFor([$id])[$id] ?? ['max' => 0, 'count' => 0];
+          echo ivuOfferBlock($id, (int) $item['price'], $offerStats, (int) $item['sold'] === 1);
+        ?>
+      <?php endif; ?>
       <?php endif; ?>
 
       <section class="tovar__buy">
@@ -618,6 +626,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <script src="/assets/order.js?v=20261318" defer></script>
 <script src="/assets/auth-modal.js?v=2026121024" defer></script>
 <script src="/assets/votes.js?v=2026121027" defer></script>
+<script src="/assets/offers.js?v=2026121030" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 </body>
 </html>

@@ -773,7 +773,7 @@ $pages = max(1, (int) ceil($total / $perPage));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Каталог — панель</title>
-<link rel="stylesheet" href="/assets/style.css?v=2026121029">
+<link rel="stylesheet" href="/assets/style.css?v=2026121030">
 <style>
   .admin { max-width: 1000px; margin-inline: auto; padding: 32px 20px 64px; }
   .admin fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 18px; }
@@ -832,7 +832,7 @@ $pages = max(1, (int) ceil($total / $perPage));
   </div>
 
   <p class="small" style="margin:-6px 0 18px">
-    <a href="/admin/votes.php">Голоса за статьи и товары — кто и что поставил →</a>
+    <a href="/admin/votes.php">Голоса за статьи и товары — кто и что поставил →</a> · <a href="/admin/offers.php">Предложения цены по барахолке →</a>
   </p>
 
   <?php if ($message): ?><p class="msg msg--ok"><?= e($message) ?></p><?php endif; ?>

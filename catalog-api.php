@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/product-articles.php';
 require_once __DIR__ . '/votes-lib.php';
+require_once __DIR__ . '/offers-lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -136,6 +137,7 @@ try {
     $photosByItem = [];
     $commentCounts = [];
     $votesByItem = [];
+    $offersByItem = [];
     $articlesByItem = productArticles($pdo, array_map('intval', array_column($rows, 'id')));
     if ($rows !== []) {
         $ids = array_column($rows, 'id');
@@ -154,6 +156,7 @@ try {
         );
         $commentStmt->execute($ids);
         $votesByItem = ivuVotesFor('item', array_map('intval', $ids));
+        $offersByItem = ivuOffersFor(array_map('intval', $ids));
         foreach ($commentStmt as $counts) {
             $commentCounts[$counts['item_id']] = $counts;
         }
@@ -192,6 +195,8 @@ try {
             'pending_comments' => (int) ($commentCounts[$row['id']]['pending'] ?? 0),
             'likes' => (int) ($votesByItem[$row['id']]['likes'] ?? 0),
             'dislikes' => (int) ($votesByItem[$row['id']]['dislikes'] ?? 0),
+            'best_offer' => (int) ($offersByItem[$row['id']]['max'] ?? 0),
+            'offers_count' => (int) ($offersByItem[$row['id']]['count'] ?? 0),
         ];
     }
 

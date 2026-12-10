@@ -115,6 +115,10 @@
       body.appendChild(cardVotes);
     }
 
+    if (item.best_offer > 0) {
+      body.appendChild(el("p", "product__offer", "Лучшее предложение: " + money(item.best_offer)));
+    }
+
     if (item.desc) body.appendChild(el("p", "product__desc", item.desc));
 
     var articles = item.articles || [];
