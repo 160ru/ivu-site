@@ -38,7 +38,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
   <channel>
     <title>Блог — Интер-техника-Плюс</title>
     <link>https://ivu.ru/blog/</link>
-    <description>Заметки о технике, 1С и безопасности. Иваново.</description>
+    <description>Заметки о технике, сетях, безопасности и локальном ИИ. Иваново.</description>
     <language>ru</language>
     <lastBuildDate><?= date(DATE_RSS) ?></lastBuildDate>
 <?php foreach ($posts as $post): ?>
