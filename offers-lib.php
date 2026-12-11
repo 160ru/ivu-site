@@ -17,7 +17,13 @@ function ivuOffersDb(): PDO
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $pdo->exec('CREATE TABLE IF NOT EXISTS item_offers (
+        $pdo->exec('PRAGMA busy_timeout = 5000');
+        $hasTable = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'item_offers'")->fetchColumn();
+        if ($hasTable) {
+            return $pdo;
+        }
+        try {
+            $pdo->exec('CREATE TABLE IF NOT EXISTS item_offers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             item_id INTEGER NOT NULL,
             amount INTEGER NOT NULL,
@@ -29,7 +35,10 @@ function ivuOffersDb(): PDO
             ip_hash TEXT NOT NULL DEFAULT "",
             status TEXT NOT NULL DEFAULT "new"
         )');
-        $pdo->exec('CREATE INDEX IF NOT EXISTS item_offers_item ON item_offers (item_id, amount DESC)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS item_offers_item ON item_offers (item_id, amount DESC)');
+        } catch (Throwable $error) {
+            // вторую таблицу создаёт параллельный запрос — это не повод падать
+        }
     }
     return $pdo;
 }

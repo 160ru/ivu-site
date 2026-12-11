@@ -696,7 +696,7 @@ if ($post !== null) {
     </p>
   <?php else: ?>
     <?php
-      $listVotes = ivuVotesFor('post', array_map(static fn(array $entry): int => (int) $entry['id'], $posts), ivuVotesUserId($loggedUser));
+      $listVotes = ivuVotesFor('post', array_map(static fn(array $entry): int => (int) ($entry['id'] ?? 0), $posts), ivuVotesUserId($loggedUser));
     ?>
     <div class="posts">
       <?php foreach ($posts as $index => $entry): ?>
@@ -715,8 +715,8 @@ if ($post !== null) {
                     <p class="post-card__date">
             <?= e(date('d.m.Y', strtotime((string) $entry['created']))) ?>
             <?php
-              $cardVotes = $listVotes[(int) $entry['id']] ?? ['likes' => 0, 'dislikes' => 0];
-              if ((int) $cardVotes['likes'] + (int) $cardVotes['dislikes'] > 0) {
+              $cardVotes = $listVotes[(int) ($entry['id'] ?? 0)] ?? ['likes' => 0, 'dislikes' => 0];
+              if ((int) $cardVotes['likes'] + (int) $cardVotes['dislikes'] > 0 && (int) ($entry['id'] ?? 0) > 0) {
                   echo ivuVoteChip('post', (int) $entry['id'], $cardVotes);
               }
             ?>
