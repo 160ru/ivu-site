@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/product-articles.php';
+require_once __DIR__ . '/product-comments.php';
 require_once __DIR__ . '/votes-lib.php';
 require_once __DIR__ . '/offers-lib.php';
 
@@ -93,28 +94,7 @@ if ($item !== null) {
     unset($rel);
 }
 
-            $stmt = $pdo->prepare('SELECT id, name, text, created, answer, parent_id, is_staff FROM comments
-                WHERE item_id = :id AND approved = 1 ORDER BY created ASC LIMIT 100');
-            $stmt->execute([':id' => $id]);
-
-              // собираем переписку: сообщения группируются по первому вопросу
-              $byId = [];
-              foreach ($comments as $c) { $byId[(int) $c['id']] = $c; }
-              $rootOf = [];
-              foreach ($comments as $c) {
-                  $cursor = $c; $guard = 0;
-                  while ((int) $cursor['parent_id'] > 0 && isset($byId[(int) $cursor['parent_id']]) && $guard < 10) {
-                      $cursor = $byId[(int) $cursor['parent_id']]; $guard++;
-                  }
-                  $rootOf[(int) $c['id']] = [$cursor['created'], (int) $cursor['id']];
-              }
-              usort($comments, static function ($a, $b) use ($rootOf) {
-                  $ra = $rootOf[(int) $a['id']]; $rb = $rootOf[(int) $b['id']];
-                  if ($ra[0] !== $rb[0]) { return strcmp($ra[0], $rb[0]); }
-                  if ($ra[1] !== $rb[1]) { return $ra[1] <=> $rb[1]; }
-                  return strcmp((string) $a['created'], (string) $b['created']);
-              });
-            $comments = $stmt->fetchAll();
+            $comments = productComments($pdo, $id);
         }
     } catch (Throwable $error) {
         $item = null;

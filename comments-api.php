@@ -13,6 +13,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
+require_once __DIR__ . '/product-comments.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -104,18 +105,17 @@ try {
             $stmt = $pdo->prepare('SELECT id, name, text, created, parent_id, is_staff FROM post_comments
                 WHERE post_id = :id AND approved = 1 ORDER BY created ASC LIMIT 200');
             $stmt->execute([':id' => $postId]);
+            $comments = $stmt->fetchAll();
         } else {
             $item = (int) ($_GET['item'] ?? 0);
             if ($item <= 0) {
                 out(['error' => 'нет товара'], 400);
             }
-            $stmt = $pdo->prepare('SELECT id, name, text, created, parent_id, is_staff FROM comments
-                WHERE item_id = :id AND approved = 1 ORDER BY created ASC LIMIT 100');
-            $stmt->execute([':id' => $item]);
+            $comments = productComments($pdo, $item);
         }
 
         $items = [];
-        foreach ($stmt->fetchAll() as $row) {
+        foreach ($comments as $row) {
             $items[] = [
                 'name' => $row['name'],
                 'text' => $row['text'],
