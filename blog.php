@@ -401,8 +401,8 @@ if ($post !== null) {
         if (preg_match_all('/^-\s+\*\*(.+?)\*\*\s+—\s+(.+)$/mu', $faqSlice, $faqMatches, PREG_SET_ORDER)) {
             foreach ($faqMatches as $faqMatch) {
                 $postFaq[] = [
-                    'q' => trim($faqMatch[1]),
-                    'a' => trim($faqMatch[2]),
+                    'q' => trim(str_replace('**', '', $faqMatch[1])),
+                    'a' => trim(str_replace('**', '', $faqMatch[2])),
                 ];
             }
         }
