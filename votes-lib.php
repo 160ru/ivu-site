@@ -146,17 +146,18 @@ function ivuVoteBlock(string $type, int $id, string $question, array $counts, ?a
 }
 
 /** Компактный счётчик для шапки статьи или карточки товара. */
-function ivuVoteChip(string $type, int $id, array $counts): string
+function ivuVoteChip(array $counts, string $href = '#vote'): string
 {
     $likes = (int) ($counts['likes'] ?? 0);
     $dislikes = (int) ($counts['dislikes'] ?? 0);
     $total = $likes + $dislikes;
+    $url = htmlspecialchars($href, ENT_QUOTES, 'UTF-8');
 
     if ($total === 0) {
-        return '<a class="vote-chip vote-chip--empty" href="#vote">Оценить</a>';
+        return '<a class="vote-chip vote-chip--empty" href="' . $url . '">Оценить</a>';
     }
 
-    return '<a class="vote-chip" href="#vote" aria-label="Оценки: полезно ' . $likes . ', не полезно ' . $dislikes . '">'
+    return '<a class="vote-chip" href="' . $url . '">'
         . '<span class="vote-chip__up">👍 ' . $likes . '</span>'
         . '<span class="vote-chip__down">👎 ' . $dislikes . '</span>'
         . '</a>';

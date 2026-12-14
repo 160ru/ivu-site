@@ -344,7 +344,7 @@ $schema['@graph'][] = [
             <p class="product__price"><?= e(kupitMoney((int) $row['price'])) ?></p>
             <?php $rowVotes = $cardVotes[(int) $row['id']] ?? ['likes' => 0, 'dislikes' => 0]; ?>
             <?php if ((int) $rowVotes['likes'] + (int) $rowVotes['dislikes'] > 0): ?>
-              <p class="product__votes"><?= ivuVoteChip('item', (int) $row['id'], $rowVotes) ?></p>
+              <p class="product__votes"><?= ivuVoteChip($rowVotes, '/tovar/' . (int) $row['id'] . '#vote') ?></p>
             <?php endif; ?>
             <?php if (trim((string) $row['teaser']) !== ''): ?>
               <p class="product__desc"><?= e($row['teaser']) ?></p>

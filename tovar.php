@@ -247,7 +247,10 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <div class="tovar__thumbs">
             <?php foreach ($photos as $index => $photo): ?>
               <?php $thumbLite = $webpOf($photo); $thumbCard = $webpOf($photo, 'card'); ?>
-                <button type="button" class="tovar__thumb<?= $index === 0 ? ' is-active' : '' ?>" data-src="<?= e($uploadUrl . ($thumbLite !== '' ? $thumbLite : $photo)) ?>">
+                <button type="button" class="tovar__thumb<?= $index === 0 ? ' is-active' : '' ?>"
+                  aria-label="Фото <?= $index + 1 ?> из <?= count($photos) ?>" aria-controls="tovar-main"
+                  aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>"
+                  data-src="<?= e($uploadUrl . ($thumbLite !== '' ? $thumbLite : $photo)) ?>">
                   <img src="<?= e($uploadUrl . ($thumbCard !== '' ? $thumbCard : $photo)) ?>" alt="" loading="lazy">
                 </button>
             <?php endforeach; ?>
@@ -270,7 +273,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
         <?php
           $cardVoteCounts = ivuVotesFor('item', [$id], ivuVotesUserId($loggedUser))[$id] ?? ['likes' => 0, 'dislikes' => 0, 'my' => 0];
         ?>
-        <p class="tovar__votes"><?= ivuVoteChip('item', $id, $cardVoteCounts) ?></p>
+        <p class="tovar__votes"><?= ivuVoteChip($cardVoteCounts) ?></p>
         <?php if (!$sold): ?>
           <p class="tovar__pickup"><strong>Самовывоз:</strong> Иваново, ул. Степанова, 24, 1 этаж</p>
           <div class="tovar__actions">
@@ -410,7 +413,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       </p>
     <?php endif; ?>
     <form class="tovar__form" id="comment-form">
-      <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
+      <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="parent" value="0">
       <p class="tovar__reply-to" id="reply-to" hidden>
         Отвечаете на сообщение <strong id="reply-to-name"></strong>
@@ -461,12 +464,16 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
   <script>
   (function () {
     var main = document.getElementById("tovar-main");
-    document.querySelectorAll(".tovar__thumb").forEach(function (button) {
+    var thumbnails = document.querySelectorAll(".tovar__thumb");
+    thumbnails.forEach(function (button) {
       button.addEventListener("click", function () {
         if (!main) return;
         main.src = button.getAttribute("data-src");
-        document.querySelectorAll(".tovar__thumb").forEach(function (b) { b.classList.remove("is-active"); });
-        button.classList.add("is-active");
+        thumbnails.forEach(function (thumbnail) {
+          var active = thumbnail === button;
+          thumbnail.classList.toggle("is-active", active);
+          thumbnail.setAttribute("aria-pressed", String(active));
+        });
       });
     });
 

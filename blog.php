@@ -472,7 +472,7 @@ if ($post !== null) {
     ?>
     <div class="post__meta-row">
       <h1 class="post__title"><?= e($post['title']) ?></h1>
-      <?= ivuVoteChip('post', (int) $post['id'], $headerVoteCounts) ?>
+      <?= ivuVoteChip($headerVoteCounts) ?>
     </div>
 
     <?php if ((string) $post['cover'] !== ''): ?>
@@ -556,7 +556,7 @@ if ($post !== null) {
         <p class="tovar__login-note">Вы вошли как <strong><?= e($loggedUser['name'] ?? '') ?></strong></p>
       <?php endif; ?>
       <form class="tovar__form" id="post-comment-form">
-        <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off">
+        <input type="text" name="hp" class="tovar__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="parent" value="0">
         <p class="tovar__reply-to" id="reply-to" hidden>
           Отвечаете на сообщение <strong id="reply-to-name"></strong>
@@ -703,7 +703,7 @@ if ($post !== null) {
         <article class="post-card<?= $index === 0 ? ' post-card--wide' : '' ?>">
           <?php if ((string) $entry['cover'] !== ''): ?>
             <?php $cardCover = $blogWebp((string) $entry['cover'], 'card'); ?>
-            <a class="post-card__media" href="/blog/<?= e($entry['slug']) ?>">
+            <a class="post-card__media" href="/blog/<?= e($entry['slug']) ?>" aria-label="<?= e($entry['title']) ?>">
               <picture>
                 <?php if ($cardCover !== ''): ?>
                   <source srcset="<?= e($uploadUrl . $cardCover) ?>" type="image/webp">
@@ -717,7 +717,7 @@ if ($post !== null) {
             <?php
               $cardVotes = $listVotes[(int) ($entry['id'] ?? 0)] ?? ['likes' => 0, 'dislikes' => 0];
               if ((int) $cardVotes['likes'] + (int) $cardVotes['dislikes'] > 0 && (int) ($entry['id'] ?? 0) > 0) {
-                  echo ivuVoteChip('post', (int) $entry['id'], $cardVotes);
+                  echo ivuVoteChip($cardVotes, '/blog/' . rawurlencode($entry['slug']) . '#vote');
               }
             ?>
           </p>

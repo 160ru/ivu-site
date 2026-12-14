@@ -226,6 +226,7 @@
     hp.className = "modal__hp";
     hp.tabIndex = -1;
     hp.autocomplete = "off";
+    hp.setAttribute("aria-hidden", "true");
     form.appendChild(hp);
 
     var nameLabel = el("label", "modal__label");
