@@ -2794,6 +2794,7 @@ button.link-question {
   inset: 0;
   z-index: 1;
 }
+.product__votes > a,
 .product__footer,
 .product__avito {
   position: relative;
