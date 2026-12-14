@@ -1562,6 +1562,11 @@ body.modal-open { overflow: hidden; }
   letter-spacing: -.005em;
 }
 .post__body h2 { margin: 1.8em 0 .7em; font-family: var(--font-display); font-size: clamp(1.35rem, 1.6vw, 1.6rem); font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
+/* Текст статьи по обоим краям — только на широких экранах, с автопереносами */
+@media (min-width: 1000px) {
+  .post__body p,
+  .post__body li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+}
 .post__body ul { margin: 0 0 1.1em; padding-left: 1.2em; }
 .post__body li { margin-bottom: .4em; }
 .post__back { margin-top: 32px; }
