@@ -101,6 +101,33 @@ function ivuPostTopic(array $post): string
 }
 
 
+/** Оглавление статьи: собирается из H2 тем же разбиением, что и formatBody. */
+function ivuPostToc(string $text): string
+{
+    $text = str_replace(["\r\n", "\r"], "\n", trim($text));
+    if ($text === '') {
+        return '';
+    }
+    $blocks = preg_split('/\n{2,}/', $text) ?: [];
+    $items = [];
+    $n = 0;
+    foreach ($blocks as $block) {
+        $block = trim($block);
+        if (strpos($block, '## ') !== 0) {
+            continue;
+        }
+        $n++;
+        $items[] = '<li><a href="#h2-' . $n . '">' . e(mb_substr($block, 3)) . '</a></li>';
+    }
+    if (count($items) < 3) {
+        return '';
+    }
+    return '<nav class="post__toc" aria-label="Содержание статьи">'
+        . '<p class="post__toc-title">Содержание</p>'
+        . '<ol>' . implode('', $items) . '</ol>'
+        . '</nav>';
+}
+
 /** Простейшая разметка: пустая строка — новый абзац, «## » — подзаголовок, «- » — пункт списка. */
 function formatBody(string $text): string
 {
@@ -111,6 +138,7 @@ function formatBody(string $text): string
     $blocks = preg_split('/\n{2,}/', $text) ?: [];
     $html = '';
     $figureCount = 0;
+    $h2Count = 0;
     foreach ($blocks as $blockIndex => $block) {
         $block = trim($block);
         if ($block === '') {
@@ -121,7 +149,8 @@ function formatBody(string $text): string
             continue;
         }
         if (strpos($block, '## ') === 0) {
-            $html .= '<h2>' . e(mb_substr($block, 3)) . '</h2>' . "\n";
+            $h2Count++;
+            $html .= '<h2 id="h2-' . $h2Count . '">' . e(mb_substr($block, 3)) . '</h2>' . "\n";
             continue;
         }
         // фото: ![подпись](/uploads/blog/файл.jpg)
@@ -356,7 +385,7 @@ $ogImage = $post !== null && (string) $post['cover'] !== ''
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/assets/style.css?v=2026121401">
+<link rel="stylesheet" href="/assets/style.css?v=2026121501">
 <?php
 // Вопросы-ответы из раздела «Частые вопросы» — для разметки FAQPage.
 $postFaq = [];
@@ -482,6 +511,9 @@ if ($post !== null) {
                 <img class="post__cover" src="<?= e($uploadUrl . $post['cover']) ?>" alt="<?= e($post['title']) ?>" width="1200" height="630">
               </picture>
     <?php endif; ?>
+
+    <?php $tocHtml = ivuPostToc((string) $post['body']); ?>
+    <?php if ($tocHtml !== ''): ?><?= $tocHtml ?><?php endif; ?>
 
     <div class="post__body">
       <?= formatBody((string) $post['body']) ?>

@@ -1603,6 +1603,32 @@ body.modal-open { overflow: hidden; }
   color: #2f6fd0;
 }
 .card--link:hover .card__action { text-decoration: underline; }
+/* Оглавление статьи */
+.post__toc {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fbfcfe;
+}
+.post__toc-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .98rem;
+}
+.post__toc ol {
+  margin: 0;
+  padding-left: 1.25em;
+  columns: 2;
+  column-gap: 28px;
+}
+.post__toc li { margin: 0 0 .35em; font-size: var(--fs-sm); line-height: 1.45; }
+.post__toc a { color: var(--ink-soft); text-decoration: none; }
+.post__toc a:hover { color: #2f6fd0; text-decoration: underline; }
+@media (max-width: 700px) {
+  .post__toc ol { columns: 1; }
+}
 /* Блок «Купить в Иваново» */
 .tovar__buy {
   margin: 22px 0 0;
