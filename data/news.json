@@ -1,4 +1,19 @@
 {
-  "generated": "2026-12-15T07:41:07.684Z",
-  "items": []
+  "generated": "2026-12-15T13:24:43.237Z",
+  "items": [
+    {
+      "title": "Вот почему стоит обновить Айфон до iOS 27.3, даже если вам не нужны новые функции",
+      "url": "https://appleinsider.ru/ios/ios-27-3-ispravleniya-bezopasnosti-iphone.html",
+      "date": "2026-12-15",
+      "source": "AppleInsider.ru",
+      "manual": false
+    },
+    {
+      "title": "Вышла macOS 27.3 с новыми функциями для всех совместимых Mac",
+      "url": "https://appleinsider.ru/mac-os-x/vyshla-macos-27-3-golden-gate-chto-novogo-i-pochemu-stoit-obnovit-mac.html",
+      "date": "2026-12-15",
+      "source": "AppleInsider.ru",
+      "manual": false
+    }
+  ]
 }
