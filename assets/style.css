@@ -1567,6 +1567,8 @@ body.modal-open { overflow: hidden; }
   .post { max-width: 90ch; }
   .post__body p,
   .post__body li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  .post__body .post__figure img[src*="apple-cable-wide"],
+  .post__body .post__figure img[src*="tubon-wide"] { width: 84%; }
 }
 @media (min-width: 1400px) {
   .post { max-width: 104ch; }
