@@ -62,14 +62,14 @@ ErrorDocument 404 /404.html
   RewriteRule ^forum/search\.php$ https://ivu.ru/ [R=301,L,QSD]
 
   # Старые страницы прежнего сайта.
-  RewriteRule ^place\.html$ https://ivu.ru/index.html#contacts [R=301,L]
+  RewriteRule ^place\.html$ https://ivu.ru/index.html#contacts [R=301,L,NE]
   RewriteRule ^pricefrm\.html$ https://ivu.ru/kupit/ [R=301,L]
-  RewriteRule ^constr\.html$ https://ivu.ru/index.html#services [R=301,L]
+  RewriteRule ^constr\.html$ https://ivu.ru/index.html#services [R=301,L,NE]
   RewriteRule ^it\.txt$ https://ivu.ru/requisites.html [R=301,L]
-  RewriteRule ^1c/(index\.html)?$ https://ivu.ru/#services [R=301,L,QSD]
+  RewriteRule ^1c/(index\.html)?$ https://ivu.ru/#services [R=301,L,QSD,NE]
 
   # Старые адреса страницы контактов.
-  RewriteRule ^(kontakty|contacts|contact|contact-us)/?$ https://ivu.ru/index.html#contacts [R=301,L,NC]
+  RewriteRule ^(kontakty|contacts|contact|contact-us)/?$ https://ivu.ru/index.html#contacts [R=301,L,NC,NE]
 
   # Старый вход в PHP-версию сайта.
   RewriteRule ^index\.php$ https://ivu.ru/ [R=301,L,QSD]
