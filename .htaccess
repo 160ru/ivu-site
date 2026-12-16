@@ -9,6 +9,9 @@ DirectoryIndex index.html index.php
 
 # Своя страница 404
 ErrorDocument 404 /404.html
+<If "%{REQUEST_URI} == '/forum/download/file.php'">
+  ErrorDocument 404 /404-forum-attachment.html
+</If>
 
 # Запрет листинга каталогов
 <IfModule mod_autoindex.c>
@@ -31,6 +34,13 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Старые разделы форума ведут на соответствующие страницы сайта.
+  RewriteCond %{QUERY_STRING} (^|&)f=7(&|$)
+  RewriteRule ^forum/viewforum\.php$ https://ivu.ru/kupit/pc/ [R=301,L,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)f=9(&|$)
+  RewriteRule ^forum/viewforum\.php$ https://ivu.ru/#services [R=301,L,QSD,NE]
 
   # 1. www.ivu.ru -> ivu.ru (один канонический адрес)
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
