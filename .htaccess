@@ -35,12 +35,44 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
-  # Старые разделы форума ведут на соответствующие страницы сайта.
-  RewriteCond %{QUERY_STRING} (^|&)f=7(&|$)
-  RewriteRule ^forum/viewforum\.php$ https://ivu.ru/kupit/pc/ [R=301,L,QSD]
+  # Старые разделы и темы форума ведут на соответствующие страницы сайта.
+  # f=1/7 — продажа компьютерных систем и мультимедиа;
+  # f=2/3/8/9 — обслуживание и ремонт; f=4/10 — лицензионное ПО и 1С;
+  # f=13/16 — новости; f=19/20/24 — помощь по форуму и пожелания.
+  RewriteCond %{QUERY_STRING} (^|&)f=(1|7)(&|$)
+  RewriteRule ^forum/(viewforum|viewtopic|posting|search)\.php$ https://ivu.ru/kupit/pc/ [R=301,L,QSD]
 
-  RewriteCond %{QUERY_STRING} (^|&)f=9(&|$)
-  RewriteRule ^forum/viewforum\.php$ https://ivu.ru/#services [R=301,L,QSD,NE]
+  RewriteCond %{QUERY_STRING} (^|&)f=(2|3|8|9)(&|$)
+  RewriteRule ^forum/(viewforum|viewtopic|posting|search)\.php$ https://ivu.ru/#services [R=301,L,QSD,NE]
+
+  RewriteCond %{QUERY_STRING} (^|&)f=(4|10)(&|$)
+  RewriteRule ^forum/(viewforum|viewtopic|posting|search)\.php$ https://ivu.ru/#services [R=301,L,QSD,NE]
+
+  RewriteCond %{QUERY_STRING} (^|&)f=(13|16)(&|$)
+  RewriteRule ^forum/(viewforum|viewtopic|posting|search)\.php$ https://ivu.ru/blog/ [R=301,L,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)f=(19|20|24)(&|$)
+  RewriteRule ^forum/(viewforum|viewtopic|posting|search)\.php$ https://ivu.ru/ [R=301,L,QSD]
+
+  # Остальные старые темы и разделы форума — на главную/в блог.
+  RewriteRule ^forum/(index\.php)?$ https://ivu.ru/ [R=301,L,QSD]
+  RewriteRule ^forum/viewtopic\.php$ https://ivu.ru/blog/ [R=301,L,QSD]
+  RewriteRule ^forum/viewforum\.php$ https://ivu.ru/ [R=301,L,QSD]
+  RewriteRule ^forum/posting\.php$ https://ivu.ru/ [R=301,L,QSD]
+  RewriteRule ^forum/search\.php$ https://ivu.ru/ [R=301,L,QSD]
+
+  # Старые страницы прежнего сайта.
+  RewriteRule ^place\.html$ https://ivu.ru/index.html#contacts [R=301,L]
+  RewriteRule ^pricefrm\.html$ https://ivu.ru/kupit/ [R=301,L]
+  RewriteRule ^constr\.html$ https://ivu.ru/index.html#services [R=301,L]
+  RewriteRule ^it\.txt$ https://ivu.ru/requisites.html [R=301,L]
+  RewriteRule ^1c/(index\.html)?$ https://ivu.ru/#services [R=301,L,QSD]
+
+  # Старые адреса страницы контактов.
+  RewriteRule ^(kontakty|contacts|contact|contact-us)/?$ https://ivu.ru/index.html#contacts [R=301,L,NC]
+
+  # Старый вход в PHP-версию сайта.
+  RewriteRule ^index\.php$ https://ivu.ru/ [R=301,L,QSD]
 
   # 1. www.ivu.ru -> ivu.ru (один канонический адрес)
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
