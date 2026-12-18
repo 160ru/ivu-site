@@ -134,6 +134,15 @@
     if (pathName !== "/" && pathName !== "/index.html") return;
     if (typeof window.YaAuthSuggest === "undefined") return;
 
+    // SDK добавляет iframe сам, поэтому задаём название для скринридера через DOM.
+    var suggestFrameObserver = new MutationObserver(function () {
+      var frame = document.querySelector('iframe[src^="https://autofill.yandex.ru/suggest"]');
+      if (!frame) return;
+      if (!frame.title.trim()) frame.title = "Вход через Яндекс ID";
+      suggestFrameObserver.disconnect();
+    });
+    suggestFrameObserver.observe(document.body, { childList: true, subtree: true, attributeFilter: ["src"] });
+
     window.YaAuthSuggest.init(
       {
         client_id: auth.client_id,
@@ -157,7 +166,10 @@
           document.dispatchEvent(new CustomEvent("ivu:authorized", { detail: result.user }));
         }
       })
-      .catch(function () { /* виджет недоступен — остаётся кнопка «Войти» */ });
+      .catch(function () {
+        suggestFrameObserver.disconnect();
+        // Виджет недоступен — остаётся кнопка «Войти».
+      });
   }
 
   fetch("/auth.php?action=me", { headers: { "Accept": "application/json" } })
