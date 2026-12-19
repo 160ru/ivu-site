@@ -18,7 +18,6 @@ $static = [
     ['loc' => 'https://ivu.ru/used.html',      'file' => 'used.html',       'priority' => '0.9', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/blog/',          'file' => 'blog.php',        'priority' => '0.8', 'changefreq' => 'weekly'],
     ['loc' => 'https://ivu.ru/requisites.html','file' => 'requisites.html', 'priority' => '0.5', 'changefreq' => 'yearly'],
-    ['loc' => 'https://ivu.ru/privacy.html',   'file' => 'privacy.html',    'priority' => '0.2', 'changefreq' => 'yearly'],
     ['loc' => 'https://ivu.ru/kupit/',                              'file' => 'kupit.php', 'priority' => '0.9', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/kupit/tv/',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
     ['loc' => 'https://ivu.ru/kupit/nb/',                'file' => 'kupit.php', 'priority' => '0.8', 'changefreq' => 'daily'],
