@@ -215,8 +215,9 @@ $schema = [
 $faqItems = [
     [
         'q' => 'Доставляете ли в другие города Ивановской области?',
-        'a' => 'Да. По Иванову привозим в день заказа или на следующий день, в Шую, Кинешму, '
-            . 'Тейково, Фурманов и другие города области — привозим сами, срок и стоимость уточняем по телефону.',
+        'a' => 'Да. По Иванову товары в наличии привозим в день заказа или на следующий. '
+            . 'Доставка товаров под заказ занимает 3–5 дней. В Шую, Кинешму, Тейково, Фурманов '
+            . 'и другие города области привозим сами, срок и стоимость уточняем по телефону.',
     ],
     [
         'q' => 'Можно ли купить по безналу с НДС?',
@@ -339,7 +340,12 @@ $schema['@graph'][] = [
             <?php endif; ?>
           </a>
           <div class="product__body">
-            <p class="product__meta"><span class="product__badge<?= $sold ? ' product__badge--sold' : ($onOrder ? ' product__badge--order' : '') ?>"><?= e($availability) ?></span></p>
+            <p class="product__meta">
+              <span class="product__badge<?= $sold ? ' product__badge--sold' : ($onOrder ? ' product__badge--order' : '') ?>"><?= e($availability) ?></span>
+              <?php if (!$sold && $onOrder): ?>
+                <span class="product__badge">Доставка 3–5 дней</span>
+              <?php endif; ?>
+            </p>
             <h3 class="product__title"><a href="/tovar/<?= (int) $row['id'] ?>"><?= e($row['title']) ?></a></h3>
             <p class="product__price"><?= e(kupitMoney((int) $row['price'])) ?></p>
             <?php $rowVotes = $cardVotes[(int) $row['id']] ?? ['likes' => 0, 'dislikes' => 0]; ?>

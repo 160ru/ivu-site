@@ -90,6 +90,7 @@
       meta.appendChild(el("span", "product__badge product__badge--sold", "продано"));
     } else if (/заказ/iu.test(item.date || "")) {
       meta.appendChild(el("span", "product__badge product__badge--order", "Под заказ"));
+      meta.appendChild(el("span", "product__badge", "Доставка 3–5 дней"));
     } else if (/^в наличии$/iu.test((item.date || "").trim())) {
       meta.appendChild(el("span", "product__badge", "В наличии"));
     } else {

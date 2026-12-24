@@ -70,8 +70,10 @@ foreach ($items as $item) {
     $id = (int) $item['id'];
     $catId = $item['category'] === 'used' ? '2' : '1';
     $photosList = $photos[$id] ?? [];
+    $availabilityNote = trim((string) $item['shown_date']);
+    $available = mb_strtolower($availabilityNote, 'UTF-8') === 'в наличии' ? 'true' : 'false';
 
-    echo '      <offer id="' . $id . '" available="true">' . "\n";
+    echo '      <offer id="' . $id . '" available="' . $available . '">' . "\n";
     echo '        <url>https://ivu.ru/tovar/' . $id . '</url>' . "\n";
     echo '        <price>' . $price . '</price>' . "\n";
     echo "        <currencyId>RUR</currencyId>\n";
@@ -87,9 +89,8 @@ foreach ($items as $item) {
     if ($state !== '') {
         echo '        <param name="Состояние">' . x($state) . '</param>' . "\n";
     }
-    $note = trim((string) $item['shown_date']);
-    if ($note !== '') {
-        echo '        <sales_notes>' . x($note) . '</sales_notes>' . "\n";
+    if ($availabilityNote !== '') {
+        echo '        <sales_notes>' . x($availabilityNote) . '</sales_notes>' . "\n";
     }
     echo "      </offer>\n";
 }

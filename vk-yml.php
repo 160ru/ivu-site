@@ -71,7 +71,8 @@ foreach ($items as $item) {
 
     $id = (int) $item['id'];
     $sold = (int) $item['sold'] === 1;
-    $available = $sold ? 'false' : 'true';
+    $inStock = mb_strtolower(trim((string) $item['shown_date']), 'UTF-8') === 'в наличии';
+    $available = !$sold && $inStock ? 'true' : 'false';
     $description = trim((string) $item['description']);
     if ($description === '') {
         $description = trim((string) $item['teaser']);
