@@ -124,10 +124,18 @@ if ($item === null) {
     }
     $pageTitle = 'Купить ' . $shortName . ' в Иваново — ' . money((int) $item['price']);
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
-    $shownForDesc = mb_strtolower(trim((string) ($item['shown_date'] ?? '')), 'UTF-8');
-    $availForDesc = (int) ($item['sold'] ?? 0) === 1
-        ? 'продан'
-        : ($shownForDesc !== '' ? $shownForDesc : 'наличие уточняйте');
+    $sold = (int) $item['sold'] === 1;
+    $shownDate = trim((string) $item['shown_date']);
+    $shownForDesc = mb_strtolower($shownDate, 'UTF-8');
+    $onOrder = str_contains($shownForDesc, 'заказ');
+    $inStock = $shownForDesc === 'в наличии';
+    [$availability, $schemaAvailability] = match (true) {
+        $sold => ['Продано', 'SoldOut'],
+        $inStock => ['В наличии', 'InStock'],
+        $onOrder => ['Под заказ', 'BackOrder'],
+        default => ['Наличие уточняйте', null],
+    };
+    $availForDesc = $sold ? 'продан' : ($shownForDesc !== '' ? $shownForDesc : 'наличие уточняйте');
     $pageDescription = 'Купить ' . $item['title'] . ' в Иваново: '
         . money((int) $item['price']) . ', ' . $availForDesc . '. '
         . 'Самовывоз: ул. Степанова, 24 или доставка по городу, тел. +7 4932 353070.';
@@ -174,9 +182,11 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
             '@type' => 'Offer',
             'price' => (int) $item['price'],
             'priceCurrency' => 'RUB',
-            'availability' => (int) $item['sold'] === 1 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
             'seller' => ['@type' => 'Organization', 'name' => 'ООО «Интер-техника-Плюс»'],
         ];
+        if ($schemaAvailability !== null) {
+            $productSchema['offers']['availability'] = 'https://schema.org/' . $schemaAvailability;
+        }
     }
 ?>
 <script type="application/ld+json"><?= json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -218,13 +228,6 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     </p>
   </article>
 <?php else: ?>
-  <?php
-    $sold = (int) $item['sold'] === 1;
-    $shownDate = trim((string) $item['shown_date']);
-    $onOrder = mb_stripos($shownDate, 'заказ') !== false;
-    $inStock = mb_strtolower($shownDate, 'UTF-8') === 'в наличии';
-    $availability = $sold ? 'Продано' : ($onOrder ? 'Под заказ' : ($inStock ? 'В наличии' : 'Наличие уточняйте'));
-  ?>
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
     <a class="tovar__crumb-desktop" href="/">Главная</a>
     <span class="tovar__crumb-desktop" aria-hidden="true">/</span>

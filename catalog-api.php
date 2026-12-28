@@ -2,7 +2,7 @@
 /**
  * Публичный API каталога: отдаёт товары JSON-ом.
  *
- * GET catalog-api.php?cat=new|used&page=1&per=24&q=поиск
+ * GET catalog-api.php?cat=new|used&page=1&per=24&q=поиск&stock=1
  *
  * Данные лежат в SQLite рядом с сайтом, вне public_html:
  *   /home/<логин>/<домен>/data/catalog.db
@@ -107,6 +107,13 @@ try {
             ORDER BY ' . $order);
     $allStmt->execute($params);
     $allRows = $allStmt->fetchAll();
+    if ($stock) {
+        // SQLite lower() не приводит кириллицу к нижнему регистру.
+        // Фильтруем до подсчёта разделов и разбиения на страницы.
+        $allRows = array_filter($allRows, static fn(array $row): bool =>
+            mb_strtolower(trim((string) $row['shown_date']), 'UTF-8') === 'в наличии'
+        );
+    }
 
     $byGroup = [];
     foreach ($allRows as $row) {
@@ -121,7 +128,7 @@ try {
     }
 
     $group = mb_strtolower(trim((string) ($_GET['group'] ?? '')), 'UTF-8');
-    if ($group === '' || !isset($groupLabels[$group]) || empty($byGroup[$group])) {
+    if (!isset($groupLabels[$group]) || (!$stock && empty($byGroup[$group]))) {
         $group = '';
     }
     if ($group !== '') {
