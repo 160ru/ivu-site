@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/product-articles.php';
+require_once __DIR__ . '/product-markup.php';
 require_once __DIR__ . '/product-comments.php';
 require_once __DIR__ . '/votes-lib.php';
 require_once __DIR__ . '/offers-lib.php';
@@ -108,9 +109,16 @@ if ($item === null) {
     $notFound = true;
 } else {
     $notFound = false;
-    // Короткое имя для <title>: до первой запятой, чтобы не растягивать заголовок
+    // Укорачиваем длинные комплекты до основного товара. Не разрываем число или скобки.
     $shortName = trim((string) preg_replace('/\s+/u', ' ', (string) $item['title']) ?? '');
-    $comma = mb_strpos($shortName, ',', 0, 'UTF-8');
+    if (mb_strlen($shortName) > 48) {
+        $shortName = explode(' + ', $shortName, 2)[0];
+    }
+    $comma = mb_strpos($shortName, ', ', 0, 'UTF-8');
+    if ($comma !== false && str_contains(mb_substr($shortName, 0, $comma), '(')
+        && !str_contains(mb_substr($shortName, 0, $comma), ')')) {
+        $comma = false;
+    }
     if ($comma !== false && $comma >= 12) {
         $shortName = mb_substr($shortName, 0, $comma, 'UTF-8');
     }
@@ -168,28 +176,9 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <link rel="stylesheet" href="/assets/style.css?v=2026121504">
 <?php if (!$notFound): ?>
 <?php
-    $productSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'Product',
-        'name' => (string) $item['title'],
-        'description' => $pageDescription,
-    ];
-    if ($photos) {
-        $productSchema['image'] = 'https://ivu.ru' . $uploadUrl . $photos[0];
-    }
-    if ((int) $item['price'] > 0) {
-        $productSchema['offers'] = [
-            '@type' => 'Offer',
-            'price' => (int) $item['price'],
-            'priceCurrency' => 'RUB',
-            'seller' => ['@type' => 'Organization', 'name' => 'ООО «Интер-техника-Плюс»'],
-        ];
-        if ($schemaAvailability !== null) {
-            $productSchema['offers']['availability'] = 'https://schema.org/' . $schemaAvailability;
-        }
-    }
+    $productSchema = ivuProductMarkup($item, $photos, $canonical, $schemaAvailability);
 ?>
-<script type="application/ld+json"><?= json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/ld+json"><?= json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <?php endif; ?>
   <script src="/metrika.php" defer></script>
 </head>
@@ -333,7 +322,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
           <li>Наличие и цену уточним по телефону: <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00.</li>
           <li>Самовывоз в Иванове или доставка по Ивановской области.</li>
           <?php if (($item['category'] ?? '') === 'used'): ?>
-            <li>Б/у товар: проверка при получении, гарантия магазина 14 дней.</li>
+            <li>Проверка при получении, гарантия магазина 14 дней.</li>
           <?php else: ?>
             <li>Гарантия производителя, документы прилагаем.</li>
           <?php endif; ?>
@@ -362,7 +351,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
             <div><dt>Доставка</dt><dd>По Иванову — в день заказа или на следующий</dd></div>
           <?php endif; ?>
           <?php if (($item['category'] ?? '') === 'used'): ?>
-            <div><dt>Гарантия</dt><dd>Б/у товар: проверка при получении, гарантия магазина 14 дней</dd></div>
+            <div><dt>Гарантия</dt><dd>Проверка при получении, гарантия магазина 14 дней</dd></div>
           <?php else: ?>
             <div><dt>Гарантия</dt><dd>Гарантия производителя, документы прилагаем</dd></div>
           <?php endif; ?>

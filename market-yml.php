@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
+require_once __DIR__ . '/product-markup.php';
 
 header('Content-Type: application/xml; charset=utf-8');
 header('Cache-Control: public, max-age=900');
@@ -82,8 +83,24 @@ foreach ($items as $item) {
         echo '        <picture>https://ivu.ru/uploads/products/' . x($file) . '</picture>' . "\n";
     }
     echo '        <name>' . x((string) $item['title']) . '</name>' . "\n";
+    $details = ivuProductDetails($item);
+    if (isset($details['brand'])) {
+        echo '        <vendor>' . x($details['brand']) . '</vendor>' . "\n";
+    }
+    if (isset($details['mpn'])) {
+        echo '        <vendorCode>' . x($details['mpn']) . '</vendorCode>' . "\n";
+    }
     if (trim((string) $item['description']) !== '') {
         echo '        <description><![CDATA[' . str_replace(']]>', ']]&gt;', (string) $item['description']) . ']]></description>' . "\n";
+    }
+    if (isset($details['gtin'])) {
+        echo '        <barcode>' . x($details['gtin']) . '</barcode>' . "\n";
+    }
+    if (isset($details['model'])) {
+        echo '        <param name="Модель">' . x($details['model']) . '</param>' . "\n";
+    }
+    foreach ($details['properties'] as $label => $value) {
+        echo '        <param name="' . x($label) . '">' . x($value) . '</param>' . "\n";
     }
     $state = trim((string) $item['condition']);
     if ($state !== '') {
