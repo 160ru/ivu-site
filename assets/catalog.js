@@ -8,6 +8,8 @@
   if (!root) return;
 
   var category = root.getAttribute("data-category") || "new";
+  var filters = document.querySelector(".catalog-filters");
+  if (filters) filters.hidden = false;
   var API = "catalog-api.php";
   var PER = 24;
 
@@ -587,6 +589,11 @@
         updateMore(data.pages || 1);
       })
       .catch(function () {
+        // При сбое API остаются обычные ссылки на карточки с сервера.
+        if (root.querySelector("[data-initial-catalog]")) {
+          if (filters) filters.hidden = true;
+          return;
+        }
         root.textContent = "";
         root.appendChild(el("p", "catalog-empty", "Не удалось загрузить каталог. Обновите страницу."));
       })

@@ -85,6 +85,9 @@ ErrorDocument 404 /404.html
   # 3. старый адрес прежнего сайта — на актуальную страницу реквизитов
   RewriteRule ^requirements\.html$ https://ivu.ru/requisites.html [R=301,L]
 
+  # Ссылки на последние статьи и лоты доступны до загрузки JavaScript.
+  RewriteRule ^(index\.html|used\.html)?$ public-pages.php [END]
+
   # 4. страница товара: /tovar/123
   RewriteRule ^tovar/([0-9]+)/?$ tovar.php?id=$1 [L,QSA]
 

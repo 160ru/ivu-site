@@ -256,6 +256,6 @@
         throw new Error("пусто");
       })
       .catch(function () {
-        section.remove();
+        if (!list.querySelector("a")) section.remove();
       });
   })();

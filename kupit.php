@@ -410,7 +410,7 @@ $schema['@graph'][] = [
     </div>
   </div>
 </footer>
-<script src="/assets/app.js?v=20261310" defer></script>
+<script src="/assets/app.js?v=2026122901" defer></script>
 <script src="/assets/hours.js?v=20261320" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 <script src="/assets/auth-modal.js?v=2026121801" defer></script>
