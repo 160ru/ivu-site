@@ -365,7 +365,7 @@ $schema['@graph'][] = [
   <?php endif; ?>
 
   <p class="catalog-note">
-    Нужна помощь с выбором? Позвоните <a href="tel:+74932353070">+7 4932 353070</a> (Пн–Пт 11:00–18:00)
+    Нужна помощь с выбором? Позвоните <a href="tel:+74932353070">+7 4932 353070</a> (Пн–Пт 11:00–18:00) <span data-hours-exception hidden></span>
     или напишите в <a href="https://vk.me/ivu37" target="_blank" rel="noopener nofollow">ВКонтакте</a>.
     Самовывоз: Иваново, ул. Степанова, 24, 1 этаж. Доставка по Ивановской области.
   </p>
@@ -407,11 +407,12 @@ $schema['@graph'][] = [
       </span>
       <p>Иваново, ул. Степанова, 24<br>вход с левой стороны, 1 этаж</p>
       <p>Пн–Пт 11:00–18:00</p>
+      <p data-hours-exception hidden></p>
     </div>
   </div>
 </footer>
 <script src="/assets/app.js?v=2026122901" defer></script>
-<script src="/assets/hours.js?v=20261320" defer></script>
+<script src="/assets/hours.js?v=2026122902" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>
 <script src="/assets/auth-modal.js?v=2026121801" defer></script>
 </body>

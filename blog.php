@@ -545,7 +545,7 @@ if ($post !== null) {
         <p>
           Самовывоз: Иваново, ул. Степанова, 24, 1 этаж (вход с левой стороны здания).
           Доставка по Ивановской области — привозим сами.
-          Телефон <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00.
+          Телефон <a href="tel:+74932353070">+7 4932 353070</a>, Пн–Пт 11:00–18:00. <span data-hours-exception hidden></span>
         </p>
       </section>
     <?php endif; ?>
@@ -772,7 +772,7 @@ if ($post !== null) {
     </p>
     <ul class="tovar__buy-list">
       <li>Адрес: 153000, г. Иваново, ул. Степанова, 24, литер А, пом. 1002, 1 этаж (вход с левой стороны здания).</li>
-      <li>Режим работы: Пн–Пт 11:00–18:00, Сб и Вс — выходные.</li>
+      <li>Режим работы: Пн–Пт 11:00–18:00, Сб и Вс — выходные. <span data-hours-exception hidden></span></li>
       <li>Телефон: <a href="tel:+74932353070">+7 4932 353070</a>.</li>
       <li>Доставка по Иванову — в день заказа или на следующий день, по Ивановской области — привозим сами, срок и стоимость уточним.</li>
       <li>Оплата: наличные, карта; для юрлиц — счёт, договор и закрывающие документы, НДС 22 %.</li>
@@ -819,11 +819,12 @@ if ($post !== null) {
       </span>
       <p>Иваново, ул. Степанова, 24<br>вход с левой стороны, 1 этаж</p>
       <p>Пн–Пт 11:00–18:00</p>
+      <p data-hours-exception hidden></p>
     </div>
   </div>
 </footer>
 <script src="/assets/app.js?v=2026122901" defer></script>
-<script src="/assets/hours.js?v=20261320" defer></script>
+<script src="/assets/hours.js?v=2026122902" defer></script>
 <script src="/assets/order.js?v=20261318" defer></script>
 <script src="/assets/auth-modal.js?v=2026121801" defer></script>
 <script src="/assets/votes.js?v=2026121027" defer></script>
