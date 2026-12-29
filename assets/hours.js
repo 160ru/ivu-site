@@ -11,80 +11,112 @@
   var OPEN_HOUR = 11;
   var CLOSE_HOUR = 18;
   var WORKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-  // какой день будет следующим рабочим после закрытия
-  var NEXT_WORKDAY = {
-    Mon: "во вторник",
-    Tue: "в среду",
-    Wed: "в четверг",
-    Thu: "в пятницу",
-    Fri: "в понедельник",
-    Sat: "в понедельник",
-    Sun: "в понедельник"
-  };
+  // Утверждённый производственный календарь РФ для пятидневной недели.
+  // Постановления Правительства РФ № 1466 от 24.09.2025 и № 1187 от 17.09.2026.
+  // Для следующих лет список переносов нужно обновлять после утверждения календаря.
+  var CLOSED = [
+    "2026-12-31",
+    "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05",
+    "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10",
+    "2027-02-22", "2027-02-23", "2027-03-08",
+    "2027-05-01", "2027-05-03", "2027-05-09", "2027-05-10",
+    "2027-06-12", "2027-06-14", "2027-11-04", "2027-11-05", "2027-12-31"
+  ];
+  var SHORTENED = ["2027-02-20", "2027-04-30", "2027-06-11", "2027-11-03"];
+  var EXTRA_WORKDAYS = ["2027-02-20"];
+  var WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   function msk() {
     var parts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Moscow",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     }).formatToParts(new Date());
 
     var values = {};
-    parts.forEach(function (part) {
-      values[part.type] = part.value;
-    });
-
+    parts.forEach(function (part) { values[part.type] = part.value; });
+    var date = values.year + "-" + values.month + "-" + values.day;
     return {
-      weekday: values.weekday,
+      date: date,
       hour: parseInt(values.hour, 10),
       minute: parseInt(values.minute, 10),
       time: values.hour + ":" + values.minute
     };
   }
 
+  function weekday(date) {
+    return WEEKDAY[new Date(date + "T00:00:00Z").getUTCDay()];
+  }
+
+  function hoursFor(date) {
+    if (CLOSED.indexOf(date) !== -1) return null;
+    // Постоянные федеральные праздники; переносы будущих лет добавляются отдельно.
+    var md = date.slice(5);
+    if ((md >= "01-01" && md <= "01-08") || ["02-23", "03-08", "05-01", "05-09", "06-12", "11-04"].indexOf(md) !== -1) return null;
+    if (EXTRA_WORKDAYS.indexOf(date) === -1 && WORKDAYS.indexOf(weekday(date)) === -1) return null;
+    return { open: OPEN_HOUR, close: SHORTENED.indexOf(date) !== -1 ? CLOSE_HOUR - 1 : CLOSE_HOUR };
+  }
+
+  function addDays(date, days) {
+    var d = new Date(date + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function dateLabel(date) {
+    return new Intl.DateTimeFormat("ru-RU", {
+      timeZone: "UTC", day: "numeric", month: "long"
+    }).format(new Date(date + "T00:00:00Z"));
+  }
+
   function isOpen(now) {
-    return WORKDAYS.indexOf(now.weekday) !== -1 &&
-      now.hour >= OPEN_HOUR && now.hour < CLOSE_HOUR;
+    var hours = hoursFor(now.date);
+    return !!hours && now.hour >= hours.open && now.hour < hours.close;
+  }
+
+  function nextOpeningDate(now) {
+    var hours = hoursFor(now.date);
+    if (hours && now.hour < hours.open) return now.date;
+    var date = addDays(now.date, 1);
+    while (!hoursFor(date)) date = addDays(date, 1);
+    return date;
   }
 
   function nextOpening(now) {
-    var isWorkday = WORKDAYS.indexOf(now.weekday) !== -1;
-
-    // утро рабочего дня — откроемся сегодня
-    if (isWorkday && now.hour < OPEN_HOUR) {
-      return "сегодня в " + OPEN_HOUR + ":00";
-    }
-    // вечер рабочего дня, выходные — в следующий рабочий день
-    return (NEXT_WORKDAY[now.weekday] || "в понедельник") + " в " + OPEN_HOUR + ":00";
+    var date = nextOpeningDate(now);
+    var label = date === now.date ? "сегодня" : date === addDays(now.date, 1) ? "завтра" : dateLabel(date);
+    return label + " в " + OPEN_HOUR + ":00";
   }
-
-  // короткая форма для плашки: «в 11:00», «завтра в 11:00», «в пн в 11:00»
-  var SHORT_DAY = { Mon: "пн", Tue: "вт", Wed: "ср", Thu: "чт", Fri: "пт", Sat: "сб", Sun: "вс" };
-  var NEXT_SHORT = { Mon: "вт", Tue: "ср", Wed: "чт", Thu: "пт", Fri: "пн", Sat: "пн", Sun: "пн" };
 
   function nextOpeningShort(now) {
-    var isWorkday = WORKDAYS.indexOf(now.weekday) !== -1;
-    var at = " в " + OPEN_HOUR + ":00";
-
-    if (isWorkday && now.hour < OPEN_HOUR) {
-      return "в " + OPEN_HOUR + ":00";
-    }
-    // вечер буднего дня — откроемся завтра, кроме пятницы
-    if (isWorkday && now.weekday !== "Fri") {
-      return "завтра в " + OPEN_HOUR + ":00";
-    }
-    return "в " + (NEXT_SHORT[now.weekday] || "пн") + " в " + OPEN_HOUR + ":00";
+    return nextOpening(now).replace(/^сегодня /, "");
   }
 
-  // «сегодня в 11:00» -> «сегодня с 11:00» / «сегодня после 11:00»
   function fromTime(when) {
     return when.replace(" в " + OPEN_HOUR + ":00", " с " + OPEN_HOUR + ":00");
   }
   function afterTime(when) {
     return when.replace(" в " + OPEN_HOUR + ":00", " после " + OPEN_HOUR + ":00");
   }
+
+  function scheduleNotice(now) {
+    if (now.date >= "2026-12-29" && now.date <= "2027-01-10") {
+      return "31 декабря — 10 января: выходные. 11 января работаем с 11:00.";
+    }
+    // Показываем ближайшие исключения из обычного режима на неделю вперёд.
+    var notices = [];
+    for (var i = 0; i <= 7; i++) {
+      var date = addDays(now.date, i);
+      var hours = hoursFor(date);
+      var regular = WORKDAYS.indexOf(weekday(date)) !== -1;
+      if (!hours && regular) notices.push(dateLabel(date) + " — выходной");
+      else if (hours && (!regular || hours.close !== CLOSE_HOUR)) {
+        notices.push(dateLabel(date) + " — " + hours.open + ":00–" + hours.close + ":00");
+      }
+    }
+    return notices.join("; ") + (notices.length ? "." : "");
+  }
+
   // ---------- окно ----------
   var modal = null;
   var openingText = "";
@@ -253,7 +285,7 @@
     });
 
     document.body.appendChild(wrap);
-    return { wrap: wrap, text: text, note: note, previous: null };
+    return { wrap: wrap, text: text, note: note, hours: hours, previous: null };
   }
 
   function show(phoneHref) {
@@ -263,6 +295,7 @@
     var now = msk();
     var when = nextOpening(now);
     openingText = when;
+    modal.hours.textContent = "Обычный график: пн–пт, 11:00–18:00. " + scheduleNotice(now);
     modal.text.textContent = "Извините, сейчас " + now.time + " — не рабочее время офиса. Откроемся " + when + ".";
     modal.note.textContent = "В чате ответим " + afterTime(when) + ". Если вопрос срочный — " +
       "оставьте в сообщении номер телефона, перезвоним первым делом.";
@@ -300,19 +333,25 @@
   // ---------- пометка на странице ----------
   // статус рядом с часами работы: зелёный «сейчас открыто» / красный «нерабочее время офиса»
   function renderStatus(now) {
+    var notice = scheduleNotice(now);
+    document.querySelectorAll("[data-hours-exception]").forEach(function (element) {
+      element.textContent = notice;
+      element.hidden = !notice;
+    });
     var host = document.getElementById("hours-now");
     if (!host) {
       return;
     }
 
     var open = isOpen(now);
+    var closeHour = open ? hoursFor(now.date).close : CLOSE_HOUR;
     var when = nextOpening(now);
 
     // коротко в плашке, подробно — в подсказке и для скринридеров
-    host.textContent = open ? "открыто до " + CLOSE_HOUR + ":00" : "офис откроется " + nextOpeningShort(now);
+    host.textContent = open ? "открыто до " + closeHour + ":00" : "офис откроется " + nextOpeningShort(now);
     host.className = "hours-now " + (open ? "hours-now--open" : "hours-now--closed");
     host.title = open
-      ? "Офис открыт до " + CLOSE_HOUR + ":00"
+      ? "Офис открыт до " + closeHour + ":00"
       : "Сейчас " + now.time + " — офис закрыт. Откроемся " + when + ".";
 
     // пояснение под часами: заявку примем и в нерабочее время
@@ -334,7 +373,7 @@
 
     // в выходные строка «Сб, Вс — выходные» выделяется красным
     document.querySelectorAll(".sch__off").forEach(function (off) {
-      off.classList.toggle("sch__off--today", WORKDAYS.indexOf(now.weekday) === -1);
+      off.classList.toggle("sch__off--today", !hoursFor(now.date));
     });
 
     // в нерабочее время вместо «Позвонить» — «Написать»

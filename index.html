@@ -63,6 +63,20 @@
       "opens": "11:00",
       "closes": "18:00"
     },
+    "specialOpeningHoursSpecification": [
+      {"@type": "OpeningHoursSpecification", "validFrom": "2026-12-31", "validThrough": "2027-01-10", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-02-20", "validThrough": "2027-02-20", "opens": "11:00", "closes": "17:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-02-22", "validThrough": "2027-02-23", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-03-08", "validThrough": "2027-03-08", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-04-30", "validThrough": "2027-04-30", "opens": "11:00", "closes": "17:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-05-01", "validThrough": "2027-05-03", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-05-08", "validThrough": "2027-05-10", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-06-11", "validThrough": "2027-06-11", "opens": "11:00", "closes": "17:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-06-12", "validThrough": "2027-06-14", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-11-03", "validThrough": "2027-11-03", "opens": "11:00", "closes": "17:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-11-04", "validThrough": "2027-11-07", "opens": "00:00", "closes": "00:00"},
+      {"@type": "OpeningHoursSpecification", "validFrom": "2027-12-31", "validThrough": "2027-12-31", "opens": "00:00", "closes": "00:00"}
+    ],
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": "Услуги",
@@ -165,6 +179,7 @@
                   <span class="sch__days">Пн–Пт</span>
                   <span class="sch__time">11:00–18:00</span>
                   <span class="sch__off">Сб, Вс — выходные</span>
+                  <span class="sch__off" data-hours-exception hidden></span>
                 </dd>
               </div>
               <div class="hero-card__row hero-card__row--phone">
@@ -378,6 +393,7 @@
                 <span class="sch__days">Пн–Пт</span>
                 <span class="sch__time">11:00–18:00</span>
                 <span class="sch__off">Сб, Вс — выходные</span>
+                <span class="sch__off" data-hours-exception hidden></span>
               </dd>
             </div>
             <div>
@@ -440,6 +456,7 @@
         <p><a class="footer-contact__link" href="#contacts">Адрес, часы и схема проезда →</a></p>
         <p>Иваново, ул. Степанова, 24<br>вход с левой стороны, 1 этаж</p>
         <p>Пн–Пт 11:00–18:00</p>
+        <p data-hours-exception hidden></p>
       </div>
     </div>
   </footer>
@@ -450,7 +467,7 @@
   </div>
 
   <script src="assets/app.js?v=2026122901" defer></script>
-<script src="assets/hours.js?v=20261320" defer></script>
+<script src="assets/hours.js?v=2026122902" defer></script>
   <script src="assets/order.js?v=20261318" defer></script>
   <script src="assets/map.js?v=20261309" defer></script>
 <script src="/assets/auth-modal.js?v=2026121801" defer></script>
