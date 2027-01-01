@@ -331,7 +331,7 @@
       submit.disabled = true;
       status.textContent = "Отправляем…";
 
-      fetch("comments-api.php", {
+      fetch("/comments-api.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -386,7 +386,7 @@
     modal.list.appendChild(el("p", "modal__empty", "Загружаем…"));
     modal.wrap.classList.add("is-open");
 
-    fetch("auth.php?action=me")
+    fetch("/auth.php?action=me")
       .then(function (response) { return response.json(); })
       .then(function (auth) {
         var needLogin = auth.configured && !auth.authorized;
@@ -406,7 +406,7 @@
       })
       .catch(function () { /* без ответа сервера показываем форму как есть */ });
 
-    fetch("comments-api.php?item=" + item.id)
+    fetch("/comments-api.php?item=" + item.id)
       .then(function (response) { return response.json(); })
       .then(function (data) {
         renderComments(data.items || []);
@@ -616,6 +616,53 @@
       var expanded = filtersToggle.getAttribute("aria-expanded") === "true";
       filtersToggle.setAttribute("aria-expanded", String(!expanded));
     });
+  }
+
+  // На /kupit/ все товары и ссылки уже в HTML. У барахолки остаётся своя загрузка через API.
+  if (root.hasAttribute("data-server-catalog")) {
+    root.addEventListener("click", function (event) {
+      var link = event.target.closest("[data-questions]");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openQuestions({ id: Number(link.dataset.questions) });
+    });
+
+    var timer;
+    var request;
+    function updateCatalog(event) {
+      clearTimeout(timer);
+      if (request) request.abort();
+      root.removeAttribute("aria-busy");
+      if (event.type === "submit") event.preventDefault();
+      if (!filters.checkValidity()) return;
+      var url = new URL(filters.action);
+      new FormData(filters).forEach(function (value, key) {
+        if (value.trim() && !(key === "sort" && value === "new")) url.searchParams.set(key, value.trim());
+      });
+      timer = setTimeout(async function () {
+        var controller = new AbortController();
+        request = controller;
+        root.setAttribute("aria-busy", "true");
+        try {
+          var response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          var page = new DOMParser().parseFromString(await response.text(), "text/html");
+          var results = page.querySelector("[data-server-catalog]");
+          if (!results) throw new Error("Каталог недоступен");
+          if (controller.signal.aborted) return;
+          root.replaceChildren(...results.childNodes);
+          document.title = page.title;
+          history.replaceState(null, "", url);
+        } catch (error) {
+          if (!controller.signal.aborted && event.type === "submit") location.assign(url);
+        } finally {
+          if (request === controller) root.removeAttribute("aria-busy");
+        }
+      }, event.type === "input" && event.target.matches("input[type=search], input[type=number]") ? 400 : 0);
+    }
+    filters.addEventListener("input", updateCatalog);
+    filters.addEventListener("submit", updateCatalog);
+    return;
   }
 
   function collectFilters() {

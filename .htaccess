@@ -61,15 +61,20 @@ ErrorDocument 404 /404.html
   RewriteRule ^forum/posting\.php$ https://ivu.ru/ [R=301,L,QSD]
   RewriteRule ^forum/search\.php$ https://ivu.ru/ [R=301,L,QSD]
 
+  # Прямые обращения к старым витринам. Параметры фильтров сохраняются.
+  RewriteRule ^new\.html$ kupit.php [END]
+  RewriteCond %{THE_REQUEST} "\s/+index\.html[?\s]" [NC]
+  RewriteRule ^index\.html$ https://ivu.ru/ [R=301,L]
+
   # Старые страницы прежнего сайта.
-  RewriteRule ^place\.html$ https://ivu.ru/index.html#contacts [R=301,L,NE]
+  RewriteRule ^place\.html$ https://ivu.ru/#contacts [R=301,L,NE]
   RewriteRule ^pricefrm\.html$ https://ivu.ru/kupit/ [R=301,L]
-  RewriteRule ^constr\.html$ https://ivu.ru/index.html#services [R=301,L,NE]
+  RewriteRule ^constr\.html$ https://ivu.ru/#services [R=301,L,NE]
   RewriteRule ^it\.txt$ https://ivu.ru/requisites.html [R=301,L]
   RewriteRule ^1c/(index\.html)?$ https://ivu.ru/#services [R=301,L,QSD,NE]
 
   # Старые адреса страницы контактов.
-  RewriteRule ^(kontakty|contacts|contact|contact-us)/?$ https://ivu.ru/index.html#contacts [R=301,L,NC,NE]
+  RewriteRule ^(kontakty|contacts|contact|contact-us)/?$ https://ivu.ru/#contacts [R=301,L,NC,NE]
 
   # Старый вход в PHP-версию сайта.
   RewriteRule ^index\.php$ https://ivu.ru/ [R=301,L,QSD]
@@ -95,11 +100,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^blog/?$ blog.php [L]
   RewriteRule ^blog/rss\.xml$ blog-rss.php [L]
   RewriteRule ^blog/([a-z0-9-]+)/?$ blog.php?slug=$1 [L,QSA]
-  # 5. карта сайта генерируется PHP — вместе с товарами
-  RewriteRule ^kupit/?$ kupit.php [L,QSA]
-RewriteRule ^kupit/([a-z]+)/?$ kupit.php?group=$1 [L,QSA]
-
-RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  # Каталог и карта сайта.
+  RewriteRule ^kupit/?$ kupit.php [END]
+  RewriteRule ^kupit/[a-z]+/?$ kupit.php [END]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>
 
 # Сжатие текстовых файлов

@@ -451,7 +451,7 @@ if ($post !== null) {
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
+    <a class="brand" href="/" aria-label="Интер-техника-Плюс — на главную">
       <picture><source srcset="/assets/logo.webp?v=20261309" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261309" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
@@ -460,11 +460,11 @@ if ($post !== null) {
       <span class="visually-hidden">Меню</span>
     </button>
     <nav class="nav" id="nav" aria-label="Основная навигация">
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/" aria-current="page">Блог</a>
-      <a href="/index.html#contacts">Контакты</a>
+      <a href="/#contacts">Контакты</a>
       <a class="nav__legal" href="/requisites.html">Реквизиты</a>
       <a class="btn btn--sm" href="tel:+74932353070">+7 4932 353070</a>
     </nav>
@@ -481,7 +481,7 @@ if ($post !== null) {
 
 <?php elseif ($post !== null): ?>
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
-    <a href="/index.html">Главная</a>
+    <a href="/">Главная</a>
     <span aria-hidden="true">/</span>
     <a href="/blog/">Блог</a>
     <span aria-hidden="true">/</span>
@@ -787,7 +787,7 @@ if ($post !== null) {
       <a href="/kupit/pc/">компьютеры и мониторы</a>,
       <a href="/kupit/acc/">аксессуары</a>.
     </p>
-    <p><a class="btn btn--sm" href="/new.html#kupit">Схема проезда и карта</a></p>
+    <p><a class="btn btn--sm" href="/kupit/#kupit">Схема проезда и карта</a></p>
   </section>
 
   <p class="blog__rss"><a href="/blog/rss.xml">RSS-лента блога</a></p>
@@ -804,8 +804,8 @@ if ($post !== null) {
 
     <nav class="footer-links" aria-label="Разделы сайта">
       <p class="footer-h">Разделы</p>
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/">Блог</a>
       <a href="/requisites.html">Реквизиты</a>

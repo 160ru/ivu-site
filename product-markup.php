@@ -2,6 +2,24 @@
 /** Общие для карточки и YML свойства. Используем только сведения из самого товара. */
 declare(strict_types=1);
 
+/** В заголовке сохраняем модель целиком. Уточнения отбираем по смыслу, не по длине строки. */
+function ivuProductPageName(string $title): string
+{
+    $title = trim(preg_replace('/\s+/u', ' ', $title) ?? $title);
+    // Делим только по запятым вне скобок, не затрагивая десятичные дроби.
+    $parts = preg_split('/\([^()]*\)(*SKIP)(*F)|,\s+/u', $title);
+    $name = array_shift($parts);
+    $name = preg_replace('/^Автомобильное магнитное зарядное устройство (?=UGREEN )/u', '', $name);
+    $name = preg_replace('/^Караоке-система (?=EVOBOX )/u', '', $name);
+    $name = preg_replace('/^(?:Компьютер|Ноутбук) Apple (?=Mac)/u', '', $name);
+    foreach ($parts as $part) {
+        if (preg_match('/^(?:\d+ (?:ГБ|ТБ|Вт)|SSD \d+ (?:ГБ|ТБ)|YNDX-[\w-]+|\d{4}–\d{4})$/u', $part)) {
+            $name .= ', ' . $part;
+        }
+    }
+    return $name;
+}
+
 function ivuValidGtin(string $code): bool
 {
     $n = strlen($code);

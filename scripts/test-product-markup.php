@@ -8,6 +8,16 @@ function check(bool $valid, string $reason): void
     if (!$valid) throw new RuntimeException($reason);
 }
 
+foreach ([
+    'Автомобильное магнитное зарядное устройство UGREEN W758 MagFlow, 25 Вт, Qi2.2' => 'UGREEN W758 MagFlow, 25 Вт',
+    'Караоке-система EVOBOX Classic с двумя микрофонами, 20 000 песен, 4K' => 'EVOBOX Classic с двумя микрофонами',
+    'Компьютер Apple Mac mini M5 Pro, 64 ГБ, SSD 512 ГБ' => 'Mac mini M5 Pro, 64 ГБ, SSD 512 ГБ',
+    'iPad Pro 11″ (2021, M1) 256 ГБ Wi-Fi + Magic Keyboard' => 'iPad Pro 11″ (2021, M1) 256 ГБ Wi-Fi + Magic Keyboard',
+    'Беспроводной пылесос Dreame Z40 AquaCycle Pro VRV63F' => 'Беспроводной пылесос Dreame Z40 AquaCycle Pro VRV63F',
+] as $source => $expected) {
+    check(ivuProductPageName($source) === $expected, $source);
+}
+
 $url = 'https://ivu.ru/tovar/1';
 $item = [
     'id' => 1, 'title' => 'Шлейф iMac 21, 2012–2015', 'category' => 'used',

@@ -109,27 +109,7 @@ if ($item === null) {
     $notFound = true;
 } else {
     $notFound = false;
-    // Укорачиваем длинные комплекты до основного товара. Не разрываем число или скобки.
-    $shortName = trim((string) preg_replace('/\s+/u', ' ', (string) $item['title']) ?? '');
-    if (mb_strlen($shortName) > 48) {
-        $shortName = explode(' + ', $shortName, 2)[0];
-    }
-    $comma = mb_strpos($shortName, ', ', 0, 'UTF-8');
-    if ($comma !== false && str_contains(mb_substr($shortName, 0, $comma), '(')
-        && !str_contains(mb_substr($shortName, 0, $comma), ')')) {
-        $comma = false;
-    }
-    if ($comma !== false && $comma >= 12) {
-        $shortName = mb_substr($shortName, 0, $comma, 'UTF-8');
-    }
-    if (mb_strlen($shortName, 'UTF-8') > 48) {
-        $shortName = mb_substr($shortName, 0, 48, 'UTF-8');
-        $spaceAt = mb_strrpos($shortName, ' ', 0, 'UTF-8');
-        if ($spaceAt !== false && $spaceAt > 20) {
-            $shortName = mb_substr($shortName, 0, $spaceAt, 'UTF-8');
-        }
-        $shortName = rtrim($shortName, ' ,.;:—–-');
-    }
+    $shortName = ivuProductPageName((string) $item['title']);
     $pageTitle = 'Купить ' . $shortName . ' в Иваново — ' . money((int) $item['price']);
     $plainDesc = trim(preg_replace('/\s+/u', ' ', (string) $item['description']) ?? '');
     $sold = (int) $item['sold'] === 1;
@@ -185,7 +165,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
+    <a class="brand" href="/" aria-label="Интер-техника-Плюс — на главную">
       <picture><source srcset="/assets/logo.webp?v=20261309" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261309" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
@@ -194,11 +174,11 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
       <span class="visually-hidden">Меню</span>
     </button>
     <nav class="nav" id="nav" aria-label="Основная навигация">
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/">Блог</a>
-      <a href="/index.html#contacts">Контакты</a>
+      <a href="/#contacts">Контакты</a>
       <a class="nav__legal" href="/requisites.html">Реквизиты</a>
       <a class="btn btn--sm" href="tel:+74932353070">+7 4932 353070</a>
     </nav>
@@ -213,7 +193,7 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
     <p>Возможно, он уже продан или ссылка устарела. Посмотрите витрины:</p>
     <p class="req-actions">
       <a class="btn" href="/used.html">Барахолка</a>
-      <a class="btn btn--ghost" href="/new.html">Новая интересная техника</a>
+      <a class="btn btn--ghost" href="/kupit/">Новая интересная техника</a>
     </p>
   </article>
 <?php else: ?>
@@ -582,8 +562,8 @@ $ogImage = $photos ? 'https://ivu.ru' . $uploadUrl . $photos[0] : 'https://ivu.r
 
     <nav class="footer-links" aria-label="Разделы сайта">
       <p class="footer-h">Разделы</p>
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/">Блог</a>
       <a href="/requisites.html">Реквизиты</a>

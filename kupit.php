@@ -1,8 +1,6 @@
 <?php
 /**
- * Страницы разделов каталога под поисковые запросы:
- *   /kupit.php          — купить технику в Иваново (все разделы)
- *   /kupit.php?group=tv — купить телевизоры в Иваново
+ * Каталог новой техники /kupit/ и разделы /kupit/tv/ и т. д.
  *
  * Данные — та же база, что у каталога (таблица items).
  */
@@ -11,6 +9,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/votes-lib.php';
+require_once __DIR__ . '/product-articles.php';
 
 $base = dirname(__DIR__);
 $dbFile = $base . '/data/catalog.db';
@@ -58,9 +57,52 @@ $groupTitles = [
     'acc' => ['label' => 'Аксессуары', 'accusative' => 'аксессуары', 'one' => 'аксессуар'],
 ];
 
+function kupitParam(string $key): string
+{
+    return is_string($_GET[$key] ?? null) ? trim($_GET[$key]) : '';
+}
+
+function kupitUrl(string $group, array $params = []): string
+{
+    $path = '/kupit/' . ($group === '' ? '' : $group . '/');
+    return $path . ($params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : '');
+}
+
+$path = explode('?', $_SERVER['REQUEST_URI'] ?? '/kupit/', 2)[0];
+$group = preg_match('~^/kupit/([a-z]+)/?$~D', $path, $match)
+    ? $match[1] : strtolower(kupitParam('group'));
+$group = ['display' => 'pc', 'climate' => 'acc'][$group] ?? $group;
+if (!isset($groupTitles[$group])) {
+    $group = '';
+}
+if ($path !== kupitUrl($group) || isset($_GET['group'])) {
+    // Сохраняем фильтры, поисковую фразу и метки из старых ссылок.
+    $params = $_GET;
+    unset($params['group']);
+    header('Location: https://ivu.ru' . kupitUrl($group, $params), true, 301);
+    exit;
+}
+
+$searchQuery = mb_substr(preg_replace('/\s+/u', ' ', kupitParam('q')) ?? '', 0, 80);
+$needle = mb_strtolower($searchQuery, 'UTF-8');
+$minPrice = max(0, (int) kupitParam('price_min'));
+$maxPrice = max(0, (int) kupitParam('price_max'));
+$stock = kupitParam('stock') === '1';
+$sort = kupitParam('sort');
+$sorts = ['new' => 'сначала новые', 'price_asc' => 'сначала дешевле', 'price_desc' => 'сначала дороже'];
+if (!isset($sorts[$sort])) {
+    $sort = 'new';
+}
+$filters = array_filter([
+    'q' => $searchQuery, 'price_min' => $minPrice, 'price_max' => $maxPrice,
+    'stock' => (int) $stock, 'sort' => $sort === 'new' ? '' : $sort,
+], static fn($value): bool => $value !== '' && $value !== 0);
+
 $items = [];
 $byGroup = [];
-$totalAll = 0;
+$availableGroups = [];
+$articles = [];
+$comments = [];
 
 if (is_file($dbFile)) {
     try {
@@ -68,8 +110,13 @@ if (is_file($dbFile)) {
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $rows = $pdo->query("SELECT id, title, price, condition, shown_date, teaser, sold
-            FROM items WHERE category = 'new' ORDER BY sold ASC, created DESC")->fetchAll();
+        $order = match ($sort) {
+            'price_asc' => 'price <= 0, price ASC, ',
+            'price_desc' => 'price DESC, ',
+            default => '',
+        };
+        $rows = $pdo->query("SELECT id, title, price, condition, shown_date, teaser, sold, search_text, avito
+            FROM items WHERE category = 'new' ORDER BY sold ASC, {$order}created DESC, id DESC")->fetchAll();
 
         $photos = [];
         $ids = array_map('intval', array_column($rows, 'id'));
@@ -83,53 +130,37 @@ if (is_file($dbFile)) {
         }
 
         foreach ($rows as $row) {
-            $group = kupitGroupOf((string) $row['title']);
-            $byGroup[$group] = ($byGroup[$group] ?? 0) + 1;
-            $row['group'] = $group;
+            $key = kupitGroupOf((string) $row['title']);
+            $availableGroups[$key] = true;
+            $price = (int) $row['price'];
+            if (($stock && ($row['sold'] || mb_strtolower(trim((string) $row['shown_date'])) !== 'в наличии'))
+                || ($minPrice && $price < $minPrice) || ($maxPrice && ($price <= 0 || $price > $maxPrice))
+                || ($needle !== '' && !str_contains(mb_strtolower($row['title'] . ' ' . $row['teaser'] . ' ' . $row['search_text']), $needle))) {
+                continue;
+            }
+            $byGroup[$key] = ($byGroup[$key] ?? 0) + 1;
+            $row['group'] = $key;
             $row['photo'] = $photos[(int) $row['id']][0] ?? '';
             $items[] = $row;
-            $totalAll++;
+        }
+        if ($ids) {
+            $articles = productArticles($pdo, $ids);
+            $counts = $pdo->prepare("SELECT item_id, SUM(approved = 1) AS published, SUM(approved = 0) AS pending
+                FROM comments WHERE item_id IN ($placeholders) GROUP BY item_id");
+            $counts->execute($ids);
+            foreach ($counts as $row) {
+                $comments[$row['item_id']] = $row;
+            }
         }
     } catch (Throwable $error) {
+        error_log('Каталог: ' . $error->getMessage());
+        http_response_code(503);
         $items = [];
     }
 }
 
-$group = mb_strtolower(trim((string) ($_GET['group'] ?? '')), 'UTF-8');
-
-// старые адреса разделов, которые объединили
-$legacyGroups = ['display' => 'pc', 'climate' => 'acc'];
-if ($group !== '' && isset($legacyGroups[$group])) {
-    header('Location: https://ivu.ru/kupit/' . $legacyGroups[$group] . '/', true, 301);
-    exit;
-}
-
-// старые адреса вида kupit.php?group=tv → /kupit/tv/
-$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
-$isOldAddress = mb_strpos($requestUri, 'kupit.php') !== false;
-if ($isOldAddress) {
-    header('Location: https://ivu.ru/kupit/' . ($group !== '' ? $group . '/' : ''), true, 301);
-    exit;
-}
-
-if ($group !== '' && (!isset($groupTitles[$group]) || empty($byGroup[$group]))) {
-    header('Location: https://ivu.ru/kupit/', true, 301);
-    exit;
-}
-
+$totalAll = count($items);
 $shown = $group === '' ? $items : array_values(array_filter($items, static fn(array $row): bool => $row['group'] === $group));
-
-// Поиск по названию и короткому описанию: используется формой с главной
-$searchQuery = trim((string) ($_GET['q'] ?? ''));
-$searchQuery = mb_substr(preg_replace('/\s+/u', ' ', $searchQuery) ?? '', 0, 60, 'UTF-8');
-if ($searchQuery !== '') {
-    $needle = mb_strtolower($searchQuery, 'UTF-8');
-    $shown = array_values(array_filter($shown, static function (array $row) use ($needle): bool {
-        $hay = mb_strtolower((string) $row['title'] . ' ' . (string) $row['teaser'], 'UTF-8');
-        return mb_strpos($hay, $needle) !== false;
-    }));
-}
-
 $count = count($shown);
 
 $cardVotes = ivuVotesFor('item', array_map('intval', array_column($shown, 'id')));
@@ -147,10 +178,9 @@ $plural = static function (int $n, string $one, string $few, string $many): stri
 };
 
 $modelsWord = $plural($count, 'модель', 'модели', 'моделей');
-$modelsShort = $plural($count, 'модель', 'модели', 'моделей');
 
 if ($group === '') {
-    $pageTitle = 'Купить технику в Иваново — ' . $count . ' ' . $modelsWord . ' в наличии и под заказ';
+    $pageTitle = 'Купить технику в Иваново — ' . $count . ' ' . $modelsWord . ($stock ? ' в наличии' : ' в наличии и под заказ');
     $h1 = 'Купить технику в Иваново';
     $pageDescription = 'Каталог техники в Иваново: ' . $count . ' ' . $modelsWord
         . '. Цена в Иваново, доставка по Ивановской области, самовывоз на ул. Степанова, 24. Тел. +7 4932 353070.';
@@ -158,11 +188,11 @@ if ($group === '') {
     $info = $groupTitles[$group];
     $pageTitle = 'Купить ' . $info['accusative'] . ' в Иваново — ' . $count . ' ' . $modelsWord;
     $h1 = 'Купить ' . $info['accusative'] . ' в Иваново';
-    $pageDescription = $info['label'] . ' в Иваново: ' . $count . ' ' . $modelsShort
+    $pageDescription = $info['label'] . ' в Иваново: ' . $count . ' ' . $modelsWord
         . ', цена и наличие. Доставка по Ивановской области, самовывоз на ул. Степанова, 24. Тел. +7 4932 353070.';
 }
 
-$canonical = $group !== '' ? 'https://ivu.ru/kupit/' . $group . '/' : 'https://ivu.ru/kupit/';
+$canonical = 'https://ivu.ru' . kupitUrl($group);
 
 $ogImage = 'https://ivu.ru/assets/og.png';
 foreach ($shown as $firstRow) {
@@ -199,10 +229,10 @@ $schema = [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => 'https://ivu.ru/'],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Купить технику в Иваново', 'item' => 'https://ivu.ru/kupit.php'],
-                $group !== ''
-                    ? ['@type' => 'ListItem', 'position' => 3, 'name' => $groupTitles[$group]['label'], 'item' => $canonical]
-                    : ['@type' => 'ListItem', 'position' => 3, 'name' => 'Все разделы', 'item' => $canonical],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Купить технику в Иваново', 'item' => 'https://ivu.ru/kupit/'],
+                ...($group === '' ? [] : [
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $groupTitles[$group]['label'], 'item' => $canonical],
+                ]),
             ],
         ],
         [
@@ -253,6 +283,7 @@ $schema['@graph'][] = [
 <title><?= e($pageTitle) ?></title>
 <meta name="description" content="<?= e($pageDescription) ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
+<?php if ($filters): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Интер-техника-Плюс">
 <meta property="og:title" content="<?= e($pageTitle) ?>">
@@ -261,18 +292,19 @@ $schema['@graph'][] = [
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <meta name="theme-color" content="#3060a0">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="stylesheet" href="/assets/style.css?v=2026121504">
+<link rel="stylesheet" href="/assets/kupit.css?v=2027010101">
 <script src="/metrika.php" defer></script>
 </head>
 <body>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/index.html" aria-label="Интер-техника-Плюс — на главную">
+    <a class="brand" href="/" aria-label="Интер-техника-Плюс — на главную">
       <picture><source srcset="/assets/logo.webp?v=20261309" type="image/webp"><img class="brand-logo" src="/assets/logo.png?v=20261309" alt="Интер-техника-Плюс" width="112" height="44"></picture>
       <span class="brand-name">Интер-Техника<span class="brand-plus">+</span></span>
     </a>
@@ -281,11 +313,11 @@ $schema['@graph'][] = [
       <span class="visually-hidden">Меню</span>
     </button>
     <nav class="nav" id="nav" aria-label="Основная навигация">
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/" aria-current="page">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/">Блог</a>
-      <a href="/index.html#contacts">Контакты</a>
+      <a href="/#contacts">Контакты</a>
       <a class="btn btn--sm" href="tel:+74932353070">+7 4932 353070</a>
     </nav>
   </div>
@@ -296,28 +328,64 @@ $schema['@graph'][] = [
     <p class="eyebrow">Каталог</p>
     <h1 class="section-title"><?= e($h1) ?></h1>
     <p class="section-lead">
-      Цена в Иваново и доставка по Ивановской области. Товары в наличии и под заказ,
-      для юридических лиц — счёт, договор и закрывающие документы.
+      Самовывоз на <a href="#kupit">ул. Степанова, 24</a>. В наличии — доставим по Иванову сегодня или завтра.
+      Под заказ — привезём за 3–5 дней без предоплаты. Для организаций подготовим счёт, договор и закрывающие документы.
     </p>
   </header>
 
+  <form class="catalog-filters" action="<?= e(kupitUrl($group)) ?>" method="get" role="search">
+    <div class="catalog-filters__row">
+      <label class="catalog-filters__search">
+        <span>Поиск</span>
+        <input type="search" id="catalog-search" name="q" value="<?= e($searchQuery) ?>" maxlength="80" placeholder="Название или описание">
+      </label>
+      <button type="button" class="catalog-filters__toggle btn btn--ghost" id="catalog-filters-toggle"
+        aria-controls="catalog-filter-options" aria-expanded="<?= $minPrice || $maxPrice || $stock || $sort !== 'new' ? 'true' : 'false' ?>" hidden>Фильтры</button>
+      <div class="catalog-filters__options" id="catalog-filter-options">
+        <div class="catalog-filters__field">
+          <span>Цена, ₽</span>
+          <span class="catalog-filters__price">
+            <input type="number" name="price_min" min="0" placeholder="от" value="<?= $minPrice ?: '' ?>" aria-label="Цена от">
+            <span class="catalog-filters__dash" aria-hidden="true">—</span>
+            <input type="number" name="price_max" min="0" placeholder="до" value="<?= $maxPrice ?: '' ?>" aria-label="Цена до">
+          </span>
+        </div>
+        <label class="catalog-filters__field">
+          <span>Сортировка</span>
+          <select name="sort">
+            <?php foreach ($sorts as $key => $label): ?>
+              <option value="<?= e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="stock-filter"><input type="checkbox" name="stock" value="1"<?= $stock ? ' checked' : '' ?>> В наличии</label>
+        <button type="submit" class="btn btn--sm">Найти</button>
+        <a href="/kupit/" class="catalog-filters__reset">Сбросить</a>
+      </div>
+    </div>
+  </form>
+
+  <div id="catalog" data-category="new" data-server-catalog>
   <nav class="catalog-topics" aria-label="Разделы каталога">
-    <a class="catalog-topic<?= $group === '' ? ' catalog-topic--active' : '' ?>" href="/kupit/">Все<span class="catalog-topic__count"><?= $totalAll ?></span></a>
+    <a class="catalog-topic<?= $group === '' ? ' catalog-topic--active' : '' ?>" href="<?= e(kupitUrl('', $filters)) ?>">Все<span class="catalog-topic__count"><?= $totalAll ?></span></a>
     <?php foreach ($groupTitles as $key => $info): ?>
-      <?php if (!empty($byGroup[$key])): ?>
-        <a class="catalog-topic<?= $group === $key ? ' catalog-topic--active' : '' ?>" href="/kupit/<?= e($key) ?>/"><?= e($info['label']) ?><span class="catalog-topic__count"><?= (int) $byGroup[$key] ?></span></a>
+      <?php if (isset($availableGroups[$key])): ?>
+        <a class="catalog-topic<?= $group === $key ? ' catalog-topic--active' : '' ?>" href="<?= e(kupitUrl($key, $filters)) ?>"><?= e($info['label']) ?><span class="catalog-topic__count"><?= $byGroup[$key] ?? 0 ?></span></a>
       <?php endif; ?>
     <?php endforeach; ?>
   </nav>
 
-  <h2 class="section-title">Ассортимент — <?= $count ?> <?= $modelsWord ?></h2>
+  <h2 class="section-title" aria-live="polite">Ассортимент — <?= $count ?> <?= $modelsWord ?></h2>
 
   <?php if (!$shown): ?>
-    <p class="catalog-empty">В этом разделе пока пусто. <a href="/kupit/">Все товары</a>.</p>
+    <p class="catalog-empty"><?= $filters ? 'По заданным условиям ничего не нашлось.' : 'В этом разделе пока пусто.' ?> <a href="/kupit/">Все товары</a>.</p>
   <?php else: ?>
     <div class="catalog-grid">
       <?php foreach ($shown as $row): ?>
         <?php
+          $id = (int) $row['id'];
+          $published = (int) ($comments[$id]['published'] ?? 0);
+          $pending = (int) ($comments[$id]['pending'] ?? 0);
           $sold = (int) $row['sold'] === 1;
           $shownDate = mb_strtolower(trim((string) $row['shown_date']), 'UTF-8');
           $onOrder = mb_strpos($shownDate, 'заказ') !== false;
@@ -345,6 +413,9 @@ $schema['@graph'][] = [
               <?php if (!$sold && $onOrder): ?>
                 <span class="product__badge">Доставка 3–5 дней</span>
               <?php endif; ?>
+              <?php if ($row['condition'] && !preg_match('/^нов/iu', $row['condition'])): ?>
+                <span class="product__badge"><?= e($row['condition']) ?></span>
+              <?php endif; ?>
             </p>
             <h3 class="product__title"><a href="/tovar/<?= (int) $row['id'] ?>"><?= e($row['title']) ?></a></h3>
             <p class="product__price"><?= e(kupitMoney((int) $row['price'])) ?></p>
@@ -355,19 +426,35 @@ $schema['@graph'][] = [
             <?php if (trim((string) $row['teaser']) !== ''): ?>
               <p class="product__desc"><?= e($row['teaser']) ?></p>
             <?php endif; ?>
+            <?php if (!empty($articles[$id])): ?>
+              <div class="product__article">
+                <?php foreach ($articles[$id] as $article): ?>
+                  <a class="link-arrow product__article-extra" href="<?= e($article['url']) ?>"><?= e($article['title']) ?> →</a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
             <div class="product__footer">
-              <a class="btn btn--sm" href="/tovar/<?= (int) $row['id'] ?>">Купить в Иваново</a>
+              <?php if (!$sold): ?>
+                <a class="btn btn--sm product__order" href="/tovar/<?= $id ?>" data-order="<?= e($row['title']) ?>"
+                  data-order-price="<?= (int) $row['price'] ?>" data-order-kind="availability">Уточнить наличие</a>
+              <?php endif; ?>
+              <a class="link-question" href="/tovar/<?= $id ?>#comment-form" data-questions="<?= $id ?>">Вопросы<?= $published ? ' (' . $published . ')' : '' ?><?php if ($pending): ?><span class="link-question__badge" title="На модерации — <?= $pending ?>"><?= $pending ?></span><?php endif; ?></a>
             </div>
+            <?php if (preg_match('~^https?://~i', (string) $row['avito'])): ?>
+              <a class="link-arrow product__avito" href="<?= e($row['avito']) ?>" target="_blank" rel="noopener">Смотреть на Авито →</a>
+            <?php endif; ?>
           </div>
         </article>
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
 
+  </div>
+
   <p class="catalog-note">
     Нужна помощь с выбором? Позвоните <a href="tel:+74932353070">+7 4932 353070</a> (Пн–Пт 11:00–18:00) <span data-hours-exception hidden></span>
     или напишите в <a href="https://vk.me/ivu37" target="_blank" rel="noopener nofollow">ВКонтакте</a>.
-    Самовывоз: Иваново, ул. Степанова, 24, 1 этаж. Доставка по Ивановской области.
+    <a href="#kupit">Самовывоз и доставка по Ивановской области</a>.
   </p>
   <section class="faq" aria-labelledby="faq-title">
     <h2 class="section-title" id="faq-title">Частые вопросы</h2>
@@ -379,6 +466,75 @@ $schema['@graph'][] = [
         </div>
       <?php endforeach; ?>
     </dl>
+  </section>
+  <section class="section" id="kupit" aria-labelledby="kupit-title">
+    <div class="contacts">
+      <div class="contacts-info">
+        <h2 class="section-title" id="kupit-title">Как нас найти</h2>
+        <p class="section-lead">
+          Работаем оптом и в розницу. Перед поездкой позвоните, чтобы мы подтвердили наличие нужной модели.
+        </p>
+
+        <dl class="contact-list">
+          <div>
+            <dt>Адрес</dt>
+            <dd>153000, г. Иваново, ул. Степанова, 24, литер А, пом. 1002<br>
+              <span class="muted">вход с левой стороны здания, 1 этаж</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Телефон</dt>
+            <dd><span class="phone-group"><a href="tel:+74932353070">+7 4932 353070</a></span></dd>
+          </div>
+          <div>
+            <dt>Режим работы</dt>
+            <dd class="sch">
+              <span class="sch__days">Пн–Пт</span>
+              <span class="sch__time">11:00–18:00</span>
+              <span class="sch__off">Сб, Вс — выходные</span>
+              <span class="sch__off" data-hours-exception hidden></span>
+            </dd>
+          </div>
+          <div>
+            <dt>Доставка</dt>
+            <dd>Товары в наличии доставляем по Иванову в день заказа или на следующий.<br>
+              Товары под заказ привозим за 3–5 дней.<br>
+              <span class="muted">по Ивановской области — привозим сами, срок и стоимость уточним</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Оплата</dt>
+            <dd>Наличные, карта<br>
+              <span class="muted">для юрлиц — счёт, договор и закрывающие документы, НДС 22 %</span>
+            </dd>
+          </div>
+        </dl>
+
+        <p class="assortment">
+          <strong>Что есть в наличии и под заказ:</strong>
+          <a href="/kupit/tv/">телевизоры</a>,
+          <a href="/kupit/nb/">ноутбуки</a>,
+          <a href="/kupit/vac/">пылесосы</a>,
+          <a href="/kupit/watch/">часы и браслеты</a>,
+          <a href="/kupit/net/">сетевое оборудование</a>,
+          <a href="/kupit/pc/">компьютеры и мониторы</a>,
+          <a href="/kupit/acc/">аксессуары</a>.
+        </p>
+      </div>
+
+      <div class="contacts-map">
+        <!-- Карта Яндекса (JS API). Координаты дома: 56.99736, 40.97433 -->
+        <div class="map-embed" id="map" role="application" aria-label="Карта: Иваново, улица Степанова, 24">
+          <noscript>
+            <a class="map-link" href="https://yandex.ru/maps/?text=Иваново%2C%20улица%20Степанова%2C%2024">Открыть карту</a>
+          </noscript>
+        </div>
+        <div class="map-actions">
+          <a class="btn btn--sm" href="https://yandex.ru/maps/?rtext=~56.99736%2C40.97433&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут</a>
+          <a class="btn btn--sm btn--ghost" href="https://yandex.ru/maps/org/1043257440/" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -392,11 +548,10 @@ $schema['@graph'][] = [
 
     <nav class="footer-links" aria-label="Разделы сайта">
       <p class="footer-h">Разделы</p>
-      <a href="/index.html#services">Услуги</a>
-      <a href="/new.html">Техника</a>
+      <a href="/#services">Услуги</a>
+      <a href="/kupit/" aria-current="page">Техника</a>
       <a href="/used.html">Барахолка</a>
       <a href="/blog/">Блог</a>
-      <a href="/kupit.php">Купить в Иваново</a>
       <a href="/requisites.html">Реквизиты</a>
     </nav>
 
@@ -411,6 +566,9 @@ $schema['@graph'][] = [
     </div>
   </div>
 </footer>
+<script src="/assets/catalog.js?v=2027010101" defer></script>
+<script src="/assets/order.js?v=20261318" defer></script>
+<script src="/assets/map.js?v=20261309" defer></script>
 <script src="/assets/app.js?v=2026122901" defer></script>
 <script src="/assets/hours.js?v=2026122902" defer></script>
 <script src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js" defer></script>

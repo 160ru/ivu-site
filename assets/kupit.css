@@ -1,0 +1,22 @@
+.catalog-filters .stock-filter,
+.catalog-filters .catalog-filters__reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stock-filter input { width: 18px; height: 18px; accent-color: var(--blue); }
+.catalog-filters__options .btn { min-height: 40px; }
+.catalog-filters__price input { width: 104px; }
+.catalog-filters__reset { text-decoration: none; }
+.product__footer { flex-wrap: wrap; }
+#catalog[aria-busy] .catalog-grid { opacity: .65; }
+#kupit { scroll-margin-top: 85px; }
+@media (max-width: 720px) {
+  .catalog-filters__options .catalog-filters__field { flex: 1 1 100%; }
+  .catalog-filters__price input { flex: 1; min-width: 0; }
+  .catalog-filters__options .stock-filter { flex-basis: 100%; }
+}
